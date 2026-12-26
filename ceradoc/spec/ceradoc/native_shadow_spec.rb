@@ -473,6 +473,11 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
         end
       end
 
+      # The hub lanes (CoreModel transform + serializer) exist in Rust for
+      # LaTeX and Selagraph (ceradoc-rs#41). RST has a parse lane only until
+      # its correspondence table and transform are ported (ceradoc-rs#31).
+      next unless %w[latex selagraph].include?(label)
+
       hub_root = File.expand_path("../../../roundtrip/vectors/#{label}/hub", __dir__)
       hub_count = label == 'selagraph' ? 28 : 27
       hub_serializer = label == 'latex' ? Ceradoc::Latex : Ceradoc::Selagraph
