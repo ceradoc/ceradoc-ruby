@@ -65,6 +65,45 @@ namespace :roundtrip do
     Ceradoc::Roundtrip::KnownFailures.write_baseline(Ceradoc::Roundtrip::Corpus.cases)
   end
 
+  # Seeded mutation fuzzer (docs/_references/fuzzing.adoc): corpus mutants
+  # checked for parse -> serialize -> parse stability. Fails on crash
+  # findings and on fuzz_findings.yml drift (an entry whose recorded input no
+  # longer / again reproduces); a new non-crash finding is reported for hand
+  # triage, never auto-added to the ledger.
+  desc 'Fuzz the round-trip corpus (SEED, BUDGET seconds, FORMAT, MUTATIONS per seed)'
+  task :fuzz do
+    $LOAD_PATH.unshift File.expand_path('roundtrip/lib', __dir__)
+    require 'ceradoc/roundtrip'
+
+    fuzz = Ceradoc::Roundtrip::Fuzz
+    setting = ->(name, default) { ENV.fetch(name, nil).to_s.empty? ? default : Integer(ENV.fetch(name)) }
+    findings = fuzz.run(
+      format: ENV['FORMAT'].to_s.empty? ? nil : ENV['FORMAT'].to_sym,
+      budget_seconds: setting.call('BUDGET', fuzz::DEFAULT_BUDGET),
+      seed: setting.call('SEED', fuzz::DEFAULT_SEED),
+      mutations_per_seed: setting.call('MUTATIONS', fuzz::DEFAULT_MUTATIONS)
+    )
+
+    out_dir = File.join(Ceradoc::Roundtrip::REPO_ROOT, 'tmp', 'fuzz')
+    FileUtils.mkdir_p(out_dir)
+    out = File.join(out_dir, 'findings.json')
+    File.write(out, findings.to_json)
+    puts findings
+    puts "findings document: #{out}"
+
+    ledger = fuzz::Ledger.new
+    untriaged = ledger.untriaged(findings.findings.reject(&:crash?).map(&:signature))
+    puts "untriaged non-crash findings (triage into roundtrip/fuzz_findings.yml by hand):\n  #{untriaged.join("\n  ")}" \
+      unless untriaged.empty?
+    rot = ledger.rot
+    puts "fuzz_findings.yml drift (reproduction state contradicts the ledger):\n  #{rot.join("\n  ")}" unless rot.empty?
+
+    problems = []
+    problems << "#{findings.crashes.size} crash finding(s) (see above)" if findings.crashes.any?
+    problems << "#{rot.size} ledger drift signature(s)" unless rot.empty?
+    raise "roundtrip:fuzz failed: #{problems.join(', ')}" unless problems.empty?
+  end
+
   # Parity vectors (docs/_references/parity-vectors.adoc): sealed
   # serializations per layer, compared through generated machinery.
   namespace :vectors do
