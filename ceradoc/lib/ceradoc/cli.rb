@@ -45,8 +45,19 @@ module Ceradoc
     option :allow_unresolved_includes, desc: 'Allow serialization with unresolved includes ' \
                                              '(formats that cannot represent them drop them)',
                                        type: :boolean, default: false
+    option :report, desc: 'Print a fidelity report of the conversion on stderr (#708)',
+                    type: :boolean, default: false
+    option :report_format, desc: 'Fidelity report channel: text, json', type: :string, default: 'text'
+    option :require_lossless, desc: 'Exit 1 when the conversion dropped or downgraded anything (#708)',
+                              type: :boolean, default: false
     def convert(file = nil)
-      return batch_convert(options[:batch]) if options[:batch]
+      if options[:batch]
+        if options[:report] || options[:require_lossless]
+          error 'Error: --report and --require-lossless apply to a single-file conversion, not --batch.'
+          exit 1
+        end
+        return batch_convert(options[:batch])
+      end
 
       unless file
         error 'Error: FILE is required unless --batch is given.'
@@ -68,7 +79,8 @@ module Ceradoc
 
       verbose_log "Converting #{file} (#{source_format}) to #{target_format}"
 
-      if (fast = native_convert_result(file, source_format, target_format))
+      reporting = options[:report] || options[:require_lossless]
+      if !reporting && (fast = native_convert_result(file, source_format, target_format))
         write_output(fast, options[:output])
         return
       end
@@ -79,6 +91,7 @@ module Ceradoc
       opts = build_convert_options
       result = Ceradoc.serialize(doc, to: target_format, **opts)
       write_output(result, options[:output])
+      report_fidelity(doc, result, source_format, target_format) if reporting
     rescue Ceradoc::Error => e
       error "Error: #{e.message}"
       exit 1
@@ -558,6 +571,34 @@ module Ceradoc
         puts report.to_json(pretty: true)
       else
         error "Error: unknown --format #{options[:format].inspect} (text, json)"
+        exit 1
+      end
+    end
+
+    # ---- fidelity report (#708) ----
+
+    # Print the fidelity report of the conversion just written to stderr
+    # (stdout stays the converted document), then gate on it when
+    # --require-lossless was asked for: exit 1 unless the conversion was
+    # verified lossless (a loss exists, or the output could not be
+    # re-parsed so losslessness is unknown).
+    def report_fidelity(doc, output, source_format, target_format)
+      report = Ceradoc::Fidelity.report(doc, from: source_format, to: target_format,
+                                             output: output)
+      emit_fidelity_report(report) if options[:report]
+      return if !options[:require_lossless] || report.lossless?
+
+      emit_fidelity_report(report) unless options[:report]
+      error "Error: the #{source_format} -> #{target_format} conversion is not verified lossless"
+      exit 1
+    end
+
+    def emit_fidelity_report(report)
+      case (options[:report_format] || 'text').to_s
+      when 'text' then warn report
+      when 'json' then warn report.to_json(pretty: true)
+      else
+        error "Error: unknown --report-format #{options[:report_format].inspect} (text, json)"
         exit 1
       end
     end

@@ -148,7 +148,8 @@ module Ceradoc
         when CoreModel::Base
           right.is_a?(left.class) && own_equal?(left, right)
         when Array
-          left.length == right.length && left.zip(right).all? { |l, r| value_equal?(l, r) }
+          right.is_a?(Array) && left.length == right.length &&
+            left.zip(right).all? { |l, r| value_equal?(l, r) }
         else
           left == right
         end

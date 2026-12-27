@@ -136,6 +136,21 @@ RSpec.describe Ceradoc::Diff do
       expect(report.changes.first.element_class).to eq('SectionElement')
     end
 
+    it 'reports an array attribute against nil as changed instead of raising' do
+      with_lines = Ceradoc::CoreModel::DocumentElement.new(
+        children: [Ceradoc::CoreModel::ParagraphBlock.new(content: 'Body.', lines: ['Body.'])]
+      )
+      without_lines = Ceradoc::CoreModel::DocumentElement.new(
+        children: [Ceradoc::CoreModel::ParagraphBlock.new(content: 'Body.')]
+      )
+
+      report = described_class.compare(with_lines, without_lines)
+
+      expect(report.changes.length).to eq(1)
+      expect(report.changes.first.kind).to eq('changed')
+      expect(report.changes.first.path).to eq('paragraph[1]')
+    end
+
     it 'compares an AsciiDoc document against its Markdown conversion' do
       adoc_text = <<~ADOC
         = Doc
