@@ -115,37 +115,7 @@ module Ceradoc
            Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP],
           Fiddle::TYPE_VOIDP
         )
-        # The Selagraph and LaTeX lanes' engine surfaces
-        # (ceradoc/ceradoc-rs#31 milestone 2), same handle-in/string-out
-        # contract as the AsciiDoc ones above.
-        @engine_parse_selagraph_to_core = ffi(
-          library, 'ceradoc_engine_parse_selagraph_to_core',
-          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
-           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
-        )
-        @engine_to_selagraph = ffi(library, 'ceradoc_engine_to_selagraph',
-                                   [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
-                                    Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP],
-                                   Fiddle::TYPE_VOIDP)
-        @engine_serialize_core_to_selagraph = ffi(
-          library, 'ceradoc_engine_serialize_core_to_selagraph',
-          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
-           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
-        )
-        @engine_parse_latex_to_core = ffi(
-          library, 'ceradoc_engine_parse_latex_to_core',
-          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
-           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
-        )
-        @engine_to_latex = ffi(library, 'ceradoc_engine_to_latex',
-                               [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
-                                Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP],
-                               Fiddle::TYPE_VOIDP)
-        @engine_serialize_core_to_latex = ffi(
-          library, 'ceradoc_engine_serialize_core_to_latex',
-          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
-           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
-        )
+        bind_hub_lane_surfaces(library)
         @parse_markdown = ffi(library, 'ceradoc_parse_markdown',
                               [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
                                Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
@@ -183,6 +153,15 @@ module Ceradoc
         @serialize_latex_model = ffi(library, 'ceradoc_serialize_latex_model',
                                      [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
                                       Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
+        @rst_to_core = ffi(library, 'ceradoc_rst_to_core',
+                           [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+                            Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
+        @rst_from_core = ffi(library, 'ceradoc_rst_from_core',
+                             [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+                              Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
+        @serialize_rst_model = ffi(library, 'ceradoc_serialize_rst_model',
+                                   [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+                                    Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
         @needs_provides = ffi(library, 'ceradoc_needs_provides',
                               [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
                                Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
@@ -197,6 +176,56 @@ module Ceradoc
         @string_free = ffi(library, 'ceradoc_string_free',
                            [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T], Fiddle::TYPE_VOID)
         @last_error = ffi(library, 'ceradoc_last_error', [], Fiddle::TYPE_VOIDP)
+      end
+
+      # The hub lanes' engine surfaces: Selagraph and LaTeX
+      # (ceradoc/ceradoc-rs#31 milestone 2) and reStructuredText (milestone 3),
+      # all on the same handle-in/string-out contract as the AsciiDoc ones.
+      def bind_hub_lane_surfaces(library)
+        @engine_parse_selagraph_to_core = ffi(
+          library, 'ceradoc_engine_parse_selagraph_to_core',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @engine_to_selagraph = ffi(library, 'ceradoc_engine_to_selagraph',
+                                   [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+                                    Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP],
+                                   Fiddle::TYPE_VOIDP)
+        @engine_serialize_core_to_selagraph = ffi(
+          library, 'ceradoc_engine_serialize_core_to_selagraph',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @engine_parse_latex_to_core = ffi(
+          library, 'ceradoc_engine_parse_latex_to_core',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @engine_to_latex = ffi(library, 'ceradoc_engine_to_latex',
+                               [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+                                Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP],
+                               Fiddle::TYPE_VOIDP)
+        @engine_serialize_core_to_latex = ffi(
+          library, 'ceradoc_engine_serialize_core_to_latex',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        # The reStructuredText lane's engine surface (ceradoc/ceradoc-rs#31
+        # milestone 3), same contract as the Selagraph and LaTeX ones above.
+        @engine_parse_rst_to_core = ffi(
+          library, 'ceradoc_engine_parse_rst_to_core',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @engine_to_rst = ffi(library, 'ceradoc_engine_to_rst',
+                             [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+                              Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP],
+                             Fiddle::TYPE_VOIDP)
+        @engine_serialize_core_to_rst = ffi(
+          library, 'ceradoc_engine_serialize_core_to_rst',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
       end
 
       def register_engine(artifact_json)
@@ -280,6 +309,20 @@ module Ceradoc
                [handle, core_json, bytesize(core_json), out_len])
       end
 
+      def engine_parse_rst_to_core(handle, input)
+        output(@engine_parse_rst_to_core,
+               [handle, input, bytesize(input), out_len])
+      end
+
+      def engine_to_rst(handle, input)
+        output(@engine_to_rst, [handle, input, bytesize(input), out_len])
+      end
+
+      def engine_serialize_core_to_rst(handle, core_json)
+        output(@engine_serialize_core_to_rst,
+               [handle, core_json, bytesize(core_json), out_len])
+      end
+
       def parse_document(artifact_json, input)
         with_engine(artifact_json) { |handle| engine_parse_document(handle, input) }
       end
@@ -357,6 +400,19 @@ module Ceradoc
 
       def serialize_latex_model(format_model_json)
         output(@serialize_latex_model,
+               [format_model_json, bytesize(format_model_json), out_len])
+      end
+
+      def rst_to_core(format_model_json)
+        output(@rst_to_core, [format_model_json, bytesize(format_model_json), out_len])
+      end
+
+      def rst_from_core(core_json)
+        output(@rst_from_core, [core_json, bytesize(core_json), out_len])
+      end
+
+      def serialize_rst_model(format_model_json)
+        output(@serialize_rst_model,
                [format_model_json, bytesize(format_model_json), out_len])
       end
 
@@ -625,6 +681,19 @@ module Ceradoc
         extension!.serialize_latex_model(format_model_json)
       end
 
+      # The reStructuredText hub surface (ceradoc/ceradoc-rs#31 milestone 3).
+      def rst_to_core(format_model_json)
+        extension!.rst_to_core(format_model_json)
+      end
+
+      def rst_from_core(core_json)
+        extension!.rst_from_core(core_json)
+      end
+
+      def serialize_rst_model(format_model_json)
+        extension!.serialize_rst_model(format_model_json)
+      end
+
       def adoc_to_core_model(format_model)
         json = format_model.is_a?(String) ? format_model : format_model.to_json
         Materializer.from_json('core', adoc_to_core(json))
@@ -783,6 +852,20 @@ module Ceradoc
 
       def serialize_core_to_latex(core_json)
         @extension.engine_serialize_core_to_latex(open_handle!, core_json)
+      end
+
+      # The reStructuredText lane's hub surface (ceradoc/ceradoc-rs#31
+      # milestone 3).
+      def parse_rst_to_core(input)
+        @extension.engine_parse_rst_to_core(open_handle!, input)
+      end
+
+      def to_rst(input)
+        @extension.engine_to_rst(open_handle!, input)
+      end
+
+      def serialize_core_to_rst(core_json)
+        @extension.engine_serialize_core_to_rst(open_handle!, core_json)
       end
 
       def parse_shape(entry, input)

@@ -7,6 +7,38 @@ require 'json'
 # over every sealed AsciiDoc vector. Skipped when the extension is not
 # built; REQUIRE_NATIVE=1 turns the skip into a hard failure (used by
 # the dedicated native CI lane).
+# The lanes whose CoreModel transform and serializer exist in Rust, keyed by
+# the label the bindings-lane block iterates. Each row names its Ruby
+# serializer (the reference the native bytes are compared against), its sealed
+# hub vector count, and the engine surface to drive.
+#
+# The serializer is a class NAME, resolved where it is used: the format modules
+# autoload, and this table is built at load time, before any of them has been
+# reached. The same indirection `Vector::Capabilities` uses for its roots.
+HUB_LANES = {
+  'latex' => {
+    vectors: 27,
+    serializer: 'Ceradoc::Latex',
+    parse_to_core: ->(engine, input) { engine.parse_latex_to_core(input) },
+    serialize_core: ->(engine, core_json) { engine.serialize_core_to_latex(core_json) },
+    to_text: ->(engine, input) { engine.to_latex(input) }
+  },
+  'selagraph' => {
+    vectors: 28,
+    serializer: 'Ceradoc::Selagraph',
+    parse_to_core: ->(engine, input) { engine.parse_selagraph_to_core(input) },
+    serialize_core: ->(engine, core_json) { engine.serialize_core_to_selagraph(core_json) },
+    to_text: ->(engine, input) { engine.to_selagraph(input) }
+  },
+  'rst' => {
+    vectors: 38,
+    serializer: 'Ceradoc::Rst',
+    parse_to_core: ->(engine, input) { engine.parse_rst_to_core(input) },
+    serialize_core: ->(engine, core_json) { engine.serialize_core_to_rst(core_json) },
+    to_text: ->(engine, input) { engine.to_rst(input) }
+  }
+}.freeze
+
 RSpec.describe 'Ceradoc::Native shadow lane' do
   vectors_root = File.expand_path(
     '../../../roundtrip/vectors/asciidoc/format-model', __dir__
@@ -474,29 +506,20 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
       end
 
       # The hub lanes (CoreModel transform + serializer) exist in Rust for
-      # LaTeX and Selagraph (ceradoc-rs#41). RST has a parse lane only until
-      # its correspondence table and transform are ported (ceradoc-rs#31).
-      next unless %w[latex selagraph].include?(label)
+      # LaTeX and Selagraph (ceradoc-rs#41) and for reStructuredText
+      # (ceradoc-rs#42). Adding a lane is adding a row here.
+      hub_lane = HUB_LANES[label]
+      next unless hub_lane
 
       hub_root = File.expand_path("../../../roundtrip/vectors/#{label}/hub", __dir__)
-      hub_count = label == 'selagraph' ? 28 : 27
-      hub_serializer = label == 'latex' ? Ceradoc::Latex : Ceradoc::Selagraph
+      hub_count = hub_lane.fetch(:vectors)
+      hub_serializer = Object.const_get(hub_lane.fetch(:serializer))
 
-      # The lane's engine surface, selected once per label so the examples
-      # below read the same for both.
-      lane_parse_to_core = lambda do |engine, input|
-        label == 'latex' ? engine.parse_latex_to_core(input) : engine.parse_selagraph_to_core(input)
-      end
-      lane_serialize_core = lambda do |engine, core_json|
-        if label == 'latex'
-          engine.serialize_core_to_latex(core_json)
-        else
-          engine.serialize_core_to_selagraph(core_json)
-        end
-      end
-      lane_to_text = lambda do |engine, input|
-        label == 'latex' ? engine.to_latex(input) : engine.to_selagraph(input)
-      end
+      # The lane's engine surface, read from the row so the examples below
+      # read the same for every lane.
+      lane_parse_to_core = hub_lane.fetch(:parse_to_core)
+      lane_serialize_core = hub_lane.fetch(:serialize_core)
+      lane_to_text = hub_lane.fetch(:to_text)
 
       it "matches the Ruby #{label} -> CoreModel transform for every sealed hub vector" do
         files = vector_files(hub_root)

@@ -95,16 +95,16 @@ What differs between formats is the lane that runs the artifact.
 |`Ceradoc::Native::Engine` loads the artifact, and the `model_bindings` table embedded in it inflates raw-tree nodes straight into model classes. Each format declares a `NATIVE_LAYER_REGISTRATION` beside its `FORMAT_REGISTRATION`, so the native materializer is format-agnostic: adding a layer is adding a declaration, not editing the materializer.
 
 |Native engine, hub transform and serializer
-|LaTeX, Selagraph
-|Both artifacts carry a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex` and `selagraph`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector.
+|LaTeX, Selagraph, reStructuredText
+|Each artifact carries a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex`, `selagraph` and `rst`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector. Each lane's transform dispatches through the correspondence table the Ruby transformer reads, so the class-to-hook pairing is declared once.
 
 |Native engine, parse and bindings only
-|CHAM, reStructuredText
-|These parse through the Parsanol artifact and a Ruby tree builder. The `via:` hooks the declarative lane needs live in the `ceradoc-rs` crate; the CoreModel transform and serializer are engine work still to land (ceradoc/ceradoc-rs#31).
+|CHAM
+|This parses through the Parsanol artifact and a Ruby tree builder. The `via:` hooks the declarative lane needs live in the `ceradoc-rs` crate; the CoreModel transform and serializer are engine work still to land.
 |===
 
-reStructuredText therefore keeps the shape LaTeX and Selagraph had before
-their hub lanes landed — a structural grammar, a typed model, one
+CHAM therefore keeps the shape LaTeX, reStructuredText and Selagraph had
+before their hub lanes landed — a structural grammar, a typed model, one
 `ToCoreModel` and one `FromCoreModel` — and conversion to any other format is
 generic through CoreModel.
 
@@ -405,7 +405,7 @@ itself: a regression net, not a cross-runtime claim.
 
 === reStructuredText Limitations
 
-1. **Bindings lane** - The reStructuredText artifact carries no `model_bindings` table, so the format parses through `Parsanol::PARG::Artifact` and cannot use the engine's declarative bindings lane. The same gap means no native parity leg: the sealed RST vectors compare the Ruby lane with itself (link:/ceradoc/references/parity-vectors/[Parity Vectors])
+1. **Native parity leg in the corpus manifest** - The reStructuredText artifact carries a `model_bindings` table and the engine carries the lane's transform and serializer, so both directions are pinned against the sealed vectors in `native_shadow_spec.rb`. The corpus manifest still lists only AsciiDoc and Markdown under `native_lane_formats`, so the cross-runtime conformance runners do not yet replay the RST vectors (link:/ceradoc/references/parity-vectors/[Parity Vectors])
 2. **Table flavours** - Both grid and simple tables are read, but CoreModel has one table node, so a simple table comes back as a grid table
 3. **Field lists** - A leading docinfo field list becomes document metadata; any other field list becomes a definition list and comes back as one
 4. **Verbatim passthrough** - An external target and a substitution definition travel through CoreModel as verbatim source and come back unchanged
