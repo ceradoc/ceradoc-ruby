@@ -13,9 +13,9 @@ module Ceradoc
   # ({Server} takes `input:`/`output:` and defaults to `$stdin`/`$stdout`).
   # Every tool is a thin adapter ({Tools}) over the same library call its
   # CLI command makes — there is no second implementation of convert,
-  # parse, lint, fmt, validate, query, info or formats, and the server
-  # itself only owns the protocol: the handshake, the tool catalogue and
-  # the error envelopes.
+  # parse, lint, fmt, validate, query, info, formats, diff, fidelity or
+  # version, and the server itself only owns the protocol: the handshake,
+  # the tool catalogue and the error envelopes.
   #
   # @example Serving the protocol on the standard streams
   #   Ceradoc::Mcp::Server.new.run

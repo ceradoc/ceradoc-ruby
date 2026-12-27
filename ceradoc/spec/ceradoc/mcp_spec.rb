@@ -7,7 +7,7 @@ require 'stringio'
 
 RSpec.describe Ceradoc::Mcp::Server do
   # The tools the server publishes, in `tools/list` order.
-  let(:tool_names) { %w[convert parse lint fmt validate query info formats] }
+  let(:tool_names) { %w[convert parse lint fmt validate query info formats diff fidelity version] }
 
   # Feed the server one message per line and parse every reply line.
   def serve(*lines)
@@ -33,6 +33,11 @@ RSpec.describe Ceradoc::Mcp::Server do
 
   def text_of(response)
     response.dig('result', 'content').first['text']
+  end
+
+  # The text of every content block of a tool result, in order.
+  def blocks_of(response)
+    response.dig('result', 'content').map { |block| block['text'] }
   end
 
   describe 'the initialize handshake' do
@@ -94,7 +99,7 @@ RSpec.describe Ceradoc::Mcp::Server do
         schema = tool['inputSchema']
         expect(schema['type']).to eq('object')
         expect(schema['properties']).to be_a(Hash)
-        expect(schema['required']).to eq(schema['properties'].keys)
+        expect(schema['properties'].keys & schema['required']).to eq(schema['required'])
       end
     end
 
@@ -110,7 +115,29 @@ RSpec.describe Ceradoc::Mcp::Server do
         'validate' => %w[text format],
         'query' => %w[text format selector],
         'info' => %w[text format],
-        'formats' => []
+        'formats' => [],
+        'diff' => %w[a b from_a from_b format],
+        'fidelity' => %w[text from to],
+        'version' => []
+      )
+    end
+
+    it 'requires every argument except the ones a tool declares optional' do
+      required = serve(rpc('tools/list')).first.dig('result', 'tools')
+                                         .to_h { |tool| [tool['name'], tool['inputSchema']['required']] }
+
+      expect(required).to eq(
+        'convert' => %w[text from to],
+        'parse' => %w[text format],
+        'lint' => %w[text format],
+        'fmt' => %w[text format],
+        'validate' => %w[text format],
+        'query' => %w[text format selector],
+        'info' => %w[text format],
+        'formats' => [],
+        'diff' => %w[a b],
+        'fidelity' => %w[text from to],
+        'version' => []
       )
     end
   end
@@ -182,6 +209,113 @@ RSpec.describe Ceradoc::Mcp::Server do
 
       expect(formats.map { |format| format['name'] }).to include('asciidoc', 'markdown')
       expect(formats.first.keys).to contain_exactly('name', 'parse', 'serialize')
+    end
+
+    it 'diffs two documents into a summary line and the report JSON' do
+      response = call_tool('diff', { 'a' => "= Doc\n\nOne.\n\nTwo.\n",
+                                     'b' => "= Doc\n\nOne.\n\nTwo changed.\n",
+                                     'from_a' => 'asciidoc', 'from_b' => 'asciidoc' })
+
+      expect(response.dig('result', 'isError')).to be(false)
+      expect(blocks_of(response).length).to eq(2)
+      expect(blocks_of(response).first).to eq('1 change: 0 added, 0 removed, 1 changed, 0 moved')
+
+      changes = JSON.parse(blocks_of(response).last)['changes']
+      expect(changes.length).to eq(1)
+      expect(changes.first).to include('kind' => 'changed', 'path' => 'paragraph[2]',
+                                       'before' => 'Two.', 'after' => 'Two changed.')
+    end
+
+    it 'diffs two documents in different formats' do
+      response = call_tool('diff', { 'a' => "= Doc\n\nOne.\n\nTwo.\n",
+                                     'b' => "# Doc\n\nOne.\n\nTwo changed.\n",
+                                     'from_a' => 'asciidoc', 'from_b' => 'markdown' })
+
+      expect(response.dig('result', 'isError')).to be(false)
+      expect(JSON.parse(blocks_of(response).last)['changes'])
+        .to include(hash_including('kind' => 'changed', 'before' => 'Two.', 'after' => 'Two changed.'))
+    end
+
+    it 'reports no changes between semantically equal documents' do
+      response = call_tool('diff', { 'a' => "= Doc\n\nBody.\n",
+                                     'b' => "= Doc\n\n\n\n\nBody.\n",
+                                     'from_a' => 'asciidoc', 'from_b' => 'asciidoc',
+                                     'format' => 'text' })
+
+      expect(response.dig('result', 'isError')).to be(false)
+      expect(blocks_of(response)).to eq(['0 changes: 0 added, 0 removed, 0 changed, 0 moved'])
+    end
+
+    it 'renders the diff as the text-channel lines when format is text' do
+      response = call_tool('diff', { 'a' => "= Doc\n\nOne.\n\nTwo.\n",
+                                     'b' => "= Doc\n\nOne.\n\nTwo changed.\n",
+                                     'from_a' => 'asciidoc', 'from_b' => 'asciidoc',
+                                     'format' => 'text' })
+
+      expect(blocks_of(response).last).to eq('~ paragraph[2]: "Two." → "Two changed."')
+    end
+
+    it 'rejects a mistyped optional argument of diff with -32602' do
+      response = call_tool('diff', { 'a' => "= Doc\n", 'b' => "= Doc\n", 'from_a' => 42 })
+
+      expect(response.dig('error', 'code')).to eq(-32_602)
+    end
+
+    it 'answers a diff without formats as a tool error' do
+      response = call_tool('diff', { 'a' => "= Doc\n", 'b' => "= Doc\n" })
+
+      expect(response.dig('result', 'isError')).to be(true)
+      expect(text_of(response)).to include('from_a/from_b')
+    end
+
+    it 'reports a lossy conversion as a successful answer with its losses' do
+      response = call_tool('fidelity', { 'text' => "= Doc\n\n[NOTE]\n====\nThis is a note.\n====\n\nAfter.\n",
+                                         'from' => 'asciidoc', 'to' => 'markdown' })
+
+      expect(response.dig('result', 'isError')).to be(false)
+      report = JSON.parse(text_of(response))
+      expect(report).to include('source_format' => 'asciidoc', 'target_format' => 'markdown',
+                                'lossless' => false)
+      dropped = report['losses'].select { |loss| loss['treatment'] == 'dropped' }
+      expect(dropped.map { |loss| loss['element_class'] }).to include('AnnotationBlock')
+      expect(report['summary']).to include('dropped' => dropped.length,
+                                           'total' => report['losses'].length)
+    end
+
+    it 'reports a lossless conversion as lossless' do
+      response = call_tool('fidelity', { 'text' => "= Doc\n\nBody.\n",
+                                         'from' => 'asciidoc', 'to' => 'asciidoc' })
+
+      expect(response.dig('result', 'isError')).to be(false)
+      expect(JSON.parse(text_of(response))).to include('lossless' => true, 'losses' => [])
+    end
+
+    it 'carries the note of a conversion whose output cannot be re-parsed' do
+      response = call_tool('fidelity', { 'text' => "= Doc\n\nBody.\n",
+                                         'from' => 'asciidoc', 'to' => 'mirror_json' })
+
+      expect(response.dig('result', 'isError')).to be(false)
+      report = JSON.parse(text_of(response))
+      expect(report['lossless']).to be_nil
+      expect(report['note']).to include('mirror_json')
+    end
+
+    it 'answers a conversion that cannot be performed with a tool error' do
+      response = call_tool('fidelity', { 'text' => "= Doc\n", 'from' => 'no_such_format', 'to' => 'markdown' })
+
+      expect(response.dig('result', 'isError')).to be(true)
+      expect(text_of(response)).to include('no_such_format')
+    end
+
+    it 'reports the version, the formats and the native engine' do
+      response = call_tool('version', {})
+      version = JSON.parse(text_of(response))
+
+      expect(response.dig('result', 'isError')).to be(false)
+      expect(version.keys).to contain_exactly('version', 'formats', 'native')
+      expect(version['version']).to eq(Ceradoc::VERSION)
+      expect(version['formats'].map { |format| format['name'] }).to include('asciidoc', 'markdown')
+      expect(version['native']).to eq(Ceradoc::Native.available?)
     end
 
     it 'answers an unknown tool with a tool error' do

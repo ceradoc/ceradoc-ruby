@@ -16,6 +16,9 @@ module Ceradoc
       autoload :Query, "#{__dir__}/tools/query"
       autoload :Info, "#{__dir__}/tools/info"
       autoload :Formats, "#{__dir__}/tools/formats"
+      autoload :Diff, "#{__dir__}/tools/diff"
+      autoload :Fidelity, "#{__dir__}/tools/fidelity"
+      autoload :Version, "#{__dir__}/tools/version"
 
       # Tool name on the wire -> tool class, in the order `tools/list`
       # reports them.
@@ -27,7 +30,10 @@ module Ceradoc
         'validate' => Validate,
         'query' => Query,
         'info' => Info,
-        'formats' => Formats
+        'formats' => Formats,
+        'diff' => Diff,
+        'fidelity' => Fidelity,
+        'version' => Version
       }.freeze
 
       class << self

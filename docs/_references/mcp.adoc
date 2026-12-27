@@ -45,7 +45,8 @@ argument:
 
 Every tool is a thin adapter over the same library call its CLI command
 makes; nothing is implemented twice. The tools take document text where the
-CLI takes a file path, and every argument is a required string.
+CLI takes a file path, and every argument is a string. An argument is
+required unless the tool's schema lists it as optional.
 
 [horizontal]
 `convert`:: Arguments `text`, `from`, `to`. Returns the document converted from the source format to the target format — the `convert` command.
@@ -56,6 +57,9 @@ CLI takes a file path, and every argument is a required string.
 `query`:: Arguments `text`, `format`, `selector`. Returns the matching elements as a JSON array — `query --output json`.
 `info`:: Arguments `text`, `format`. Returns the format, size in bytes, line count, title, child count and element counts as JSON.
 `formats`:: No arguments. Returns every format this install supports, each with its `parse` and `serialize` capabilities.
+`diff`:: Arguments `a`, `b`, and the optional `from_a`, `from_b`, `format`. Compares the old document `a` with the new document `b` by meaning, in the same or different formats — the `diff` command. Returns two text blocks: a summary line (`1 change: 0 added, 0 removed, 1 changed, 0 moved`) and the report JSON (`changes`, each with `path`, `kind`, `element_class`, `before` and `after`). With `format` `text` the second block is the text-channel line per change instead.
+`fidelity`:: Arguments `text`, `from`, `to`. Reports what the conversion loses — the `convert --report` report. Returns the report JSON: `source_format`, `target_format`, `lossless`, `losses` (each with `path`, `element_class`, `source_line`, `treatment` and `reason`), `summary`, and `note` when the output could not be re-parsed. A lossy conversion is a successful result, not an error.
+`version`:: No arguments. Returns the Ceradoc `version`, the `formats` capability table and `native`, whether the native engine is available.
 
 `tools/list` carries each tool's description and JSON Schema.
 
