@@ -86,6 +86,7 @@ module Ceradoc
   autoload :Batch, "#{__dir__}/ceradoc/batch"
   autoload :Mcp, "#{__dir__}/ceradoc/mcp"
   autoload :Lsp, "#{__dir__}/ceradoc/lsp"
+  autoload :Watch, "#{__dir__}/ceradoc/watch"
 
   extend Facade
 

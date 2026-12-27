@@ -601,6 +601,62 @@ stdio stream: the server exits on the `exit` notification, with status 1 when
 
 ---
 
+=== watch
+
+Watch the files `GLOB...` matches and rebuild, on each save, only what the
+save invalidated: the edited files plus every document that includes them,
+transitively — the reparse set `Ceradoc::Incremental.plan` computes over the
+SourceGraph include graph. Changes are detected by polling mtimes (stdlib
+only, no filesystem events), and a burst of saves is debounced into one pass.
+Each pass converts the reparse set with the `convert` code path, writes the
+outputs under `--output-dir` and prints one line per rebuilt file. See
+link:/ceradoc/references/watch-mode/[Watch Mode] for the incremental set, the
+poll and the caveats.
+
+.Syntax
+----
+ceradoc watch GLOB... --to FORMAT [OPTIONS]
+----
+
+.Arguments
+[horizontal]
+`GLOB...`:: Files to watch, as one or more globs
+
+.Options
+[horizontal]
+`--to`, `-t FORMAT`:: Target format (required)
+`--from`, `-f FORMAT`:: Source format (auto-detected from each extension)
+`--output-dir DIR`:: Write each rebuilt file here, mirroring its source path relative to the watched set's root
+`--lint`:: Lint each rebuilt file and print its diagnostics
+`--fmt-check`:: Name rebuilt files that are not canonically formatted (never rewrites)
+`--interval SECONDS`:: Seconds between mtime sweeps (default 0.5)
+`--debounce SECONDS`:: Quiet window that ends a burst of saves (default 0.1)
+`--once`:: Run a single cold pass and exit (CI / pre-commit)
+`--fail-on SEVERITY`:: Lowest severity that fails `--once`: `error` (default for watch), `warning`, `info`, `hint` or `any`
+`--resolve-includes`, `--no-resolve-includes`:: Resolve include directives inline (default: on)
+`--missing_include POLICY`:: Policy for missing includes: `error` (default), `warn`, `silent`, `passthrough`
+`--verbose`:: Enable verbose output
+
+.Examples
+----
+# Rebuild the docs tree into build/ as pages are saved
+ceradoc watch 'docs/**/*.adoc' --to html --output-dir build
+
+# Lint and report non-canonical pages without rewriting them
+ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --lint --fmt-check
+
+# CI / pre-commit: one cold pass, exit non-zero on a conversion failure,
+# a non-canonical file, or a lint finding at or above --fail-on
+ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --once --lint --fail-on error
+----
+
+.Exit Codes
+[horizontal]
+`0`:: Success, or Ctrl-C (SIGINT)
+`1`:: A conversion failed, a file is not canonically formatted under `--fmt-check`, a lint diagnostic is at or above `--fail-on` under `--once`, or an error
+
+---
+
 === Bash Completion
 
 Add to `~/.bashrc`:

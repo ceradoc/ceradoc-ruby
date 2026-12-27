@@ -730,3 +730,9 @@ module Ceradoc
     end
   end
 end
+
+# `ceradoc watch` is a registered Thor::Group like `ceradoc lsp`; the
+# registration sits after the class because the class body is at its
+# Metrics/ClassLength budget — a registration is a class method either way.
+Ceradoc::CLI.register Ceradoc::Watch::Command, 'watch', 'watch GLOB...',
+                      'Rebuild changed documents and their includers on save (#716)'
