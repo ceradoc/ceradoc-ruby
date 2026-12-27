@@ -3508,3 +3508,1387 @@
     - ____
   note: 'a list marker before a closing ____ eats one underscore per pass (issue 733)'
   issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/733'
+'asciidoc:model_changed:truncate_block:model:section[1]/paragraph[1]':
+  case: 'asciidoc:docs/_references/mcp.adoc'
+  input: |
+    ---
+    title: MCP Server
+    parent: References
+    nav_order: 22
+    ---
+
+    = MCP Server
+
+    `ceradoc mcp` runs a Model Context Protocol (MCP) server on stdio. An MCP
+    client — Claude Code, a desktop client, an IDE agent — lists and calls
+    Ceradoc's document operations as tools, with nothing to install beyond the
+    gem.
+
+    == Starting the server
+
+    [source,bash]
+  note: 'a dangling [source,bash] attribute line at EOF loses its leading ''['' and becomes a paragraph (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:truncate_block:model:section[1]/section[2]/paragraph[2]':
+  case: 'asciidoc:docs/_references/formatting-linting.adoc'
+  input: |
+    ---
+    title: Formatting and Linting
+    parent: References
+    nav_order: 21
+    ---
+
+    = Formatting and Linting
+
+    Canonical formatting and model-driven linting across every format Ceradoc
+    reads. `ceradoc fmt` rewrites a document into the one spelling Ceradoc
+    considers canonical; `ceradoc lint` reports what is wrong with a document
+    without changing it. Both are model-driven: each format's own parser,
+    serializer and model do the work, never a text scan.
+
+    Issue: ceradoc/ceradoc-ruby#671 (the AsciiDoc formatter and the lint
+    framework it builds on are #110, #165, #289 and #290).
+
+    == What "canonical" means
+
+    Canonicalization is a property of a FORMAT, not of the hub. A formatter
+    parses to the format model, serializes that model with the format's own
+    serializer, and then applies a stable layout policy. It never routes through
+    CoreModel, and it never invents a second spelling of a construct the
+    serializer already owns.
+
+    Two properties define the contract, and both are enforced by specs and by CI:
+
+    [horizontal]
+    `fmt(fmt(x)) == fmt(x)`:: Formatting is a fixed point — a second pass changes nothing.
+    `parse(fmt(x))` model preserved:: Beyond what the serializer's canonical output already does, the layout policy changes no model.
+
+    Identity is deliberately NOT `fmt(x) == x`. Source text has many spellings of
+    one construct (`_x_` and `*x_`, `*`/`-`/`+` list markers, blank-line runs),
+    so byte equality with the input would fail every normalization the serializer
+    legitimately performs. See `roundtrip/CANONICAL_FORM.md` for the same policy
+    as the round-trip harness states it.
+
+    === Who owns what
+
+    [cols="1,3,3"]
+    |===
+    | Concern | Owner | Why
+
+    | Attribute order, marker choice, table widths, title underline length
+    | The format serializer
+    | The serializer is the single spelling of the model; a formatter that
+      re-ordered attributes would be a second one.
+
+    | Blank-line runs between blocks
+    | The layout policy ({file}`ceradoc/lib/ceradoc/formatter/base.rb`)
+    | No serializer can express "collapse this run" without lying about its
+      model, and the layout is the same idea in every format.
+
+    | The file's trailing newline
+    | The layout policy
+    | Exactly one, never a trailing blank line — the same idea in every format.
+
+    | Blank lines inside a verbatim region
+    | The format's own declaration
+    | There the blanks are the author's content, not layout.
+    |===
+
+    The layout policy is exactly two rules: a run of blank lines between blocks
+    becomes one blank line, and the file ends with one newline. Both are
+    idempotent, which is what makes the whole pipeline a fixed point.
+
+    === What each format declares as verbatim
+
+    Each formatter declares the regions whose blank lines are content, and that
+    declaration is the only thing it adds to the shared policy.
+
+    [cols="1,3"]
+  note: 'a dangling [cols="1,3"] attribute line at EOF loses its leading ''['' and becomes a paragraph (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:truncate_block:model:section[2]/paragraph[1]':
+  case: 'asciidoc:docs/_references/fuzzing.adoc'
+  input: |
+    ---
+    title: Round-trip Fuzzing
+    parent: References
+    nav_order: 45
+    ---
+
+    = Round-trip Fuzzing Reference
+
+    == Purpose
+
+    The sealed corpus and the adversarial vectors pin the inputs people thought
+    of. The mutation fuzzer probes the space *between* them: it takes each corpus
+    case as a seed, applies a chain of small seeded mutations, and runs every
+    mutant through the round-trip `Checker` (`roundtrip/CANONICAL_FORM.md`). A
+    mutant that raises, that changes the CoreModel on re-parse, or whose
+    serialized output is not a fixed point of parse+serialize is a finding.
+
+    == Method
+
+    For a seed case `S` and a master seed `s`:
+
+    [source]
+    ----
+    T0    = S.text
+    Ti+1  = mutate(Ti, Random(derive(s, S.id, i)))    # i = 0 .. MUTATIONS-1
+    Checker.call(Case[S.id, S.format, Ti+1])
+  note: 'truncating inside the [source] listing leaves the block unterminated (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:truncate_block:model:section[4]/paragraph[2]':
+  case: 'asciidoc:docs/_references/fidelity-report.adoc'
+  input: |
+    ---
+    title: Fidelity Report
+    parent: References
+    nav_order: 23
+    ---
+
+    = Fidelity Report
+
+    `ceradoc convert … --report` states what a conversion loses. A fidelity
+    report is produced by the conversion itself — the serialized output is
+    re-parsed and compared with the source document's CoreModel — never
+    guessed from a table of intentions.
+
+    Issue: ceradoc/ceradoc-ruby#708
+
+    == What a report is
+
+    One `Ceradoc::Fidelity::Loss` is recorded for every construct the target
+    format treated differently:
+
+    [horizontal]
+    `path`:: The structural path of the element, in the same grammar
+    `ceradoc diff` uses (`section[1]/paragraph[2]`).
+    `element_class`:: The CoreModel class — `AnnotationBlock`,
+    `ParagraphBlock`, `HeaderElement`.
+    `source_line`:: The 1-based line in the source document where the element
+    begins, when the source CoreModel knows it.
+    `treatment`:: `dropped`, `downgraded` or `added` (see below).
+    `reason`:: What the conversion did, in words.
+
+    The report carries the source and target formats, the `lossless` flag, the
+    losses in document order and the summary counts per treatment:
+
+    [source,json]
+    ----
+    {
+      "source_format": "asciidoc",
+      "target_format": "markdown",
+      "lossless": false,
+      "losses": [
+        {
+          "path": "annotation_block[1]",
+          "element_class": "AnnotationBlock",
+          "source_line": 3,
+          "treatment": "dropped",
+          "reason": "not present in the re-parsed markdown output (was \"This is a note.\")"
+        }
+      ],
+      "summary": {
+        "dropped": 1,
+        "downgraded": 0,
+        "added": 0,
+        "total": 1
+      }
+    }
+    ----
+
+    == The three treatments
+
+    `dropped`:: The source element is not in the re-parsed target output.
+    `downgraded`:: The element came back changed — its own attributes differ
+    from the source element, or its position was reordered.
+    `added`:: The re-parsed target output carries an element the source did
+    not (for example generated front matter).
+
+    `lossless` is `true` only when nothing was dropped or downgraded. `added`
+    entries are reported so they are visible, but they do not make a
+    conversion lossy: an addition does not take source content away.
+
+    == How the report is computed
+
+    The report is the conversion, run and then verified:
+
+    . Parse the source with the source format to CoreModel A.
+    . Serialize A with the target format to the conversion output.
+    . Re-parse that output with the target format to CoreModel B.
+    . Compare A with B using `Ceradoc::Diff.compare`. Every change the diff
+    reports becomes a loss: `removed` is `dropped`, `changed` (and `moved`) is
+    `downgraded`, and `added` is `added`.
+
+    A record therefore exists only when the conversion actually changed
+    something — the report is never predicted. A conversion whose output
+    re-parses to the same CoreModel is `lossless: true` with an empty loss
+    list.
+
+    Because the comparison is structural, a difference in the element's own
+    CoreModel attributes counts as a downgrade even when the visible text is
+    the same (the diff reports `attributes differ`). That is the honest
+    CoreModel-level answer: the target format produced a different model.
+
+    === When losslessness is unknown
+
+    Some target formats cannot be re-parsed — output-only formats such as
+    `mirror_json`, `mirror_yaml` and `oscal`, or a serializer that does not
+    produce text. The report then says so instead of guessing: `lossless` is
+    `null`, `losses` is empty, and `note` names the reason.
+
+    [source,json]
+    ----
+    {
+      "source_format": "asciidoc",
+      "target_format": "mirror_json",
+      "lossless": null,
+      "losses": [],
+      "note": "the mirror_json output cannot be re-parsed: ...",
+      "summary": { "dropped": 0, "downgraded": 0, "added": 0, "total": 0 }
+    }
+    ----
+
+    == CLI usage
+
+    `--report` prints the report after the converted output, on stderr, so a
+    piped or redirected conversion document stays clean:
+
+    [source,bash]
+    ----
+    ceradoc convert manual.adoc --to markdown --report
+
+    # The machine-readable document
+    ceradoc convert manual.adoc --to markdown --report --report-format json
+
+    # CI gate: fail unless the conversion is verified lossless
+    ceradoc convert manual.adoc --to markdown --require-lossless -o manual.md
+    ----
+
+    [cols="1,3"]
+  note: 'a dangling [cols="1,3"] attribute line at EOF loses its leading ''['' and becomes a paragraph (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:truncate_block:model:section[7]/section[1]/paragraph[2]':
+  case: 'asciidoc:docs/_references/markdown-serialization-spec.adoc'
+  input: |
+    ---
+    title: Ceradoc Markdown Serialization Specification
+    parent: References
+    nav_order: 12
+    ---
+    :docnumber: CDS-001
+    :edition: 1
+    :revdate: 2026-06-18
+    :copyright-year: 2026
+    :language: en
+    :title: Ceradoc Markdown Serialization Specification
+    :doctype: standard
+    :status: draft
+    :mn-document-class: ribose
+    :mn-output-extensions: xml,html,pdf,rxl
+
+    == Introduction
+
+    This document specifies the requirements for the `ceradoc-markdown` gem's
+    serialization layer — the component that transforms a `Ceradoc::CoreModel`
+    document tree into a Markdown string.
+
+    The Ceradoc Markdown serializer is the output endpoint for the
+    `CoreModel → Markdown` transformation path. It must produce Markdown that:
+
+    * Round-trips losslessly through `Markdown → CoreModel → Markdown`
+    * Preserves all semantic content from `AsciiDoc → CoreModel → Markdown`
+    * Renders correctly in common Markdown renderers (CommonMark, GFM, VitePress,
+      kramdown, Pandoc)
+    * Uses widely-supported syntax — avoiding niche extensions where a standard
+      alternative exists
+
+    === Purpose and scope
+
+    This specification:
+
+    * Defines the required Markdown output for every supported CoreModel element
+    * Specifies behavior for elements that have no native Markdown representation
+      (admonitions, example blocks, definition list nesting, open blocks)
+    * Establishes conformance criteria for the serializer
+    * Documents whitespace, line-joining, and escaping rules
+
+    This specification does NOT cover:
+
+    * The `ceradoc-markdown` parser (`Markdown → CoreModel`) — covered in the
+      Markdown Syntax Reference
+    * The `ceradoc-adoc` parser (`AsciiDoc → CoreModel`)
+    * The `ceradoc-html` renderer
+
+    === Conformance
+
+    A conforming Ceradoc Markdown serializer SHALL:
+
+    * Implement serialization for every element type listed in this specification
+    * Produce output that renders correctly in at least one of: CommonMark, GFM,
+      VitePress (markdown-it), kramdown, or Pandoc
+    * Preserve element nesting to the maximum extent supported by the target
+      Markdown flavor
+    * Never silently drop content — elements with no Markdown equivalent SHALL
+      emit an HTML fallback or a structured representation
+    * Preserve inline formatting inside all block elements
+    * Support round-trip fidelity: `CoreModel → Markdown → CoreModel` SHALL
+      preserve all semantic content
+
+    A conforming serializer MAY:
+
+    * Provide configuration options to select between Markdown flavors
+      (e.g., `:gfm`, `:commonmark`, `:kramdown`)
+    * Emit raw HTML where Markdown has no equivalent syntax
+    * Emit extension syntax (e.g., `:::container`) when configured to target a
+      renderer that supports it
+
+    == Normative references
+
+    * CommonMark Specification Version 0.30
+    * GitHub Flavored Markdown Specification
+    * PHP Markdown Extra Definition List syntax
+    * kramdown Syntax Documentation
+    * Pandoc Markdown Documentation
+    * RFC 2119 — Key words for use in RFCs to indicate requirement levels
+
+    == Terms and definitions
+
+    === CoreModel
+    format-agnostic document model used as the canonical representation
+    inside Ceradoc; the hub of all format-to-format transformations
+
+    === Serialization
+    process of converting a CoreModel document tree into a format-specific
+    string representation (e.g., Markdown, AsciiDoc, HTML)
+
+    === Round-trip fidelity
+    property of a transformation where `Format A → CoreModel → Format A`
+    preserves all semantic content, structure, and inline formatting
+
+    === Lossless serialization
+    serialization that preserves all information from the source CoreModel;
+    no content is dropped, merged, or altered semantically
+
+    === Autolink
+    Markdown syntax for representing a bare URL as a clickable link without
+    explicit link text; standard forms are `<https://example.com>` (HTML) or
+    the bare URL `https://example.com` (GFM autolink extension)
+
+    == Core principles
+
+    === Lossless output
+
+    The serializer SHALL NOT silently drop any content. For every CoreModel
+    element, one of the following SHALL be emitted:
+
+    * Native Markdown syntax (preferred)
+    * Raw HTML fallback (when no Markdown equivalent exists)
+    * Structured representation (when neither is available and the element is
+      semantically required)
+
+    === Inline formatting preservation
+
+    Inline elements (emphasis, strong, code, links, images, footnotes) SHALL be
+    serialized identically regardless of their parent block type. A `Code`
+    element inside a `DefinitionItem` SHALL produce the same output as a `Code`
+    element inside a `Paragraph`.
+
+    === Whitespace correctness
+
+    Paragraph text that spans multiple source lines SHALL be joined with a single
+    space character. Leading and trailing whitespace on joined lines SHALL be
+    collapsed to a single space. This rule applies to:
+
+    * Paragraph content
+    * Definition list definitions
+    * List item content
+    * Heading text
+
+    === Block separation
+
+    Adjacent block elements SHALL be separated by a single blank line. This
+    ensures correct rendering in all Markdown processors, including those that
+    require blank-line separation between dissimilar block types.
+
+    === Nesting depth preservation
+
+    Where Markdown supports nesting (ordered/unordered lists, blockquotes), the
+    serializer SHALL preserve the source document's nesting depth. For elements
+    where Markdown has no native nesting support (definition lists), the
+    serializer SHALL use the HTML fallback to preserve structure.
+
+    == Block elements
+
+    === Headings
+
+    ==== Purpose
+
+    Headings create the document outline.
+
+    ==== Syntax
+
+    .ATX headings
+    [example]
+    ====
+    ATX headings use `#` markers with a level from 1 to 6.
+
+    [source,markdown]
+    ----
+    # Heading Level 1
+
+    ## Heading Level 2
+
+    ###### Heading Level 6 <1>
+    ----
+    <1> The number of `#` characters equals the heading level
+    ====
+
+    ==== Implementation notes
+
+    1. Heading levels 1–6 SHALL be supported
+    2. Heading text SHALL preserve inline formatting
+    3. Heading IDs SHALL be emitted using the `{#id}` attribute syntax when
+       targeting kramdown/Pandoc, or omitted otherwise
+
+    === Paragraphs
+
+    ==== Purpose
+
+    Paragraphs are the basic block-level text unit.
+
+    ==== Syntax
+
+    .Basic paragraph
+    [example]
+    ====
+    Paragraphs are separated by blank lines.
+
+    [source,markdown]
+    ----
+    This is the first paragraph.
+
+    This is the second paragraph. <1>
+    ----
+    <1> A single blank line separates paragraphs
+    ====
+
+    .Multi-line source paragraphs
+    [example]
+    ====
+    When a paragraph's source spans multiple lines, the serializer SHALL join
+    the lines with a single space.
+
+    [source,markdown]
+    ----
+    This paragraph was written
+    on two source lines
+    but renders as one. <1>
+    ----
+    <1> Source line breaks are replaced with spaces in the output
+    ====
+
+    ==== Implementation notes
+
+    1. Consecutive lines within a paragraph SHALL be joined with a single space
+    2. The serializer SHALL NOT preserve source line breaks within paragraphs
+       unless a hard line break is explicitly requested
+    3. Leading and trailing whitespace on each line SHALL be stripped before
+       joining
+
+    === Hard line breaks
+
+    ==== Purpose
+
+    Hard line breaks force a line break within a paragraph, distinct from a
+    new paragraph.
+
+    ==== Syntax
+
+    .Hard line break
+    [example]
+    ====
+    Hard line breaks use two trailing spaces followed by a newline.
+
+    [source,markdown]
+    ----
+    First line.  <1>
+    Second line.
+    ----
+    <1> Two trailing spaces create a hard line break
+    ====
+
+    .Alternative hard line break (GFM)
+    [example]
+    ====
+    GFM also supports a backslash before a newline.
+
+    [source,markdown]
+    ----
+    First line.\ <1>
+    Second line.
+    ----
+    <1> Backslash-newline is an alternative hard break syntax
+    ====
+
+    ==== Implementation notes
+
+    1. Hard line breaks SHALL be emitted as two trailing spaces when targeting
+       CommonMark
+    2. Hard line breaks SHALL be emitted as a backslash-newline when targeting GFM
+    3. The AsciiDoc `+` line-continuation (when used at the end of a paragraph
+       line) SHALL be serialized as a hard line break, NOT as literal `+` text
+
+    === Code blocks
+
+    ==== Purpose
+
+    Code blocks present preformatted text, optionally with language-specific
+    syntax highlighting.
+
+    ==== Syntax
+
+    .Fenced code block
+    [example]
+    ====
+    Fenced code blocks use triple backticks with optional language.
+
+    [source,markdown]
+    ----
+    ```ruby <1>
+    def hello
+      puts "hi"
+    end
+    ```
+    ----
+    <1> Language identifier enables syntax highlighting
+    ====
+
+    .Indented code block
+    [example]
+    ====
+    Indented code blocks use four leading spaces.
+
+    [source,markdown]
+    ----
+        def hello
+          puts "hi"
+        end <1>
+    ----
+    <1> Four spaces of indentation creates a code block
+    ====
+
+    ==== Implementation notes
+
+    1. Fenced code blocks SHALL be preferred over indented code blocks
+    2. The language identifier SHALL be preserved when present
+    3. Code block content SHALL NOT be escaped — it is treated as literal text
+    4. Nested fences inside a code block SHALL use a longer fence delimiter
+
+    === Block quotes
+
+    ==== Purpose
+
+    Block quotes present quoted content from another source.
+
+    ==== Syntax
+
+    .Basic block quote
+    [example]
+    ====
+    Block quotes use `>` prefix on each line.
+
+    [source,markdown]
+    ----
+    > This is a quote.
+    >
+    > It spans multiple paragraphs. <1>
+    ----
+    <1> `>` on a blank line separates quoted paragraphs
+    ====
+
+    .Nested block quotes
+    [example]
+    ====
+    Block quotes can nest.
+
+    [source,markdown]
+    ----
+    > Outer quote.
+    >
+    > > Inner quote. <1>
+    ----
+    <1> Additional `>` markers increase nesting depth
+    ====
+
+    ==== Implementation notes
+
+    1. Block quote markers SHALL appear on every line of the quoted content
+    2. Nested block quotes SHALL use additional `>` markers
+    3. Inline formatting SHALL be preserved inside block quotes
+
+    === Unordered lists
+
+    ==== Purpose
+
+    Unordered lists present items without numbering.
+
+    ==== Syntax
+
+    .Basic unordered list
+    [example]
+    ====
+    Unordered lists use `-`, `*`, or `+` markers.
+
+    [source,markdown]
+    ----
+    * First item
+    * Second item
+    * Third item <1>
+    ----
+    <1> Asterisk-space creates an unordered list item
+    ====
+
+    .Nested unordered list
+    [example]
+    ====
+    List items can contain nested lists.
+
+    [source,markdown]
+    ----
+    * First item
+      * Nested item 1 <1>
+      * Nested item 2
+    * Second item
+    ----
+    <1> Two spaces of indentation creates nesting
+    ====
+
+    ==== Implementation notes
+
+    1. List markers SHALL be consistent within a single list level
+    2. Nested lists SHALL use consistent indentation (2 or 4 spaces)
+    3. Task list syntax (`- [ ]`, `- [x]`) SHALL be supported
+
+    === Ordered lists
+
+    ==== Purpose
+
+    Ordered lists present numbered items.
+
+    ==== Syntax
+
+    .Basic ordered list
+    [example]
+    ====
+    Ordered lists use numbers followed by periods.
+
+    [source,markdown]
+    ----
+    1. First item
+    2. Second item
+    3. Third item <1>
+    ----
+    <1> Sequential numbers create an ordered list
+    ====
+
+    .Start number
+    [example]
+    ====
+    Ordered lists can start at a number other than 1.
+
+    [source,markdown]
+    ----
+    3. Third item <1>
+    4. Fourth item
+    ----
+    <1> The first number sets the start value
+    ====
+
+    ==== Implementation notes
+
+    1. Ordered list markers SHALL use periods (not closing parentheses) for
+       maximum compatibility
+    2. The start number SHALL be preserved
+    3. Nested ordered lists SHALL restart at 1
+
+    === Definition lists
+
+    ==== Purpose
+
+    Definition lists associate terms with their definitions. They are essential
+    for glossaries, attribute references, and term-definition pairs common in
+    technical documentation.
+
+    This is a CRITICAL element for Metanorma documentation — every flavor's
+    document-attributes reference page uses definition lists extensively.
+
+    ==== Syntax
+
+    .Flat definition list (PHP Markdown Extra)
+    [example]
+    ====
+    Flat definition lists use a term line followed by `: definition` lines.
+
+    [source,markdown]
+    ----
+    Term 1
+    : Definition 1
+
+    Term 2
+    : Definition 2 <1>
+    ----
+    <1> Colon-space starts a definition
+    ====
+
+    .Multiple definitions per term
+    [example]
+    ====
+    A term can have multiple definitions.
+
+    [source,markdown]
+    ----
+    Term
+    : First definition
+    : Second definition <1>
+    ----
+    <1> Multiple `:` lines create multiple definitions
+    ====
+
+    ==== Nested definition lists
+
+    ===== Problem
+
+    Standard Markdown (CommonMark, GFM) does NOT support nested definition
+    lists. The PHP Markdown Extra syntax has no nesting mechanism.
+
+    ===== Required serialization
+
+    When a definition list item contains a nested definition list (i.e.,
+    `DefinitionItem.nested` is populated), the serializer SHALL emit nested
+    HTML `<dl>` structure inside the parent `<dd>`.
+
+    .Nested definition list (HTML fallback)
+    [example]
+    ====
+    [source,html]
+    ----
+    <dl>
+    <dt>parent term</dt>
+    <dd>
+      parent definition
+      <dl>
+      <dt>nested term 1</dt>
+      <dd>nested definition 1</dd>
+      <dt>nested term 2</dt>
+      <dd>nested definition 2</dd>
+      </dl>
+    </dd>
+    </dl>
+    ----
+
+    The HTML `<dl>` structure renders correctly in all HTML-based renderers,
+    including VitePress, and preserves the semantic nesting that Markdown
+    syntax cannot express.
+    ====
+
+    ===== Mixed mode
+
+    When a definition list contains a mix of flat and nested items, the
+    serializer SHALL:
+
+    * Emit flat items using Markdown `term\n: definition` syntax
+    * Emit nested items using HTML `<dl>` inside the parent `<dd>`
+
+    This hybrid approach maximizes readability while preserving structure.
+
+    ==== Implementation notes
+
+    1. Flat definition lists SHALL use the PHP Markdown Extra syntax
+       (`term\n: definition`)
+    2. Nested definition lists SHALL use HTML `<dl>/<dt>/<dd>` fallback
+    3. The serializer SHALL detect whether a `DefinitionList` contains any
+       nested items and choose the appropriate output mode
+    4. A definition list with NO nesting SHALL NOT use HTML — pure Markdown
+       is preferred for readability and editability
+    5. Inline formatting inside terms and definitions SHALL be preserved
+    6. Multiple definitions per term SHALL be supported
+
+    === Admonitions
+
+    ==== Purpose
+
+    Admonitions are callout blocks that highlight notes, warnings, tips, and
+    other attention-getting content. They are essential for technical
+    documentation.
+
+    This is a CRITICAL element — AsciiDoc documents use `NOTE:`, `WARNING:`,
+    `TIP:`, `IMPORTANT:`, and `CAUTION:` extensively.
+
+    ==== Standard admonition types
+
+    The serializer SHALL recognize and emit the following admonition types:
+
+    [cols="1,4", options="header"]
+    |===
+    | Type | Purpose
+    | `note` | Additional information
+    | `tip` | Helpful suggestion
+    | `warning` | Caution about potential problems
+    | `important` | Critical information
+    | `caution` | Warning about possible damage or data loss
+    |===
+
+    ==== Syntax
+
+    Markdown has no standard admonition syntax. The serializer SHALL support
+    multiple output modes, configurable by the caller.
+
+    .GitHub-style admonition (Markdown-native, GFM)
+    [example]
+    ====
+    GitHub Flavored Markdown supports admonitions as styled blockquotes.
+
+    [source,markdown]
+    ----
+    > **NOTE:** This is a note. <1>
+    ----
+    <1> Bold type prefix inside a blockquote
+    ====
+
+    This format renders correctly in GitHub, GitLab, and most Markdown
+    renderers that recognize the `**TYPE:**` pattern.
+
+    .Container syntax (VitePress / markdown-it-container)
+    [example]
+    ====
+    When targeting VitePress, the serializer SHALL emit container syntax.
+
+    [source,markdown]
+    ----
+    :::note <1>
+    This is a note.
+    ::: <2>
+    ----
+    <1> Triple-colon opens the admonition container with a type
+    <2> Triple-colon closes the container
+    ====
+
+    .Container with title
+    [example]
+    ====
+    Containers can have custom titles.
+
+    [source,markdown]
+    ----
+    :::note[Custom Title] <1>
+    This is a note with a custom title.
+    :::
+    ----
+    <1> Square brackets specify a custom title
+    ====
+
+    ==== Implementation notes
+
+    1. The serializer SHALL emit GitHub-style `> **TYPE:**` blockquotes by
+       default for maximum compatibility
+    2. The serializer SHALL support a configuration option to emit container
+       syntax (`:::type`) for VitePress and markdown-it-container targets
+    3. The admonition type SHALL be lowercased in the output
+    4. The admonition content SHALL support multi-paragraph and nested block
+       content
+    5. A custom title SHALL be emitted using `[Title]` syntax when present
+    6. Admonitions SHALL NOT be rendered as plain blockquotes without the type
+       prefix — the type information is semantically required
+
+    === Example blocks
+
+    ==== Purpose
+
+    Example blocks present illustrative content, often with a caption.
+
+    This is a CRITICAL element — Metanorma documentation uses `[example]`
+    blocks with `.Caption` titles throughout.
+
+    ==== Syntax
+
+    Markdown has no native example block syntax. The serializer SHALL emit
+    HTML fallback or admonition-style output.
+
+    .Example block without caption
+    [example]
+    ====
+    [source,html]
+    ----
+    <div class="example">
+    <p>This is an example.</p>
+    </div>
+    ----
+    ====
+
+    .Example block with caption
+    [example]
+    ====
+    When a caption (title) is present, it SHALL be rendered as a heading
+    inside the example container.
+
+    [source,html]
+    ----
+    <div class="example">
+    <h4>Example: Caption text</h4>
+    <p>This is an example.</p>
+    </div>
+    ----
+    ====
+
+    .Example as admonition (alternative mode)
+    [example]
+    ====
+    When configured for VitePress, examples SHALL use container syntax.
+
+    [source,markdown]
+    ----
+    :::details Example: Caption text <1>
+    This is an example.
+    :::
+    ----
+    <1> `details` container type with title for collapsible example
+    ====
+
+    ==== Implementation notes
+
+    1. Example blocks SHALL preserve the caption (title) — it SHALL NOT be
+       dropped
+    2. Example blocks SHALL preserve all internal content including code blocks,
+       lists, and nested blocks
+    3. The `[example]` attribute and `.Caption` from AsciiDoc SHALL map to the
+       example block's type and title respectively
+    4. When the caption is absent, the example SHALL still be visually distinct
+       from regular paragraphs
+
+    === Open blocks
+
+    ==== Purpose
+
+    Open blocks are generic container blocks that group content without applying
+    specific formatting. They are used to apply attributes or IDs to a group
+    of blocks collectively.
+
+    ==== Syntax
+
+    Open blocks SHALL be serialized by emitting their children inline (since
+    Markdown has no generic container concept), while preserving any ID or
+    attribute on the first child.
+
+    .Open block (attributes lost)
+    [example]
+    ====
+    [source,markdown]
+    ----
+    First paragraph of the open block.
+
+    Second paragraph of the open block. <1>
+    ----
+    <1> Open block content is emitted as sibling paragraphs; the container is
+    not represented in standard Markdown
+    ====
+
+    .Open block with ID (HTML fallback)
+    [example]
+    ====
+    When an ID or attribute is present, the serializer SHALL emit an HTML
+    wrapper to preserve it.
+
+    [source,html]
+    ----
+    <div id="block-id">
+    <p>First paragraph.</p>
+    <p>Second paragraph.</p>
+    </div>
+    ----
+    ====
+
+    ==== Implementation notes
+
+    1. Open blocks with no attributes SHALL be serialized by emitting their
+       children as sibling blocks
+    2. Open blocks with an ID or class attribute SHALL use HTML `<div>` wrapper
+    3. The serializer SHALL NOT drop content from open blocks — all children
+       SHALL appear in the output
+
+    === Tables
+
+    ==== Purpose
+
+    Tables present tabular data.
+
+    ==== Syntax
+
+    .GFM table
+    [example]
+    ====
+    GFM tables use pipe characters.
+
+    [source,markdown]
+    ----
+    | Header 1 | Header 2 |
+    |----------|----------|
+    | Cell 1   | Cell 2   | <1>
+    ----
+    <1> Pipes separate columns; hyphens define the header row
+    ====
+
+    ==== Implementation notes
+
+    1. Tables SHALL use GFM pipe syntax
+    2. Column alignment SHALL be preserved using `:---`, `---:`, `:---:`
+    3. Tables with cells containing block content SHALL fall back to HTML
+       `<table>` markup
+
+    === Horizontal rules
+
+    ==== Purpose
+
+    Horizontal rules create visual separation.
+
+    ==== Syntax
+
+    [source,markdown]
+    ----
+    --- <1>
+
+    ***
+
+    ___ <2>
+    ----
+    <1> Three hyphens create a horizontal rule
+    <2> Asterisks or underscores also work
+
+    ==== Implementation notes
+
+    1. Horizontal rules SHALL use three or more matching characters
+    2. The serializer SHALL use `---` by default for consistency
+
+    === Images
+
+    ==== Purpose
+
+    Images embed visual content.
+
+    ==== Syntax
+
+    .Inline image
+    [example]
+    ====
+    [source,markdown]
+    ----
+    ![alt text](image.png) <1>
+    ----
+    <1> Exclamation mark prefix denotes an image
+    ====
+
+    .Image with title
+    [example]
+    ====
+    [source,markdown]
+    ----
+    ![alt text](image.png "Title") <1>
+    ----
+    <1> Title in quotes after the URL
+    ====
+
+    ==== Implementation notes
+
+    1. Image alt text SHALL be preserved
+    2. Image titles SHALL be preserved
+    3. Image dimensions (when present) SHALL be emitted as HTML attributes if
+       Markdown syntax cannot express them
+
+    === Comments
+
+    ==== Purpose
+
+    Comments are editorial notes that SHALL NOT appear in rendered output.
+
+    This is a CRITICAL element — AsciiDoc single-line comments (`// comment`)
+    and comment blocks (`////`) are intended to be hidden from readers.
+
+    ==== Required behavior
+
+    Comments SHALL be suppressed entirely from the Markdown output. They SHALL
+    NOT appear as:
+
+    * Literal `<!-- -->` HTML comment text
+    * Visible text in the rendered page
+    * Metadata in the document
+
+    ==== Implementation notes
+
+    1. `CoreModel::CommentLine` SHALL produce NO output
+    2. `CoreModel::CommentBlock` SHALL produce NO output
+    3. The serializer SHALL NOT emit `<!-- ... -->` for comment elements
+    4. Suppression is the correct behavior because comments are not part of the
+       document's semantic content — they are editorial annotations
+
+    == Inline elements
+
+    === Emphasis
+
+    ==== Purpose
+
+    Emphasis (italic) highlights text.
+
+    ==== Syntax
+
+    [source,markdown]
+    ----
+    _italic text_
+
+    *italic text* <1>
+    ----
+    <1> Both underscore and asterisk are valid
+
+    ==== Implementation notes
+
+    1. The serializer SHALL use underscore for emphasis by default (less
+       ambiguous in the presence of asterisks)
+    2. Emphasis SHALL be preserved inside all block types
+
+    === Strong
+
+    ==== Purpose
+
+    Strong (bold) emphasizes text.
+
+    ==== Syntax
+
+    [source,markdown]
+    ----
+    **bold text**
+
+    __bold text__ <1>
+    ----
+    <1> Double underscore is an alternative
+
+    ==== Implementation notes
+
+    1. The serializer SHALL use double asterisk for strong by default
+    2. Strong SHALL be preserved inside all block types
+
+    === Inline code
+
+    ==== Purpose
+
+    Inline code presents literal text or code snippets.
+
+    ==== Syntax
+
+    [source,markdown]
+    ----
+    `code snippet` <1>
+    ----
+    <1> Backticks delimit inline code
+
+    .Code containing backticks
+    [example]
+    ====
+    When code contains backticks, use more backticks as delimiters.
+
+    [source,markdown]
+    ----
+    ``code with ` backtick`` <1>
+    ----
+    <1> Double backticks allow a single backtick inside
+    ====
+
+    ==== Implementation notes
+
+    1. Inline code SHALL use backtick delimiters
+    2. The number of backticks SHALL exceed the longest run of backticks in
+       the content
+
+    === Links
+
+    ==== Purpose
+
+    Links create hyperlinks to URLs or document sections.
+
+    ==== Syntax
+
+    .Standard link
+    [example]
+    ====
+    [source,markdown]
+    ----
+    [link text](https://example.com) <1>
+    ----
+    <1> Square brackets for text, parentheses for URL
+    ====
+
+    .Link with title
+    [example]
+    ====
+    [source,markdown]
+    ----
+    [link text](https://example.com "Title") <1>
+    ----
+    <1> Title in quotes after the URL
+    ====
+
+    .Autolink (bare URL)
+    [example]
+    ====
+    When the link text equals the URL, the serializer SHALL emit an autolink
+    or bare URL — NOT `[url](url)`.
+
+    [source,markdown]
+    ----
+    <https://example.com> <1>
+
+    https://example.com <2>
+    ----
+    <1> Angle-bracket autolink (CommonMark)
+    <2> Bare URL autolink (GFM extension)
+    ====
+
+    .Reference-style link
+    [example]
+    ====
+    For repeated URLs, reference-style links improve readability.
+
+    [source,markdown]
+    ----
+    [link text][1]
+
+    [1]: https://example.com <1>
+    ----
+    <1> Reference definitions appear at the document end
+    ====
+
+    ==== Implementation notes
+
+    1. When link text equals the URL, the serializer SHALL emit an autolink
+       (`<url>`) or bare URL — `[url](url)` is explicitly rejected as it
+       duplicates the URL and is harder to read
+    2. Link text SHALL preserve inline formatting
+    3. Link titles SHALL be preserved when present
+    4. Internal cross-references (anchor links) SHALL use `#anchor` syntax
+
+    === Footnotes
+
+    ==== Purpose
+
+    Footnotes provide supplementary information.
+
+    ==== Syntax
+
+    .Inline footnote reference
+    [example]
+    ====
+    [source,markdown]
+    ----
+    Here is a statement.[^1] <1>
+
+    [^1]: Here is the footnote. <2>
+    ----
+    <1> `[^id]` creates a footnote reference
+    <2> `[^id]:` defines the footnote
+    ====
+
+    .Inline footnote
+    [example]
+    ====
+    [source,markdown]
+    ----
+    Here is a statement.^[This is the footnote.] <1>
+    ----
+    <1> Pandoc inline footnote syntax
+    ====
+
+    ==== Implementation notes
+
+    1. Footnote references SHALL use `[^id]` syntax
+    2. Footnote definitions SHALL appear at the document end
+    3. Inline footnotes (Pandoc `^[...]`) MAY be used when supported
+
+    === Math
+
+    ==== Purpose
+
+    Math elements present mathematical expressions using LaTeX syntax.
+
+    ==== Syntax
+
+    .Inline math
+    [example]
+    ====
+    [source,markdown]
+    ----
+    The formula $E = mc^2$ is famous. <1>
+    ----
+    <1> Dollar signs delimit inline math
+    ====
+
+    .Display math
+    [example]
+    ====
+    [source,markdown]
+    ----
+    $$
+    E = mc^2 <1>
+    $$
+    ----
+    <1> Double dollar signs create display math blocks
+    ====
+
+    ==== Implementation notes
+
+    1. Inline math SHALL use `$...$` syntax
+    2. Display math SHALL use `$$...$$` syntax
+    3. LaTeX expressions SHALL be preserved verbatim
+
+    === Abbreviations
+
+    ==== Purpose
+
+    Abbreviations define short forms with their expansions.
+
+    ==== Syntax
+
+    [source,markdown]
+    ----
+    The HTML specification is large. <1>
+
+    *[HTML]: HyperText Markup Language <2>
+    ----
+    <1> The abbreviation appears in text
+    <2> The definition uses `*[ABBR]:` syntax
+
+    ==== Implementation notes
+
+    1. Abbreviation definitions SHALL use `*[ABBR]: expansion` syntax
+    2. Definitions SHALL appear at the document end
+
+    == Whitespace and line-joining rules
+
+    === Paragraph line joining
+
+    When a paragraph's source content spans multiple lines (common in AsciiDoc
+    where paragraphs can wrap), the serializer SHALL join the lines into a
+    single paragraph with the following rules:
+
+    1. Each source line break SHALL be replaced with a single space character
+    2. Leading whitespace on each line SHALL be stripped before joining
+    3. Trailing whitespace on each line SHALL be stripped before joining
+    4. Multiple consecutive spaces in the joined output SHALL be collapsed to
+       a single space
+    5. A space SHALL be inserted between the last word of one line and the
+       first word of the next line — the serializer SHALL NOT concatenate
+       words without a separating space
+
+    .Non-conforming output (current bug)
+    [example]
+    ====
+    [source,markdown]
+  note: 'truncation leaves an unterminated ==== block and a dangling [source,markdown] attribute line (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
