@@ -661,35 +661,62 @@ sections:
       - model: TextElement
         source_line: 48
         content:
-        - "). See the"
+        - "),"
         line_break: ''
       line_break: "\n"
     - model: TextElement
       source_line: 49
       content:
-      - Ruby Version Support table and the "Ruby 4.1 in CI" and "Ruby 4.1 on macOS"
+      - model: TextElement
+        source_line: 49
+        content:
+        - 'including the macOS '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 49
+        content:
+        - model: TextElement
+          source_line: 49
+          content:
+          - smoke-macos-ruby41
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 49
+        content:
+        - " legs in "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 49
+        content:
+        - model: TextElement
+          source_line: 49
+          content:
+          - gem-build.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 49
+        content:
+        - " and"
+        line_break: ''
       line_break: "\n"
     - model: TextElement
       source_line: 50
       content:
-      - model: TextElement
-        source_line: 50
-        content:
-        - sections in the Feature Matrix (
-        line_break: ''
       - model: Inline::Monospace
         source_line: 50
         content:
         - model: TextElement
           source_line: 50
           content:
-          - feature-matrix.adoc
+          - release.yml
           line_break: ''
         unconstrained: false
       - model: TextElement
         source_line: 50
         content:
-        - ") for what each platform"
+        - ". The Ruby 4.1 smoke legs run unconditionally on stable 4.1.0 (the"
         line_break: ''
       line_break: "\n"
     - model: TextElement
@@ -698,7 +725,7 @@ sections:
       - model: TextElement
         source_line: 51
         content:
-        - 'loads, and the queue of build workarounds the daily '
+        - 'prerelease skip guard was removed once '
         line_break: ''
       - model: Inline::Monospace
         source_line: 51
@@ -706,22 +733,31 @@ sections:
         - model: TextElement
           source_line: 51
           content:
-          - ruby-41-readiness
+          - ruby/setup-ruby
           line_break: ''
         unconstrained: false
       - model: TextElement
         source_line: 51
         content:
-        - " check"
+        - " shipped it); in"
         line_break: ''
       line_break: "\n"
     - model: TextElement
       source_line: 52
       content:
+      - model: Inline::Monospace
+        source_line: 52
+        content:
+        - model: TextElement
+          source_line: 52
+          content:
+          - release.yml
+          line_break: ''
+        unconstrained: false
       - model: TextElement
         source_line: 52
         content:
-        - watches (
+        - " "
         line_break: ''
       - model: Inline::Monospace
         source_line: 52
@@ -729,77 +765,61 @@ sections:
         - model: TextElement
           source_line: 52
           content:
-          - rake-compiler-dock#222
+          - smoke-macos-ruby41
           line_break: ''
         unconstrained: false
       - model: TextElement
         source_line: 52
         content:
-        - " for the cross-build image, "
-        line_break: ''
-      - model: Inline::Monospace
-        source_line: 52
-        content:
-        - model: TextElement
-          source_line: 52
-          content:
-          - rb-sys
-          line_break: ''
-        unconstrained: false
-      - model: TextElement
-        source_line: 52
-        content:
-        - "'s stable"
+        - " gates the publish job, because it is the"
         line_break: ''
       line_break: "\n"
     - model: TextElement
       source_line: 53
       content:
+      - leg that loads the cross-built arm64-darwin 4.1 bundle — the one a broken
+        dock
+      line_break: "\n"
+    - model: TextElement
+      source_line: 54
+      content:
+      - cross link escaped through in 3.0.36 (#679). See the
+      line_break: "\n"
+    - model: TextElement
+      source_line: 55
+      content:
+      - Ruby Version Support table and the "Ruby 4.1 in CI" and "Ruby 4.1 on macOS"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 56
+      content:
       - model: TextElement
-        source_line: 53
+        source_line: 56
         content:
-        - 'API for macOS, '
+        - sections in the Feature Matrix (
         line_break: ''
       - model: Inline::Monospace
-        source_line: 53
+        source_line: 56
         content:
         - model: TextElement
-          source_line: 53
+          source_line: 56
           content:
-          - ruby/setup-ruby
+          - feature-matrix.adoc
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 53
+        source_line: 56
         content:
-        - "'s Windows manifest)."
+        - ") for what each platform"
         line_break: ''
       line_break: "\n"
-    attributes:
-    tdsinglepara: false
-    trailing_newlines:
-  sections: []
-  attribute_list:
-- model: Section
-  source_line: 55
-  title:
-    model: Title
-    source_line: 55
-    content: Dependency resolution
-    level_int: 1
-    line_break: "\n\n"
-  attrs: []
-  contents:
-  - model: Paragraph
-    source_line: 57
-    content:
     - model: TextElement
       source_line: 57
       content:
       - model: TextElement
         source_line: 57
         content:
-        - 'There is no committed '
+        - 'loads, and the workarounds the daily '
         line_break: ''
       - model: Inline::Monospace
         source_line: 57
@@ -807,68 +827,151 @@ sections:
         - model: TextElement
           source_line: 57
           content:
-          - Gemfile.lock
+          - ruby-41-readiness
           line_break: ''
         unconstrained: false
       - model: TextElement
         source_line: 57
         content:
-        - "; each job resolves the bundle fresh from"
+        - " check still watches"
         line_break: ''
       line_break: "\n"
     - model: TextElement
       source_line: 58
       content:
-      - rubygems.org. A gem in the test group whose gemspec constrains another gem
+      - model: TextElement
+        source_line: 58
+        content:
+        - "("
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 58
+        content:
+        - model: TextElement
+          source_line: 58
+          content:
+          - rake-compiler-dock#222
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 58
+        content:
+        - " for the cross-build image and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 58
+        content:
+        - model: TextElement
+          source_line: 58
+          content:
+          - ruby/setup-ruby
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 58
+        content:
+        - "'s"
+        line_break: ''
       line_break: "\n"
     - model: TextElement
       source_line: 59
       content:
+      - Windows manifest).
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 61
+  title:
+    model: Title
+    source_line: 61
+    content: Dependency resolution
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 63
+    content:
+    - model: TextElement
+      source_line: 63
+      content:
       - model: TextElement
-        source_line: 59
+        source_line: 63
+        content:
+        - 'There is no committed '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 63
+        content:
+        - model: TextElement
+          source_line: 63
+          content:
+          - Gemfile.lock
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 63
+        content:
+        - "; each job resolves the bundle fresh from"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 64
+      content:
+      - rubygems.org. A gem in the test group whose gemspec constrains another gem
+      line_break: "\n"
+    - model: TextElement
+      source_line: 65
+      content:
+      - model: TextElement
+        source_line: 65
         content:
         - "(an obsolete reporter pinning "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 59
+        source_line: 65
         content:
         - model: TextElement
-          source_line: 59
+          source_line: 65
           content:
           - simplecov <= 0.13
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 59
+        source_line: 65
         content:
         - ", say) therefore resolves"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 60
+      source_line: 66
       content:
       - model: TextElement
-        source_line: 60
+        source_line: 66
         content:
         - 'differently per Ruby version — the drift that broke the Ruby 3.3 '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 60
+        source_line: 66
         content:
         - model: TextElement
-          source_line: 60
+          source_line: 66
           content:
           - rake
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 60
+        source_line: 66
         content:
         - " jobs"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 61
+      source_line: 67
       content:
       - 'until #649. Prefer removing a dead test dependency over pinning around it.'
       line_break: "\n"

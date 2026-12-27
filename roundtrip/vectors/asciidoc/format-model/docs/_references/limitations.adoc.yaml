@@ -1958,22 +1958,1059 @@ sections:
       line_break: "\n"
     sections: []
     attribute_list:
+  - model: Section
+    source_line: 145
+    title:
+      model: Title
+      source_line: 145
+      content: Canonical Formatting of the Committed Corpus
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 147
+      content:
+      - model: TextElement
+        source_line: 147
+        content:
+        - model: Inline::Monospace
+          source_line: 147
+          content:
+          - model: TextElement
+            source_line: 147
+            content:
+            - ceradoc fmt --check
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 147
+          content:
+          - " gates on the canonical corpus only"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 148
+        content:
+        - model: TextElement
+          source_line: 148
+          content:
+          - "("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 148
+          content:
+          - model: TextElement
+            source_line: 148
+            content:
+            - ceradoc/spec/fixtures/canonical/
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 148
+          content:
+          - ", one file per format, written by the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 149
+        content:
+        - formatters themselves). The rest of the committed corpus is deliberately
+          NOT
+        line_break: "\n"
+      - model: TextElement
+        source_line: 150
+        content:
+        - canonical, and no check over it is silenced — the gap is recorded here so
+          it
+        line_break: "\n"
+      - model: TextElement
+        source_line: 151
+        content:
+        - can be closed file by file.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Table
+      source_line: 153
+      rows:
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 155
+          content:
+          - model: TextElement
+            content:
+            - Corpus
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 155
+          content:
+          - model: TextElement
+            content:
+            - Status
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: true
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 157
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ceradoc/spec/fixtures/{markdown,latex,rst,selagraph}/
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 158
+          content:
+          - model: TextElement
+            content:
+            - |-
+              Not canonical, by design: these are parser inputs that exercise
+                non-canonical spellings. For reStructuredText and Selagraph the formatter
+                already agrees with the serializer's canonical output exactly
+                (`fmt(x) == serialize(parse(x))`); for Markdown and LaTeX it adds the
+                documented layout policy on top.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 164
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - docs/**/*.md
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 165
+          content:
+          - model: TextElement
+            content:
+            - |-
+              Not canonical: hand-written prose, and the Markdown serializer re-spells
+                table delimiter rows (`
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 166
+          content:
+          - model: TextElement
+            content:
+            - "---"
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 166
+          content:
+          - model: TextElement
+            content:
+            - "---"
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 166
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - " becomes "
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 166
+          content:
+          - model: TextElement
+            content:
+            - "---"
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 166
+          content:
+          - model: TextElement
+            content:
+            - "---"
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 166
+          content:
+          - model: TextElement
+            content:
+            - |-
+              `). Converting it
+                is a content decision, not a formatter one.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 169
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - roundtrip/vectors/
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 170
+          content:
+          - model: TextElement
+            content:
+            - |-
+              Sealed round-trip vectors, not a formatting corpus. Their contract is the
+                canonical form of `roundtrip/CANONICAL_FORM.md`, which is model identity
+                rather than byte identity with the committed text.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      attrs:
+        model: AttributeList
+        source_line: 153
+        positional: []
+        named:
+        - model: NamedAttribute
+          name: cols
+          value:
+          - '"2,3"'
+        rejected_positional: []
+        rejected_named: []
+    - model: LineBreak
+      source_line: 174
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 175
+    title:
+      model: Title
+      source_line: 175
+      content: Lint Rules the Format Models Cannot Observe
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 177
+      content:
+      - model: TextElement
+        source_line: 177
+        content:
+        - A rule that would have to scan text is not written. Each of these is a
+        line_break: "\n"
+      - model: TextElement
+        source_line: 178
+        content:
+        - 'model gap, closed by fixing the model, not by adding a rule:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Table
+      source_line: 180
+      rows:
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 182
+          content:
+          - model: TextElement
+            content:
+            - Gap
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 182
+          content:
+          - model: TextElement
+            content:
+            - Why no rule exists
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: true
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 184
+          content:
+          - model: TextElement
+            content:
+            - Markdown list indentation (markdownlint MD007)
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 185
+          content:
+          - model: TextElement
+            content:
+            - |-
+              The parser canonicalizes indentation into nested `List` nodes, so the
+                source indentation is gone by the time a rule reads the tree.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 188
+          content:
+          - model: TextElement
+            content:
+            - Markdown link reference definitions (markdownlint MD051)
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 189
+          content:
+          - model: TextElement
+            content:
+            - |-
+              The Markdown model does not carry reference definitions at all: a
+                `[text][ref]` arrives as literal text, and a `[ref]: url` line as a
+                paragraph. There is nothing for a rule to read.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 193
+          content:
+          - model: TextElement
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - LaTeX float placement arguments (
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - "[htbp]"
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ")"
+              line_break: ''
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 194
+          content:
+          - model: TextElement
+            content:
+            - |-
+              `ceradoc-latex.parg` does not capture a float's optional placement
+                argument, so a rule about `[h]` versus `[t]` would have nothing to read.
+                `LATEX003` checks the nesting, which the model does carry.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 198
+          content:
+          - model: TextElement
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - 'LaTeX citations from an external '
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ".bib"
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 199
+          content:
+          - model: TextElement
+            content:
+            - |-
+              `LATEX002` checks only a document that carries its own `thebibliography`
+                environment, because that is the one whose keys the model knows. An
+                external `.bib` keeps its keys outside the file.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 203
+          content:
+          - model: TextElement
+            content:
+            - RST section levels that skip
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 204
+          content:
+          - model: TextElement
+            content:
+            - |-
+              The parser assigns every section its level from the order its adornment
+                style first appears, so a level can never skip. `RST003` checks the
+                observable half instead: an adornment reused for the document title, or
+                two adornments on one level.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 209
+          content:
+          - model: TextElement
+            content:
+            - RST title underline length
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 210
+          content:
+          - model: TextElement
+            content:
+            - |-
+              Not a finding: the canonical serializer re-derives every underline from
+                the title it sits under, so `ceradoc fmt` fixes it.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 213
+          content:
+          - model: TextElement
+            content:
+            - Selagraph modules a document only `use`s
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 214
+          content:
+          - model: TextElement
+            content:
+            - |-
+              Opaque to the linter — a module may be authored in another file. No rule
+                guesses at its types, meta groups or fields.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      attrs:
+        model: AttributeList
+        source_line: 180
+        positional: []
+        named:
+        - model: NamedAttribute
+          name: cols
+          value:
+          - '"2,3"'
+        rejected_positional: []
+        rejected_named: []
+    - model: LineBreak
+      source_line: 217
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 218
+    title:
+      model: Title
+      source_line: 218
+      content: Serializer Fidelity Gaps Found While Building the Formatters
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 220
+      content:
+      - model: TextElement
+        source_line: 220
+        content:
+        - Recorded, not papered over — the formatter's own contract is stated so these
+        line_break: "\n"
+      - model: TextElement
+        source_line: 221
+        content:
+        - 'stay outside it:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Table
+      source_line: 223
+      rows:
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 225
+          content:
+          - model: TextElement
+            content:
+            - Gap
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 225
+          content:
+          - model: TextElement
+            content:
+            - Effect
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: true
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 227
+          content:
+          - model: TextElement
+            content:
+            - RST table header rows
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 228
+          content:
+          - model: TextElement
+            content:
+            - |-
+              `ceradoc/spec/fixtures/rst/document.rst` loses its `header_rows` on
+                serialize-parse, so a formatted table comes back with no header row. A
+                serializer fidelity gap, independent of formatting.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 232
+          content:
+          - model: TextElement
+            content:
+            - Selagraph term field order
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 233
+          content:
+          - model: TextElement
+            content:
+            - |-
+              `ceradoc/spec/fixtures/selagraph/rice.sel` re-orders its term fields on
+                serialize-parse. A serializer fidelity gap, independent of formatting.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 236
+          content:
+          - model: TextElement
+            content:
+            - Selagraph blank lines inside a delimited block
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 237
+          content:
+          - model: TextElement
+            content:
+            - |-
+              The serializer drops them, so a `--` block's body loses its internal blank
+                lines. The formatter cannot preserve what the serializer does not emit.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      attrs:
+        model: AttributeList
+        source_line: 223
+        positional: []
+        named:
+        - model: NamedAttribute
+          name: cols
+          value:
+          - '"2,3"'
+        rejected_positional: []
+        rejected_named: []
+    - model: LineBreak
+      source_line: 240
+      line_break: "\n"
+    sections: []
+    attribute_list:
   attribute_list:
 - model: Section
-  source_line: 145
+  source_line: 241
   title:
     model: Title
-    source_line: 145
+    source_line: 241
+    content: Ractor Limitations
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 243
+    content:
+    - model: TextElement
+      source_line: 243
+      content:
+      - Conversion runs in any Ractor except these three operations, which need
+      line_break: "\n"
+    - model: TextElement
+      source_line: 244
+      content:
+      - state only the main Ractor can read and raise a clear contract error in a
+      line_break: "\n"
+    - model: TextElement
+      source_line: 245
+      content:
+      - 'worker instead of an isolation error:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 247
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 247
+      content:
+      - model: TextElement
+        source_line: 247
+        content:
+        - model: Inline::Bold
+          source_line: 247
+          content:
+          - model: TextElement
+            source_line: 247
+            content:
+            - HTML serialization (classic renderer)
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 247
+          content:
+          - " -- rendering goes through"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 248
+        content:
+        - model: TextElement
+          source_line: 248
+          content:
+          - 'Liquid, which cannot run in a non-main Ractor; '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 248
+          content:
+          - model: TextElement
+            source_line: 248
+            content:
+            - Ceradoc::Html.serialize
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 249
+        content:
+        - model: TextElement
+          source_line: 249
+          content:
+          - reports "serialize to HTML from the main Ractor"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 250
+      content:
+      - model: TextElement
+        source_line: 250
+        content:
+        - model: Inline::Bold
+          source_line: 250
+          content:
+          - model: TextElement
+            source_line: 250
+            content:
+            - DOCX save-to-file
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 250
+          content:
+          - " -- building the document model works in any Ractor,"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 251
+        content:
+        - model: TextElement
+          source_line: 251
+          content:
+          - but writing the package (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 251
+          content:
+          - model: TextElement
+            source_line: 251
+            content:
+            - 'output_path:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 251
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 251
+          content:
+          - model: TextElement
+            source_line: 251
+            content:
+            - 'to_io:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 251
+          content:
+          - ") needs Lutaml import"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 252
+        content:
+        - model: TextElement
+          source_line: 252
+          content:
+          - state only the main Ractor can read (lutaml/lutaml#1927)
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 253
+      content:
+      - model: TextElement
+        source_line: 253
+        content:
+        - model: Inline::Bold
+          source_line: 253
+          content:
+          - model: TextElement
+            source_line: 253
+            content:
+            - Markdown schema generation
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 253
+          content:
+          - " -- "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 253
+          content:
+          - model: TextElement
+            source_line: 253
+            content:
+            - Ceradoc::Markdown::Schema
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 253
+          content:
+          - " compiles"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 254
+        content:
+        - model: TextElement
+          source_line: 254
+          content:
+          - Lutaml classes from schema templates the main Ractor owns
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 255
+        content:
+        - model: TextElement
+          source_line: 255
+          content:
+          - "(lutaml/lutaml#1927); ordinary Markdown parsing and serialization do
+            not"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 256
+        content:
+        - model: TextElement
+          source_line: 256
+          content:
+          - come here
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 257
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 258
+    content:
+    - model: TextElement
+      source_line: 258
+      content:
+      - model: Inline::Monospace
+        source_line: 258
+        content:
+        - model: TextElement
+          source_line: 258
+          content:
+          - Ceradoc::Batch
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 258
+        content:
+        - " runs inputs that need the main Ractor on the caller Ractor:"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 259
+      content:
+      - model: TextElement
+        source_line: 259
+        content:
+        - 'those matching its '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 259
+        content:
+        - model: TextElement
+          source_line: 259
+          content:
+          - 'main_ractor_only:'
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 259
+        content:
+        - " rules (by format, or a Proc rule), and"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 260
+      content:
+      - any input whose options a Ractor cannot receive. HTML and HTM targets are
+      line_break: "\n"
+    - model: TextElement
+      source_line: 261
+      content:
+      - model: TextElement
+        source_line: 261
+        content:
+        - 'excluded by default; pass '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 261
+        content:
+        - model: TextElement
+          source_line: 261
+          content:
+          - 'main_ractor_only: [:docx]'
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 261
+        content:
+        - " for DOCX"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 262
+      content:
+      - save-to-file. A batch whose Context carries hooks or a non-builtin format
+      line_break: "\n"
+    - model: TextElement
+      source_line: 263
+      content:
+      - also runs on the caller Ractor, because a worker cannot replicate it.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 265
+  title:
+    model: Title
+    source_line: 265
     content: Working Patterns
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 147
+    source_line: 267
     content:
     - model: TextElement
-      source_line: 147
+      source_line: 267
       content:
       - 'These patterns are verified to work:'
       line_break: "\n"
@@ -1981,11 +3018,11 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Block::SourceCode
-    source_line: 149
+    source_line: 269
     title:
     attributes:
       model: AttributeList
-      source_line: 149
+      source_line: 269
       positional:
       - model: AttributeListAttribute
         value: source
@@ -1996,205 +3033,205 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 151
+      source_line: 271
       content:
       - "# Parse AsciiDoc and convert to HTML"
       line_break: "\n"
     - model: TextElement
-      source_line: 152
+      source_line: 272
       content:
       - adoc = "= Title\n\nParagraph."
       line_break: "\n"
     - model: TextElement
-      source_line: 153
+      source_line: 273
       content:
       - 'html = Ceradoc.convert(adoc, from: :asciidoc, to: :html)'
       line_break: "\n"
     - model: LineBreak
-      source_line: 154
+      source_line: 274
       line_break: "\n"
     - model: TextElement
-      source_line: 155
+      source_line: 275
       content:
       - "# Parse Markdown and convert to HTML"
       line_break: "\n"
     - model: TextElement
-      source_line: 156
+      source_line: 276
       content:
       - md = "# Title\n\nParagraph."
       line_break: "\n"
     - model: TextElement
-      source_line: 157
+      source_line: 277
       content:
       - 'html = Ceradoc.convert(md, from: :markdown, to: :html)'
       line_break: "\n"
     - model: LineBreak
-      source_line: 158
+      source_line: 278
       line_break: "\n"
     - model: TextElement
-      source_line: 159
+      source_line: 279
       content:
       - "# Parse AsciiDoc to CoreModel"
       line_break: "\n"
     - model: TextElement
-      source_line: 160
+      source_line: 280
       content:
       - adoc = "= Title\n\nParagraph."
       line_break: "\n"
     - model: TextElement
-      source_line: 161
+      source_line: 281
       content:
       - 'core = Ceradoc.parse(adoc, format: :asciidoc)'
       line_break: "\n"
     - model: LineBreak
-      source_line: 162
+      source_line: 282
       line_break: "\n"
     - model: TextElement
-      source_line: 163
+      source_line: 283
       content:
       - "# Parse HTML to CoreModel (NOW WORKS!)"
       line_break: "\n"
     - model: TextElement
-      source_line: 164
+      source_line: 284
       content:
       - html = "<h1>Title</h1><p>Paragraph.</p>"
       line_break: "\n"
     - model: TextElement
-      source_line: 165
+      source_line: 285
       content:
       - 'core = Ceradoc.parse(html, format: :html)'
       line_break: "\n"
     - model: LineBreak
-      source_line: 166
+      source_line: 286
       line_break: "\n"
     - model: TextElement
-      source_line: 167
+      source_line: 287
       content:
       - "# Serialize CoreModel to HTML"
       line_break: "\n"
     - model: TextElement
-      source_line: 168
+      source_line: 288
       content:
       - html = Ceradoc::Html.serialize_static(core)
       line_break: "\n"
     - model: LineBreak
-      source_line: 169
+      source_line: 289
       line_break: "\n"
     - model: TextElement
-      source_line: 170
+      source_line: 290
       content:
       - "# Serialize CoreModel to AsciiDoc"
       line_break: "\n"
     - model: TextElement
-      source_line: 171
+      source_line: 291
       content:
       - 'core = Ceradoc.parse("= Title", format: :asciidoc)'
       line_break: "\n"
     - model: TextElement
-      source_line: 172
+      source_line: 292
       content:
       - adoc = Ceradoc::AsciiDoc.serialize(core)
       line_break: "\n"
     - model: LineBreak
-      source_line: 173
+      source_line: 293
       line_break: "\n"
     - model: TextElement
-      source_line: 174
+      source_line: 294
       content:
       - "# Convert HTML to AsciiDoc"
       line_break: "\n"
     - model: TextElement
-      source_line: 175
+      source_line: 295
       content:
       - html = "<h1>Title</h1><p>Paragraph.</p>"
       line_break: "\n"
     - model: TextElement
-      source_line: 176
+      source_line: 296
       content:
       - 'adoc = Ceradoc.convert(html, from: :html, to: :asciidoc)'
       line_break: "\n"
     - model: LineBreak
-      source_line: 177
+      source_line: 297
       line_break: "\n"
     - model: TextElement
-      source_line: 178
+      source_line: 298
       content:
       - "# Convert HTML to Markdown"
       line_break: "\n"
     - model: TextElement
-      source_line: 179
+      source_line: 299
       content:
       - html = "<h1>Title</h1><p>Paragraph.</p>"
       line_break: "\n"
     - model: TextElement
-      source_line: 180
+      source_line: 300
       content:
       - 'md = Ceradoc.convert(html, from: :html, to: :markdown)'
       line_break: "\n"
     - model: LineBreak
-      source_line: 181
+      source_line: 301
       line_break: "\n"
     - model: TextElement
-      source_line: 182
+      source_line: 302
       content:
       - "# Convert AsciiDoc to Markdown (NOW WORKS!)"
       line_break: "\n"
     - model: TextElement
-      source_line: 183
+      source_line: 303
       content:
       - adoc = "= Title\n\n== Section\n\nContent."
       line_break: "\n"
     - model: TextElement
-      source_line: 184
+      source_line: 304
       content:
       - 'md = Ceradoc.convert(adoc, from: :asciidoc, to: :markdown)'
       line_break: "\n"
     - model: LineBreak
-      source_line: 185
+      source_line: 305
       line_break: "\n"
     - model: TextElement
-      source_line: 186
+      source_line: 306
       content:
       - "# Convert Markdown to AsciiDoc (NOW WORKS!)"
       line_break: "\n"
     - model: TextElement
-      source_line: 187
+      source_line: 307
       content:
       - md = "# Title\n\n## Section\n\nContent."
       line_break: "\n"
     - model: TextElement
-      source_line: 188
+      source_line: 308
       content:
       - 'adoc = Ceradoc.convert(md, from: :markdown, to: :asciidoc)'
       line_break: "\n"
     - model: LineBreak
-      source_line: 189
+      source_line: 309
       line_break: "\n"
     - model: TextElement
-      source_line: 190
+      source_line: 310
       content:
       - "# Convert DOCX to AsciiDoc"
       line_break: "\n"
     - model: TextElement
-      source_line: 191
+      source_line: 311
       content:
       - require 'ceradoc/docx'
       line_break: "\n"
     - model: TextElement
-      source_line: 192
+      source_line: 312
       content:
       - 'adoc = Ceradoc.convert("input.docx", from: :docx, to: :asciidoc)'
       line_break: "\n"
     - model: LineBreak
-      source_line: 193
+      source_line: 313
       line_break: "\n"
     - model: TextElement
-      source_line: 194
+      source_line: 314
       content:
       - "# Convert DOCX to Markdown"
       line_break: "\n"
     - model: TextElement
-      source_line: 195
+      source_line: 315
       content:
       - 'md = Ceradoc.convert("input.docx", from: :docx, to: :markdown)'
       line_break: "\n"
@@ -2203,10 +3240,10 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 198
+  source_line: 318
   title:
     model: Title
-    source_line: 198
+    source_line: 318
     content: Non-Working Patterns
     level_int: 1
     line_break: "\n\n"
@@ -2214,21 +3251,21 @@ sections:
   contents: []
   sections:
   - model: Section
-    source_line: 200
+    source_line: 320
     title:
       model: Title
-      source_line: 200
+      source_line: 320
       content: HTML Serialization Bug
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Block::Example
-      source_line: 202
+      source_line: 322
       title:
       attributes:
         model: AttributeList
-        source_line: 202
+        source_line: 322
         positional:
         - model: AttributeListAttribute
           value: WARNING
@@ -2237,24 +3274,24 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 204
+        source_line: 324
         content:
         - model: TextElement
-          source_line: 204
+          source_line: 324
           content:
           - 'When using '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 204
+          source_line: 324
           content:
           - model: TextElement
-            source_line: 204
+            source_line: 324
             content:
             - Ceradoc::Html.serialize_static()
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 204
+          source_line: 324
           content:
           - ", complex documents may output Ruby object representations instead of
             proper HTML elements. This affects table cells and some nested structures."
@@ -2263,10 +3300,10 @@ sections:
       delimiter_char: "="
       delimiter_len: 4
     - model: Paragraph
-      source_line: 207
+      source_line: 327
       content:
       - model: TextElement
-        source_line: 207
+        source_line: 327
         content:
         - This is a known issue in the HTML serializer. The parsing works correctly,
           but the serialization layer needs improvement to properly handle all model
@@ -2278,20 +3315,20 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 209
+    source_line: 329
     title:
       model: Title
-      source_line: 209
+      source_line: 329
       content: Reporting Issues
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 211
+      source_line: 331
       content:
       - model: TextElement
-        source_line: 211
+        source_line: 331
         content:
         - 'If you encounter issues not listed here, please report them at:'
         line_break: "\n"
@@ -2299,13 +3336,13 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Paragraph
-      source_line: 213
+      source_line: 333
       content:
       - model: TextElement
-        source_line: 213
+        source_line: 333
         content:
         - model: Inline::Link
-          source_line: 213
+          source_line: 333
           path: https://github.com/ceradoc/ceradoc/issues
           right_constrain: false
         line_break: "\n"

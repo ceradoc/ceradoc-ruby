@@ -77,6 +77,7 @@ a per-format switch would either over-claim the hub lane or understate the
 parse lane.
 
 // BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake roundtrip:vectors:reach` — do not edit)
+
 [cols="1,1,1,4",options="header"]
 |===
 |Format |Parse (format model) |Hub (CoreModel) |What a vector for it proves
@@ -85,8 +86,8 @@ parse lane.
 |✓
 |✓
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
-`asciidoc/format-model`: covered (native lane; 116 vectors) +
-`asciidoc/hub`: covered (native lane; 116 vectors)
+`asciidoc/format-model`: covered (native lane; 118 vectors) +
+`asciidoc/hub`: covered (native lane; 118 vectors)
 
 |LaTeX
 |✓

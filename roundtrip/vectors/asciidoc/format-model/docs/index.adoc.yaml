@@ -1079,13 +1079,13 @@ sections:
           content:
           - model: Inline::Link
             source_line: 92
-            path: references/model-classes
-            name: Model Classes
+            path: references/performance
+            name: Performance Ledger
             right_constrain: false
           - model: TextElement
             source_line: 92
             content:
-            - " - All model classes catalog"
+            - " - Measured throughput and regression budgets"
             line_break: ''
           line_break: "\n"
         marker: "*"
@@ -1100,13 +1100,13 @@ sections:
           content:
           - model: Inline::Link
             source_line: 93
-            path: references/output-formats
-            name: Output Formats
+            path: references/model-classes
+            name: Model Classes
             right_constrain: false
           - model: TextElement
             source_line: 93
             content:
-            - " - Format options and converters"
+            - " - All model classes catalog"
             line_break: ''
           line_break: "\n"
         marker: "*"
@@ -1121,11 +1121,32 @@ sections:
           content:
           - model: Inline::Link
             source_line: 94
+            path: references/output-formats
+            name: Output Formats
+            right_constrain: false
+          - model: TextElement
+            source_line: 94
+            content:
+            - " - Format options and converters"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 95
+        content:
+        - model: TextElement
+          source_line: 95
+          content:
+          - model: Inline::Link
+            source_line: 95
             path: references/extension-points
             name: Extension Points
             right_constrain: false
           - model: TextElement
-            source_line: 94
+            source_line: 95
             content:
             - " - Extension API specification"
             line_break: ''
@@ -1136,46 +1157,25 @@ sections:
         nested:
       ol_count: 1
     - model: LineBreak
-      source_line: 95
+      source_line: 96
       line_break: "\n"
     sections: []
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 96
+  source_line: 97
   title:
     model: Title
-    source_line: 96
+    source_line: 97
     content: Key Features
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: List::Unordered
-    source_line: 98
+    source_line: 99
     prefix: "*"
     items:
-    - model: List::Item
-      source_line: 98
-      content:
-      - model: TextElement
-        source_line: 98
-        content:
-        - model: Inline::Link
-          source_line: 98
-          path: pages/parsing
-          name: Parsing
-          right_constrain: false
-        - model: TextElement
-          source_line: 98
-          content:
-          - " - Parse AsciiDoc into document models"
-          line_break: ''
-        line_break: "\n"
-      marker: "*"
-      line_break:
-      attached: []
-      nested:
     - model: List::Item
       source_line: 99
       content:
@@ -1184,13 +1184,13 @@ sections:
         content:
         - model: Inline::Link
           source_line: 99
-          path: pages/model
-          name: Document Modeling
+          path: pages/parsing
+          name: Parsing
           right_constrain: false
         - model: TextElement
           source_line: 99
           content:
-          - " - Rich object model for document structure"
+          - " - Parse AsciiDoc into document models"
           line_break: ''
         line_break: "\n"
       marker: "*"
@@ -1205,13 +1205,13 @@ sections:
         content:
         - model: Inline::Link
           source_line: 100
-          path: pages/serialization
-          name: Serialization
+          path: pages/model
+          name: Document Modeling
           right_constrain: false
         - model: TextElement
           source_line: 100
           content:
-          - " - Generate AsciiDoc from models"
+          - " - Rich object model for document structure"
           line_break: ''
         line_break: "\n"
       marker: "*"
@@ -1226,13 +1226,13 @@ sections:
         content:
         - model: Inline::Link
           source_line: 101
-          path: tutorials/round-tripping
-          name: Round-tripping
+          path: pages/serialization
+          name: Serialization
           right_constrain: false
         - model: TextElement
           source_line: 101
           content:
-          - " - Preserve semantics through parse/serialize cycles"
+          - " - Generate AsciiDoc from models"
           line_break: ''
         line_break: "\n"
       marker: "*"
@@ -1247,13 +1247,13 @@ sections:
         content:
         - model: Inline::Link
           source_line: 102
-          path: guides/schema-system
-          name: Schema Support
+          path: tutorials/round-tripping
+          name: Round-tripping
           right_constrain: false
         - model: TextElement
           source_line: 102
           content:
-          - " - Customizable schemas for different document types"
+          - " - Preserve semantics through parse/serialize cycles"
           line_break: ''
         line_break: "\n"
       marker: "*"
@@ -1268,11 +1268,32 @@ sections:
         content:
         - model: Inline::Link
           source_line: 103
+          path: guides/schema-system
+          name: Schema Support
+          right_constrain: false
+        - model: TextElement
+          source_line: 103
+          content:
+          - " - Customizable schemas for different document types"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 104
+      content:
+      - model: TextElement
+        source_line: 104
+        content:
+        - model: Inline::Link
+          source_line: 104
           path: guides/custom-blocks
           name: Extending
           right_constrain: false
         - model: TextElement
-          source_line: 103
+          source_line: 104
           content:
           - " - Add custom blocks, inline elements, and serializers"
           line_break: ''
@@ -1283,25 +1304,25 @@ sections:
       nested:
     ol_count: 1
   - model: LineBreak
-    source_line: 104
+    source_line: 105
     line_break: "\n"
   sections: []
   attribute_list:
 - model: Section
-  source_line: 105
+  source_line: 106
   title:
     model: Title
-    source_line: 105
+    source_line: 106
     content: Installation
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 107
+    source_line: 108
     content:
     - model: TextElement
-      source_line: 107
+      source_line: 108
       content:
       - 'Add this line to your application''s Gemfile:'
       line_break: "\n"
@@ -1309,11 +1330,11 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Block::SourceCode
-    source_line: 109
+    source_line: 110
     title:
     attributes:
       model: AttributeList
-      source_line: 109
+      source_line: 110
       positional:
       - model: AttributeListAttribute
         value: source
@@ -1324,17 +1345,17 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 111
+      source_line: 112
       content:
       - gem 'ceradoc'
       line_break: "\n"
     delimiter_char: "-"
     delimiter_len: 4
   - model: Paragraph
-    source_line: 114
+    source_line: 115
     content:
     - model: TextElement
-      source_line: 114
+      source_line: 115
       content:
       - 'And then execute:'
       line_break: "\n"
@@ -1342,11 +1363,11 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Block::SourceCode
-    source_line: 116
+    source_line: 117
     title:
     attributes:
       model: AttributeList
-      source_line: 116
+      source_line: 117
       positional:
       - model: AttributeListAttribute
         value: source
@@ -1357,17 +1378,17 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 118
+      source_line: 119
       content:
       - bundle install
       line_break: "\n"
     delimiter_char: "-"
     delimiter_len: 4
   - model: Paragraph
-    source_line: 121
+    source_line: 122
     content:
     - model: TextElement
-      source_line: 121
+      source_line: 122
       content:
       - 'Or install it yourself as:'
       line_break: "\n"
@@ -1375,11 +1396,11 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Block::SourceCode
-    source_line: 123
+    source_line: 124
     title:
     attributes:
       model: AttributeList
-      source_line: 123
+      source_line: 124
       positional:
       - model: AttributeListAttribute
         value: source
@@ -1390,7 +1411,7 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 125
+      source_line: 126
       content:
       - gem install ceradoc
       line_break: "\n"
@@ -1399,35 +1420,19 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 128
+  source_line: 129
   title:
     model: Title
-    source_line: 128
+    source_line: 129
     content: Resources
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: List::Unordered
-    source_line: 130
+    source_line: 131
     prefix: "*"
     items:
-    - model: List::Item
-      source_line: 130
-      content:
-      - model: TextElement
-        source_line: 130
-        content:
-        - model: Inline::Link
-          source_line: 130
-          path: pages/getting-started
-          name: Getting Started Guide
-          right_constrain: false
-        line_break: "\n"
-      marker: "*"
-      line_break:
-      attached: []
-      nested:
     - model: List::Item
       source_line: 131
       content:
@@ -1436,8 +1441,8 @@ sections:
         content:
         - model: Inline::Link
           source_line: 131
-          path: tutorials/
-          name: All Tutorials
+          path: pages/getting-started
+          name: Getting Started Guide
           right_constrain: false
         line_break: "\n"
       marker: "*"
@@ -1452,8 +1457,8 @@ sections:
         content:
         - model: Inline::Link
           source_line: 132
-          path: references/api-reference
-          name: API Reference
+          path: tutorials/
+          name: All Tutorials
           right_constrain: false
         line_break: "\n"
       marker: "*"
@@ -1468,8 +1473,8 @@ sections:
         content:
         - model: Inline::Link
           source_line: 133
-          path: https://github.com/ceradoc/ceradoc-ruby
-          name: GitHub Repository
+          path: references/api-reference
+          name: API Reference
           right_constrain: false
         line_break: "\n"
       marker: "*"
@@ -1484,6 +1489,38 @@ sections:
         content:
         - model: Inline::Link
           source_line: 134
+          path: references/performance
+          name: Performance Ledger
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 135
+      content:
+      - model: TextElement
+        source_line: 135
+        content:
+        - model: Inline::Link
+          source_line: 135
+          path: https://github.com/ceradoc/ceradoc-ruby
+          name: GitHub Repository
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 136
+      content:
+      - model: TextElement
+        source_line: 136
+        content:
+        - model: Inline::Link
+          source_line: 136
           path: https://rubygems.org/gems/ceradoc
           name: RubyGems Page
           right_constrain: false

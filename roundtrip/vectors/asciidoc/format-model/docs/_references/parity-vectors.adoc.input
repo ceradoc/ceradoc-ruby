@@ -68,45 +68,75 @@ Everything in the directory is written by the sealer and checksummed by the
 manifest, except `expected_downgrades.yml`. Hand edits anywhere else are
 caught by `rake roundtrip:vectors:verify`.
 
-== Which formats have a native parity leg
+== Native reach, per (format, layer)
 
-[cols="1,1,3"]
+Reach is recorded per *layer*, not per format: a format whose artifact
+carries a `model_bindings` table has a native parse (format-model) lane
+long before its hub (CoreModel transform + serializer) lane is pinned, and
+a per-format switch would either over-claim the hub lane or understate the
+parse lane.
+
+// BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake roundtrip:vectors:reach` — do not edit)
+[cols="1,1,1,4",options="header"]
 |===
-|Format |Native leg |What a vector for it proves
+|Format |Parse (format model) |Hub (CoreModel) |What a vector for it proves
 
 |AsciiDoc
 |✓
-|The Ruby lane and the ceradoc-rs engine parse the same input; a sealed
-vector means both produced an equivalent model tree.
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`asciidoc/format-model`: covered (native lane; 116 vectors) +
+`asciidoc/hub`: covered (native lane; 116 vectors)
+
+|LaTeX
+|✓
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`latex/format-model`: covered (native lane; 27 vectors) +
+`latex/hub`: covered (native lane; 27 vectors)
 
 |Markdown
 |✓
-|Same as AsciiDoc.
-
-|LaTeX
-|—
-|The artifact carries no `model_bindings` table, so the format parses through
-`Parsanol::PARG::Artifact` (ceradoc-rs#30). A vector seals the Ruby lane
-against itself.
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`markdown/format-model`: covered (native lane; 250 vectors) +
+`markdown/hub`: covered (native lane; 250 vectors)
 
 |RST
+|✓
 |—
-|Same as LaTeX.
+|Cross-runtime parity for the format model only. The hub vectors seal the Ruby lane against itself until the hub lane is pinned (ceradoc/ceradoc-rs#31). +
+`rst/format-model`: covered (native lane; 38 vectors) +
+`rst/hub`: not covered (no native lane; 38 vectors)
 
 |Selagraph
-|—
-|Same as LaTeX.
+|✓
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`selagraph/format-model`: covered (native lane; 28 vectors) +
+`selagraph/hub`: covered (native lane; 28 vectors)
+
 |===
+// END native reach
 
-For LaTeX, RST and Selagraph there is **one** implementation of the parse
-lane, so there is no second runtime to disagree with. Their vectors are a
-regression net — "the Ruby lane still produces these bytes" — and must never
-be read as "native agrees with Ruby". The cross-runtime leg for these formats
-lands with ceradoc-rs#30.
+A layer marked — has **one** implementation, so there is no second runtime
+to disagree with: its vectors are a regression net — "the Ruby lane still
+produces these bytes" — and must never be read as "native agrees with
+Ruby". The mark is a statement about this repository's engine pin, not
+about the engine's source tree: the RST hub lane exists in ceradoc-rs#42,
+but the pin (#690) predates it and the Ruby shadow lane does not compare
+it yet, so the sealed corpus reports the layer as not covered until the pin
+and the shadow land (ceradoc-rs#31).
 
-The manifest records this (`native_lane_formats`) so the statement travels
-with the sealed data, and the vector spec fails if it drifts from
-`Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_LANE_FORMATS`.
+The manifest records reach as `native_reach` (a `parse` and a `hub` flag
+per format), so the statement travels with the sealed data. The table
+above is generated from it — `rake roundtrip:vectors:reach` rewrites the
+block, `rake roundtrip:vectors:reach:check` fails when the page has
+drifted — and the vector spec fails if the manifest drifts from
+`Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_REACH`. The manifest
+also carries `native_lane_formats`, a derived one-release view listing the
+formats whose every layer is native, for runners that predate the
+per-layer statement.
 
 == Sealing is deliberate
 
@@ -198,6 +228,28 @@ issue.
 ROUNDTRIP_FORMAT=rst bundle exec rspec roundtrip/spec/vector_spec.rb
 bundle exec rake roundtrip:vectors:verify
 ----
+
+== Running the conformance runners
+
+The same corpus is replayed outside Ruby by the `conformance` runners of
+ceradoc-rs (`cargo run -p conformance -- --vectors roundtrip/vectors`),
+ceradoc-py (`python tests/conformance.py --vectors roundtrip/vectors`) and
+ceradoc-ts (`node examples/conformance-node.mjs --vectors
+roundtrip/vectors`). Each runner parses every vector at both layers,
+compares the materialized model with the sealed `.json` (a failure names
+the vector id and the diverging node path), checks the canonical
+serialization, and verifies the manifest checksums.
+
+Coverage is not declared by the runners: it comes from the manifest's
+`native_reach`, decided per (format, layer), so the reach table above and
+every runner's "covered / not covered" statement are generated from the same
+sealed data. A layer without a native lane is reported as *not covered*,
+never as a pass — a vector for a parse-only format runs its format-model
+comparison and the runner reports the hub layer as not covered. The
+`conformance-runtimes` workflow replays this repository's corpus through the
+three runtimes on every pull request that touches `roundtrip/vectors/`; each
+binding's nightly workflow pulls the corpus at a pinned ref and uploads its
+JSON report as a drift artifact.
 
 == Related Documentation
 

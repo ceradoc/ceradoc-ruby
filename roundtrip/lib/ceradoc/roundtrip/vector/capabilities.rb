@@ -132,14 +132,6 @@ module Ceradoc
           end
         end
 
-        # @return [Array<Array(String, Symbol)>] every (layer, format) the
-        #   corpus seals a vector for
-        def lanes
-          REACH_LAYERS.flat_map do |layer|
-            formats(layer).map { |format| [layer, format] }
-          end
-        end
-
         # @return [Array<String>] the reach statement, one line per
         #   (format, layer) that seals vectors — the same lines the Rust,
         #   Python and TypeScript conformance runners print from the

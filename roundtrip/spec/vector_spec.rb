@@ -51,7 +51,7 @@ RSpec.describe 'Parity vectors' do
       expect(vectors.native_reach.keys).to match_array(sealed_formats)
       vectors.native_reach.each_value do |reach|
         expect(reach.keys).to match_array(capabilities::LAYER_REACH.values.map(&:to_s))
-        expect(reach.values).to all(be_in([true, false]))
+        expect(reach.values).to all(be(true).or(be(false)))
       end
     end
 
@@ -67,7 +67,7 @@ RSpec.describe 'Parity vectors' do
       lines = vectors.coverage_lines
       expect(lines.map { |line| line[0, line.index(':')] }).to include(*sealed)
 
-      pattern = %r{\A\w+/\w+: (covered \(native lane; \d+ vectors\)|not covered \(no native lane; \d+ vectors\))\z}
+      pattern = %r{\A[\w-]+/[\w-]+: (covered \(native lane; \d+ vectors\)|not covered \(no native lane; \d+ vectors\))\z}
       expect(lines).to all(match(pattern))
     end
 
@@ -82,7 +82,7 @@ RSpec.describe 'Parity vectors' do
       uncovered.each do |lane|
         layer, format = lane.split('/', 2)
         prefix = "#{format}/#{layer}: not covered (no native lane; "
-        expect(vectors.coverage_lines.grep(/\A#{Regexp.escape(prefix)}\d+ vectors\z/)).not_to be_empty
+        expect(vectors.coverage_lines.grep(/\A#{Regexp.escape(prefix)}\d+ vectors\)\z/)).not_to be_empty
       end
     end
   end

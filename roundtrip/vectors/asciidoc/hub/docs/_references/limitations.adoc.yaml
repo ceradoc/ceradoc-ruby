@@ -1125,14 +1125,666 @@ children:
           text: " -- Only inline drawings are extracted"
         marker: "*"
         content: VML shapes -- Only inline drawings are extracted
+  - type: SectionElement
+    id: _feature_limitations_canonical_formatting_of_the_committed_corpus
+    title: Canonical Formatting of the Committed Corpus
+    source_line: 145
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 147
+      children:
+      - type: MonospaceElement
+        source_line: 147
+        children: []
+        content: ceradoc fmt --check
+        constraint: constrained
+      - type: TextContent
+        text: " gates on the canonical corpus only ("
+      - type: MonospaceElement
+        source_line: 148
+        children: []
+        content: ceradoc/spec/fixtures/canonical/
+        constraint: constrained
+      - type: TextContent
+        text: ", one file per format, written by the formatters themselves). The rest
+          of the committed corpus is deliberately NOT canonical, and no check over
+          it is silenced — the gap is recorded here so it can be closed file by file."
+      content: ceradoc fmt --check gates on the canonical corpus only (ceradoc/spec/fixtures/canonical/,
+        one file per format, written by the formatters themselves). The rest of the
+        committed corpus is deliberately NOT canonical, and no check over it is silenced
+        — the gap is recorded here so it can be closed file by file.
+      lines:
+      - ceradoc fmt --check gates on the canonical corpus only (ceradoc/spec/fixtures/canonical/,
+        one file per format, written by the formatters themselves). The rest of the
+        committed corpus is deliberately NOT canonical, and no check over it is silenced
+        — the gap is recorded here so it can be closed file by file.
+      callouts: []
+    - type: Table
+      source_line: 153
+      rows:
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 155
+          children:
+          - type: TextContent
+            text: Corpus
+          content: Corpus
+          header: false
+        - type: TableCell
+          source_line: 155
+          children:
+          - type: TextContent
+            text: Status
+          content: Status
+          header: false
+        header: true
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 157
+          children:
+          - type: MonospaceElement
+            source_line: 1
+            children: []
+            content: ceradoc/spec/fixtures/{markdown,latex,rst,selagraph}/
+            constraint: constrained
+          content: ceradoc/spec/fixtures/{markdown,latex,rst,selagraph}/
+          header: false
+        - type: TableCell
+          source_line: 158
+          children:
+          - type: TextContent
+            text: |-
+              Not canonical, by design: these are parser inputs that exercise
+                non-canonical spellings. For reStructuredText and Selagraph the formatter
+                already agrees with the serializer's canonical output exactly
+                (`fmt(x) == serialize(parse(x))`); for Markdown and LaTeX it adds the
+                documented layout policy on top.
+          content: |-
+            Not canonical, by design: these are parser inputs that exercise
+              non-canonical spellings. For reStructuredText and Selagraph the formatter
+              already agrees with the serializer's canonical output exactly
+              (`fmt(x) == serialize(parse(x))`); for Markdown and LaTeX it adds the
+              documented layout policy on top.
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 164
+          children:
+          - type: MonospaceElement
+            source_line: 1
+            children:
+            - type: TextContent
+              text: docs/*
+            - type: BoldElement
+              source_line: 1
+              children: []
+              content: "/"
+              constraint: constrained
+            - type: TextContent
+              text: ".md"
+            content: docs/**/*.md
+            constraint: constrained
+          content: docs/**/*.md
+          header: false
+        - type: TableCell
+          source_line: 165
+          children:
+          - type: TextContent
+            text: |-
+              Not canonical: hand-written prose, and the Markdown serializer re-spells
+                table delimiter rows (`
+          content: |-
+            Not canonical: hand-written prose, and the Markdown serializer re-spells
+              table delimiter rows (`
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 166
+          children:
+          - type: TextContent
+            text: "---"
+          content: "---"
+          header: false
+        - type: TableCell
+          source_line: 166
+          children:
+          - type: TextContent
+            text: "---"
+          content: "---"
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 166
+          children:
+          - type: MonospaceElement
+            source_line: 1
+            children: []
+            content: " becomes "
+            constraint: constrained
+          content: " becomes "
+          header: false
+        - type: TableCell
+          source_line: 166
+          children:
+          - type: TextContent
+            text: "---"
+          content: "---"
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 166
+          children:
+          - type: TextContent
+            text: "---"
+          content: "---"
+          header: false
+        - type: TableCell
+          source_line: 166
+          children:
+          - type: TextContent
+            text: |-
+              `). Converting it
+                is a content decision, not a formatter one.
+          content: |-
+            `). Converting it
+              is a content decision, not a formatter one.
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 169
+          children:
+          - type: MonospaceElement
+            source_line: 1
+            children: []
+            content: roundtrip/vectors/
+            constraint: constrained
+          content: roundtrip/vectors/
+          header: false
+        - type: TableCell
+          source_line: 170
+          children:
+          - type: TextContent
+            text: |-
+              Sealed round-trip vectors, not a formatting corpus. Their contract is the
+                canonical form of `roundtrip/CANONICAL_FORM.md`, which is model identity
+                rather than byte identity with the committed text.
+          content: |-
+            Sealed round-trip vectors, not a formatting corpus. Their contract is the
+              canonical form of `roundtrip/CANONICAL_FORM.md`, which is model identity
+              rather than byte identity with the committed text.
+          header: false
+        header: false
+  - type: SectionElement
+    id: _feature_limitations_lint_rules_the_format_models_cannot_observe
+    title: Lint Rules the Format Models Cannot Observe
+    source_line: 175
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 177
+      children:
+      - type: TextContent
+        text: 'A rule that would have to scan text is not written. Each of these is
+          a model gap, closed by fixing the model, not by adding a rule:'
+      content: 'A rule that would have to scan text is not written. Each of these
+        is a model gap, closed by fixing the model, not by adding a rule:'
+      lines:
+      - 'A rule that would have to scan text is not written. Each of these is a model
+        gap, closed by fixing the model, not by adding a rule:'
+      callouts: []
+    - type: Table
+      source_line: 180
+      rows:
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 182
+          children:
+          - type: TextContent
+            text: Gap
+          content: Gap
+          header: false
+        - type: TableCell
+          source_line: 182
+          children:
+          - type: TextContent
+            text: Why no rule exists
+          content: Why no rule exists
+          header: false
+        header: true
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 184
+          children:
+          - type: TextContent
+            text: Markdown list indentation (markdownlint MD007)
+          content: Markdown list indentation (markdownlint MD007)
+          header: false
+        - type: TableCell
+          source_line: 185
+          children:
+          - type: TextContent
+            text: |-
+              The parser canonicalizes indentation into nested `List` nodes, so the
+                source indentation is gone by the time a rule reads the tree.
+          content: |-
+            The parser canonicalizes indentation into nested `List` nodes, so the
+              source indentation is gone by the time a rule reads the tree.
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 188
+          children:
+          - type: TextContent
+            text: Markdown link reference definitions (markdownlint MD051)
+          content: Markdown link reference definitions (markdownlint MD051)
+          header: false
+        - type: TableCell
+          source_line: 189
+          children:
+          - type: TextContent
+            text: |-
+              The Markdown model does not carry reference definitions at all: a
+                `[text][ref]` arrives as literal text, and a `[ref]: url` line as a
+                paragraph. There is nothing for a rule to read.
+          content: |-
+            The Markdown model does not carry reference definitions at all: a
+              `[text][ref]` arrives as literal text, and a `[ref]: url` line as a
+              paragraph. There is nothing for a rule to read.
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 193
+          children:
+          - type: TextContent
+            text: LaTeX float placement arguments (
+          - type: MonospaceElement
+            source_line: 1
+            children: []
+            content: "[htbp]"
+            constraint: constrained
+          - type: TextContent
+            text: ")"
+          content: LaTeX float placement arguments ([htbp])
+          header: false
+        - type: TableCell
+          source_line: 194
+          children:
+          - type: TextContent
+            text: |-
+              `ceradoc-latex.parg` does not capture a float's optional placement
+                argument, so a rule about `[h]` versus `[t]` would have nothing to read.
+                `LATEX003` checks the nesting, which the model does carry.
+          content: |-
+            `ceradoc-latex.parg` does not capture a float's optional placement
+              argument, so a rule about `[h]` versus `[t]` would have nothing to read.
+              `LATEX003` checks the nesting, which the model does carry.
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 198
+          children:
+          - type: TextContent
+            text: 'LaTeX citations from an external '
+          - type: MonospaceElement
+            source_line: 1
+            children: []
+            content: ".bib"
+            constraint: constrained
+          content: LaTeX citations from an external .bib
+          header: false
+        - type: TableCell
+          source_line: 199
+          children:
+          - type: TextContent
+            text: |-
+              `LATEX002` checks only a document that carries its own `thebibliography`
+                environment, because that is the one whose keys the model knows. An
+                external `.bib` keeps its keys outside the file.
+          content: |-
+            `LATEX002` checks only a document that carries its own `thebibliography`
+              environment, because that is the one whose keys the model knows. An
+              external `.bib` keeps its keys outside the file.
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 203
+          children:
+          - type: TextContent
+            text: RST section levels that skip
+          content: RST section levels that skip
+          header: false
+        - type: TableCell
+          source_line: 204
+          children:
+          - type: TextContent
+            text: |-
+              The parser assigns every section its level from the order its adornment
+                style first appears, so a level can never skip. `RST003` checks the
+                observable half instead: an adornment reused for the document title, or
+                two adornments on one level.
+          content: |-
+            The parser assigns every section its level from the order its adornment
+              style first appears, so a level can never skip. `RST003` checks the
+              observable half instead: an adornment reused for the document title, or
+              two adornments on one level.
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 209
+          children:
+          - type: TextContent
+            text: RST title underline length
+          content: RST title underline length
+          header: false
+        - type: TableCell
+          source_line: 210
+          children:
+          - type: TextContent
+            text: |-
+              Not a finding: the canonical serializer re-derives every underline from
+                the title it sits under, so `ceradoc fmt` fixes it.
+          content: |-
+            Not a finding: the canonical serializer re-derives every underline from
+              the title it sits under, so `ceradoc fmt` fixes it.
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 213
+          children:
+          - type: TextContent
+            text: Selagraph modules a document only `use`s
+          content: Selagraph modules a document only `use`s
+          header: false
+        - type: TableCell
+          source_line: 214
+          children:
+          - type: TextContent
+            text: |-
+              Opaque to the linter — a module may be authored in another file. No rule
+                guesses at its types, meta groups or fields.
+          content: |-
+            Opaque to the linter — a module may be authored in another file. No rule
+              guesses at its types, meta groups or fields.
+          header: false
+        header: false
+  - type: SectionElement
+    id: _feature_limitations_serializer_fidelity_gaps_found_while_building_the_formatters
+    title: Serializer Fidelity Gaps Found While Building the Formatters
+    source_line: 218
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 220
+      children:
+      - type: TextContent
+        text: 'Recorded, not papered over — the formatter''s own contract is stated
+          so these stay outside it:'
+      content: 'Recorded, not papered over — the formatter''s own contract is stated
+        so these stay outside it:'
+      lines:
+      - 'Recorded, not papered over — the formatter''s own contract is stated so these
+        stay outside it:'
+      callouts: []
+    - type: Table
+      source_line: 223
+      rows:
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 225
+          children:
+          - type: TextContent
+            text: Gap
+          content: Gap
+          header: false
+        - type: TableCell
+          source_line: 225
+          children:
+          - type: TextContent
+            text: Effect
+          content: Effect
+          header: false
+        header: true
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 227
+          children:
+          - type: TextContent
+            text: RST table header rows
+          content: RST table header rows
+          header: false
+        - type: TableCell
+          source_line: 228
+          children:
+          - type: TextContent
+            text: |-
+              `ceradoc/spec/fixtures/rst/document.rst` loses its `header_rows` on
+                serialize-parse, so a formatted table comes back with no header row. A
+                serializer fidelity gap, independent of formatting.
+          content: |-
+            `ceradoc/spec/fixtures/rst/document.rst` loses its `header_rows` on
+              serialize-parse, so a formatted table comes back with no header row. A
+              serializer fidelity gap, independent of formatting.
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 232
+          children:
+          - type: TextContent
+            text: Selagraph term field order
+          content: Selagraph term field order
+          header: false
+        - type: TableCell
+          source_line: 233
+          children:
+          - type: TextContent
+            text: |-
+              `ceradoc/spec/fixtures/selagraph/rice.sel` re-orders its term fields on
+                serialize-parse. A serializer fidelity gap, independent of formatting.
+          content: |-
+            `ceradoc/spec/fixtures/selagraph/rice.sel` re-orders its term fields on
+              serialize-parse. A serializer fidelity gap, independent of formatting.
+          header: false
+        header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 236
+          children:
+          - type: TextContent
+            text: Selagraph blank lines inside a delimited block
+          content: Selagraph blank lines inside a delimited block
+          header: false
+        - type: TableCell
+          source_line: 237
+          children:
+          - type: TextContent
+            text: |-
+              The serializer drops them, so a `--` block's body loses its internal blank
+                lines. The formatter cannot preserve what the serializer does not emit.
+          content: |-
+            The serializer drops them, so a `--` block's body loses its internal blank
+              lines. The formatter cannot preserve what the serializer does not emit.
+          header: false
+        header: false
 - type: SectionElement
-  id: _working_patterns
-  title: Working Patterns
-  source_line: 145
+  id: _ractor_limitations
+  title: Ractor Limitations
+  source_line: 241
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 147
+    source_line: 243
+    children:
+    - type: TextContent
+      text: 'Conversion runs in any Ractor except these three operations, which need
+        state only the main Ractor can read and raise a clear contract error in a
+        worker instead of an isolation error:'
+    content: 'Conversion runs in any Ractor except these three operations, which need
+      state only the main Ractor can read and raise a clear contract error in a worker
+      instead of an isolation error:'
+    lines:
+    - 'Conversion runs in any Ractor except these three operations, which need state
+      only the main Ractor can read and raise a clear contract error in a worker instead
+      of an isolation error:'
+    callouts: []
+  - type: ListBlock
+    source_line: 247
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 247
+      children:
+      - type: BoldElement
+        source_line: 247
+        children: []
+        content: HTML serialization (classic renderer)
+        constraint: unconstrained
+      - type: TextContent
+        text: " -- rendering goes through Liquid, which cannot run in a non-main Ractor; "
+      - type: MonospaceElement
+        source_line: 248
+        children: []
+        content: Ceradoc::Html.serialize
+        constraint: constrained
+      - type: TextContent
+        text: ' reports "serialize to HTML from the main Ractor"'
+      marker: "*"
+      content: HTML serialization (classic renderer) -- rendering goes through Liquid,
+        which cannot run in a non-main Ractor; Ceradoc::Html.serialize reports "serialize
+        to HTML from the main Ractor"
+    - type: ListItem
+      source_line: 250
+      children:
+      - type: BoldElement
+        source_line: 250
+        children: []
+        content: DOCX save-to-file
+        constraint: unconstrained
+      - type: TextContent
+        text: " -- building the document model works in any Ractor, but writing the
+          package ("
+      - type: MonospaceElement
+        source_line: 251
+        children: []
+        content: 'output_path:'
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 251
+        children: []
+        content: 'to_io:'
+        constraint: constrained
+      - type: TextContent
+        text: ") needs Lutaml import state only the main Ractor can read (lutaml/lutaml#1927)"
+      marker: "*"
+      content: DOCX save-to-file -- building the document model works in any Ractor,
+        but writing the package (output_path:, to_io:) needs Lutaml import state only
+        the main Ractor can read (lutaml/lutaml#1927)
+    - type: ListItem
+      source_line: 253
+      children:
+      - type: BoldElement
+        source_line: 253
+        children: []
+        content: Markdown schema generation
+        constraint: unconstrained
+      - type: TextContent
+        text: " -- "
+      - type: MonospaceElement
+        source_line: 253
+        children: []
+        content: Ceradoc::Markdown::Schema
+        constraint: constrained
+      - type: TextContent
+        text: " compiles Lutaml classes from schema templates the main Ractor owns
+          (lutaml/lutaml#1927); ordinary Markdown parsing and serialization do not
+          come here"
+      marker: "*"
+      content: Markdown schema generation -- Ceradoc::Markdown::Schema compiles Lutaml
+        classes from schema templates the main Ractor owns (lutaml/lutaml#1927); ordinary
+        Markdown parsing and serialization do not come here
+  - type: ParagraphBlock
+    source_line: 258
+    children:
+    - type: MonospaceElement
+      source_line: 258
+      children: []
+      content: Ceradoc::Batch
+      constraint: constrained
+    - type: TextContent
+      text: " runs inputs that need the main Ractor on the caller Ractor: those matching
+        its "
+    - type: MonospaceElement
+      source_line: 259
+      children: []
+      content: 'main_ractor_only:'
+      constraint: constrained
+    - type: TextContent
+      text: " rules (by format, or a Proc rule), and any input whose options a Ractor
+        cannot receive. HTML and HTM targets are excluded by default; pass "
+    - type: MonospaceElement
+      source_line: 261
+      children: []
+      content: 'main_ractor_only: [:docx]'
+      constraint: constrained
+    - type: TextContent
+      text: " for DOCX save-to-file. A batch whose Context carries hooks or a non-builtin
+        format also runs on the caller Ractor, because a worker cannot replicate it."
+    content: 'Ceradoc::Batch runs inputs that need the main Ractor on the caller Ractor:
+      those matching its main_ractor_only: rules (by format, or a Proc rule), and
+      any input whose options a Ractor cannot receive. HTML and HTM targets are excluded
+      by default; pass main_ractor_only: [:docx] for DOCX save-to-file. A batch whose
+      Context carries hooks or a non-builtin format also runs on the caller Ractor,
+      because a worker cannot replicate it.'
+    lines:
+    - 'Ceradoc::Batch runs inputs that need the main Ractor on the caller Ractor:
+      those matching its main_ractor_only: rules (by format, or a Proc rule), and
+      any input whose options a Ractor cannot receive. HTML and HTM targets are excluded
+      by default; pass main_ractor_only: [:docx] for DOCX save-to-file. A batch whose
+      Context carries hooks or a non-builtin format also runs on the caller Ractor,
+      because a worker cannot replicate it.'
+    callouts: []
+- type: SectionElement
+  id: _working_patterns
+  title: Working Patterns
+  source_line: 265
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 267
     children:
     - type: TextContent
       text: 'These patterns are verified to work:'
@@ -1141,7 +1793,7 @@ children:
     - 'These patterns are verified to work:'
     callouts: []
   - type: SourceBlock
-    source_line: 149
+    source_line: 269
     children: []
     content: |-
       # Parse AsciiDoc and convert to HTML
@@ -1218,25 +1870,25 @@ children:
 - type: SectionElement
   id: _nonworking_patterns
   title: Non-Working Patterns
-  source_line: 198
+  source_line: 318
   level: 1
   children:
   - type: SectionElement
     id: _nonworking_patterns_html_serialization_bug
     title: HTML Serialization Bug
-    source_line: 200
+    source_line: 320
     level: 2
     children:
     - type: AnnotationBlock
-      source_line: 202
+      source_line: 322
       children:
       - type: ParagraphBlock
-        source_line: 204
+        source_line: 324
         children:
         - type: TextContent
           text: 'When using '
         - type: MonospaceElement
-          source_line: 204
+          source_line: 324
           children: []
           content: Ceradoc::Html.serialize_static()
           constraint: constrained
@@ -1253,7 +1905,7 @@ children:
       callouts: []
       annotation_type: WARNING
     - type: ParagraphBlock
-      source_line: 207
+      source_line: 327
       children:
       - type: TextContent
         text: This is a known issue in the HTML serializer. The parsing works correctly,
@@ -1270,11 +1922,11 @@ children:
   - type: SectionElement
     id: _nonworking_patterns_reporting_issues
     title: Reporting Issues
-    source_line: 209
+    source_line: 329
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 211
+      source_line: 331
       children:
       - type: TextContent
         text: 'If you encounter issues not listed here, please report them at:'
@@ -1283,10 +1935,10 @@ children:
       - 'If you encounter issues not listed here, please report them at:'
       callouts: []
     - type: ParagraphBlock
-      source_line: 213
+      source_line: 333
       children:
       - type: LinkElement
-        source_line: 213
+        source_line: 333
         children: []
         content: https://github.com/ceradoc/ceradoc/issues
         target: https://github.com/ceradoc/ceradoc/issues

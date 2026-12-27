@@ -144,7 +144,7 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
       '../../../roundtrip/vectors/asciidoc/hub', __dir__
     )
     files = vector_files(hub_root)
-    expect(files.size).to eq(116)
+    expect(files.size).to eq(118)
 
     with_engine(artifact) do |engine|
       mismatches = files.filter_map do |json_path|
@@ -213,7 +213,7 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
   it 'round-trips AsciiDoc text through the Rust FromCoreModel + serializer' do
     hub_root = File.expand_path('../../../roundtrip/vectors/asciidoc/hub', __dir__)
     files = vector_files(hub_root)
-    expect(files.size).to eq(116)
+    expect(files.size).to eq(118)
 
     with_engine(artifact) do |engine|
       failures = files.reject { |p| native_divergences.key?(vector_rel(p, hub_root)) }

@@ -47,13 +47,16 @@ ceradoc convert INPUT [OPTIONS]
 
 .Arguments
 [horizontal]
-`INPUT`:: Input file path (required)
+`INPUT`:: Input file path (required unless `--batch` is given, see the `convert --batch` section below)
 
 .Options
 [horizontal]
 `--output`, `-o FILE`:: Output file path (default: stdout)
 `--from`, `-f FORMAT`:: Source format (auto-detected from extension)
 `--to`, `-t FORMAT`:: Target format (required unless output extension specified)
+`--batch GLOB|MANIFEST`:: Convert many documents in parallel (see `convert --batch`)
+`--workers N`:: Worker Ractors for `--batch` (default: the processor count)
+`--output-dir DIR`:: Where `--batch` writes its outputs
 `--theme THEME`:: HTML theme (classic, modern, minimal)
 `--validate`:: Validate document before conversion
 `--strip-comments`:: Remove comments from output
@@ -111,9 +114,65 @@ ceradoc convert document.md -o output.html --verbose
 .Exit Codes
 [horizontal]
 `0`:: Success
-`1`:: General error (file not found, parse error, etc.)
+`1`:: General error (file not found, parse error, etc.), or a `--batch` input failed
 `2`:: Validation error
 `3`:: Unsupported format
+
+---
+
+=== convert --batch
+
+Convert many documents in parallel across Ractors (#674).
+
+.Syntax
+----
+ceradoc convert --batch GLOB|MANIFEST --to FORMAT [--from FORMAT] [--workers N] [--output-dir DIR]
+----
+
+.Options
+[horizontal]
+`--batch GLOB|MANIFEST`:: Documents to convert: a file glob, or a YAML manifest (`from`, `to`, `inputs`)
+`--from`, `-f FORMAT`:: Source format (auto-detected from each path when omitted; a manifest entry's `format` overrides it)
+`--to`, `-t FORMAT`:: Target format (required; a manifest's `to` is the fallback)
+`--workers N`:: Worker Ractors (default: the processor count)
+`--output-dir DIR`:: Write each output here under its source name with the target extension
+`--verbose`:: Log the worker pool and written paths
+
+The batch converts through `Ceradoc::Batch`: one result per input in input
+order, worker Ractors where the runtime allows them (a Context with hooks, or
+a non-builtin format, falls back to the caller Ractor), and a summary —
+converted, failed, diagnostics by severity — on stdout. A failing input is a
+data row in the summary, never a lost batch; the exit code is `1` when any
+input failed. Inputs that need the main Ractor (HTML rendering via Liquid;
+DOCX save-to-file — see the limitations reference) are converted on the
+caller Ractor.
+
+.Manifest
+[source,yaml]
+----
+from: markdown        # fallback for --from
+to: asciidoc          # fallback for --to
+inputs:
+  - path: docs/readme.md
+  - path: docs/notes.adoc
+    format: asciidoc  # per-entry source format
+    options:          # per-entry conversion options
+      toc: true
+  - text: "# Title\n\nInline.\n"
+    output: inline.adoc
+----
+
+.Examples
+----
+# Markdown to HTML across Ractors, outputs written to build/
+ceradoc convert --batch 'docs/*.md' --from markdown --to html --output-dir build
+
+# AsciiDoc to Markdown on 4 worker Ractors
+ceradoc convert --batch 'spec/fixtures/**/*.adoc' --from asciidoc --to markdown --workers 4 --output-dir out
+
+# A manifest with per-entry formats, options and output names
+ceradoc convert --batch manifest.yml --output-dir build
+----
 
 ---
 
@@ -208,6 +267,109 @@ Supported formats:
 NOTE: The read list reports every format whose module defines a parse entry
 point, so OSCAL and Mirror JSON/YAML appear there even though they are
 output-only — parsing them raises `Ceradoc::UnsupportedFormatError`.
+
+---
+
+=== fmt
+
+Canonical-format files with the format's own formatter — AsciiDoc, Markdown,
+LaTeX, reStructuredText and Selagraph. The format model is serialized
+canonically and a stable layout policy is applied on top: blank-line runs
+collapse to one blank line and the file ends with exactly one newline. Blank
+lines inside a verbatim region (a code fence, a `verbatim` environment, an
+indented block, a delimited block) are content and are never touched.
+
+Formatting is a fixed point — `fmt(fmt(x)) == fmt(x)` — and it is
+deliberately not `fmt(x) == x`: source text has many spellings of one
+construct, and canonicalization is allowed to normalize them. See
+link:/ceradoc/references/formatting-linting/[Formatting and Linting].
+
+.Syntax
+----
+ceradoc fmt [FILES...] [OPTIONS]
+----
+
+.Arguments
+[horizontal]
+`FILES...`:: Files to format; the format is detected from each extension.
+
+.Options
+[horizontal]
+`--format`, `-f FORMAT`:: Force the format instead of detecting it (required for stdin)
+`--check`:: Exit 1 when a file is not canonically formatted; never rewrites
+`--write`, `-w`:: Rewrite the files in place
+
+With no files, or with `-`, the text is read from stdin and the canonical text
+written to stdout.
+
+.Examples
+----
+# Canonical text of a file, to stdout
+ceradoc fmt document.md
+
+# Several files of several formats in one run
+ceradoc fmt README.adoc notes.md paper.tex index.rst module.sel
+
+# Rewrite in place
+ceradoc fmt --write docs/notes.md
+
+# CI: never rewrite, exit 1 on anything that is not canonical
+ceradoc fmt --check $(git ls-files '*.md' '*.tex' '*.rst' '*.sel')
+
+# A shell filter
+cat notes.md | ceradoc fmt --format markdown
+----
+
+`--check` and `--write` are mutually exclusive.
+
+---
+
+=== lint
+
+Report model-driven findings without changing the document. Each rule reads
+the format model tree, never the source text, and emits a `Diagnostic` whose
+identity is a stable namespaced code (`ADOC001`, `MD024`, `LATEX003`,
+`RST002`, `SEL001`). The rule catalogue is in
+link:/ceradoc/references/formatting-linting/[Formatting and Linting].
+
+.Syntax
+----
+ceradoc lint FILE... [OPTIONS]
+----
+
+.Arguments
+[horizontal]
+`FILE...`:: Files to lint; the source format is detected from the first file.
+
+.Options
+[horizontal]
+`--format`:: Output channel: `text` (default), `json`, `sarif`, `lsp`
+`--source_format`, `-f FORMAT`:: Force the source format instead of detecting it
+`--fail_on SEVERITY`:: Lowest severity that fails the run: `error`, `warning`,
+`info`, `hint` or `any` (default `any`)
+`--only CODE...`:: Run only these rule codes
+`--except CODE...`:: Skip these rule codes
+`--policy_layers FILE...`:: Policy layer YAML files, later files win
+
+NOTE: `--format` names the OUTPUT channel; the source format is
+`--source_format`. A run takes a single source format, detected from the first
+file.
+
+.Examples
+----
+# Findings of every rule set, by extension
+ceradoc lint document.adoc document.md paper.tex index.rst module.sel
+
+# Gate on errors only, while a corpus still carries warnings
+ceradoc lint --fail_on error docs/
+
+# Restrict or skip rules
+ceradoc lint --only ADOC001 MD001 document.adoc document.md
+
+# Machine-readable output (the document alone is stdout; the summary rides
+# on stderr so the exit code stays the machine signal)
+ceradoc lint --format json document.md
+----
 
 ---
 
