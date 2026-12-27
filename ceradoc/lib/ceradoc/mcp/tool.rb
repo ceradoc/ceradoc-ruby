@@ -9,8 +9,9 @@ module Ceradoc
     # `description` and `arguments` (name -> JSON Schema property, in wire
     # order) — and implements {#run}. The base class turns the declaration
     # into the `tools/list` definition, validates the `tools/call`
-    # arguments against it (every declared argument is required and must
-    # carry its declared JSON type) and returns the result as text.
+    # arguments against it (every declared argument is required unless the
+    # class lists it in `optional_arguments`, and each must carry its
+    # declared JSON type) and returns the result as text content blocks.
     #
     # @example A tool that owns one library call
     #   class Fmt < Tool
@@ -49,11 +50,21 @@ module Ceradoc
         end
 
         # Argument name -> JSON Schema property, in wire order. Every
-        # declared argument is required.
+        # declared argument is required unless {optional_arguments} lists
+        # it.
         #
         # @return [Hash]
         def arguments
           {}
+        end
+
+        # The declared arguments a caller may omit (or pass as null); the
+        # tool decides what an omitted one means. Everything else declared
+        # in {arguments} is required.
+        #
+        # @return [Array<String>]
+        def optional_arguments
+          []
         end
 
         # The `tools/list` entry of this tool.
@@ -66,7 +77,7 @@ module Ceradoc
             'inputSchema' => {
               'type' => 'object',
               'properties' => arguments,
-              'required' => arguments.keys
+              'required' => arguments.keys - optional_arguments
             }
           }
         end
@@ -75,10 +86,14 @@ module Ceradoc
       # Validate +arguments+ against the declared schema, then run.
       #
       # @param arguments [Hash] the tools/call arguments object
-      # @return [String] the text content of the tool result
+      # @return [String, Array<String>] the text content of the tool
+      #   result — a string is one content block, an array is one block
+      #   per entry
       # @raise [InvalidParams] on a missing or mistyped argument
       def call(arguments)
         self.class.arguments.each do |key, schema|
+          next if arguments[key].nil? && self.class.optional_arguments.include?(key)
+
           raise InvalidParams, "#{self.class.tool_name}: missing required argument #{key.inspect}" unless arguments.key?(key)
 
           next unless schema['type'] == STRING_TYPE
@@ -95,7 +110,8 @@ module Ceradoc
       # The tool's implementation; subclasses override.
       #
       # @param arguments [Hash] the validated tools/call arguments
-      # @return [String] the text content of the result
+      # @return [String, Array<String>] the text content of the result,
+      #   one string per content block
       def run(_arguments)
         raise NotImplementedError, "#{self.class} must implement #run"
       end

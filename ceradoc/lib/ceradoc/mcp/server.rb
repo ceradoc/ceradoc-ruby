@@ -130,9 +130,12 @@ module Ceradoc
         tool_result(error_message(e), error: true)
       end
 
+      # The tool result envelope: one text content block per entry of
+      # +text+ (a tool answers with a String for one block, an Array of
+      # strings for several — a human summary line, then the report).
       def tool_result(text, error: false)
         {
-          'content' => [{ 'type' => 'text', 'text' => text.to_s }],
+          'content' => Array(text).map { |part| { 'type' => 'text', 'text' => part.to_s } },
           'isError' => error
         }
       end

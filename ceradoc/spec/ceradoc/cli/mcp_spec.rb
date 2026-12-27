@@ -36,7 +36,8 @@ RSpec.describe Ceradoc::CLI do
       expect(responses[0].dig('result', 'serverInfo')).to eq('name' => 'ceradoc',
                                                              'version' => Ceradoc::VERSION)
       expect(responses[1].dig('result', 'tools').map { |tool| tool['name'] })
-        .to include('convert', 'parse', 'lint', 'fmt', 'validate', 'query', 'info', 'formats')
+        .to include('convert', 'parse', 'lint', 'fmt', 'validate', 'query', 'info', 'formats',
+                    'diff', 'fidelity', 'version')
     end
   end
 end
