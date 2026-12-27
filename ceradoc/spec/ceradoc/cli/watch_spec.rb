@@ -123,6 +123,8 @@ RSpec.describe Ceradoc::Watch::Command do
   end
 
   it 'exits 0 on SIGINT after a pass' do
+    skip 'POSIX signal semantics: INT is not portable to Windows' if RUBY_PLATFORM.match?(/mingw|mswin|windows/)
+
     write('a.adoc', "= A\n\nBody.\n")
     out = File.join(temp_dir, 'out')
     exe = File.expand_path('../../../exe/ceradoc', __dir__)
