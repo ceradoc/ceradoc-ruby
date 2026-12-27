@@ -48,3 +48,35 @@ jobs:
 
       - name: Round trip (${{ matrix.format }})
         run: bundle exec rake roundtrip:${{ matrix.format }}
+
+  # Seeded mutation fuzzer (docs/_references/fuzzing.adoc): a fixed seed and a
+  # bounded budget over the corpus. Fails on crash findings only, and on
+  # roundtrip/fuzz_findings.yml drift; model_changed findings are triaged by
+  # hand into that ledger, never auto-added.
+  fuzz:
+    runs-on: ubuntu-latest
+    env:
+      SEED: '20261227'
+      BUDGET: '60'
+      MUTATIONS: '4'
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: Build native extension
+        run: bundle exec rake native:build
+        env:
+          BUNDLE_GEMFILE: ${{ github.workspace }}/Gemfile
+          CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+
+      - name: Fuzz findings ledger reproduces
+        run: bundle exec rspec roundtrip/spec/fuzz_spec.rb --format progress
+
+      - name: Bounded mutation fuzz (fixed seed)
+        run: bundle exec rake roundtrip:fuzz

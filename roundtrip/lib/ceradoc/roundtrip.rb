@@ -29,6 +29,7 @@ module Ceradoc
     autoload :Corpus, 'ceradoc/roundtrip/corpus'
     autoload :EdgeCases, 'ceradoc/roundtrip/edge_cases'
     autoload :Failure, 'ceradoc/roundtrip/failure'
+    autoload :Fuzz, 'ceradoc/roundtrip/fuzz'
     autoload :KnownFailures, 'ceradoc/roundtrip/known_failures'
     autoload :Projection, 'ceradoc/roundtrip/projection'
     autoload :Snippet, 'ceradoc/roundtrip/snippet'

@@ -1,0 +1,1262 @@
+# Hand-triaged ledger of non-crash round-trip fuzz findings (#715).
+# Key: the finding signature, format:kind:mutation:stage:path.
+#
+# Each entry records the seed case, the minimized input that
+# reproduces the signature, a note, and either the follow-up issue
+# or `fixed-in: <rev>`. A run never adds to this file: the fuzz job
+# fails on crash findings and on ledger drift (an active entry whose
+# recorded input no longer reproduces, or a fixed-in entry that does),
+# and roundtrip/spec/fuzz_spec.rb re-checks every entry from its
+# recorded input. A new non-crash finding is reported as untriaged for
+# a person to file and add.
+---
+'asciidoc:model_changed:indentation:model:frontmatter[1]':
+  case: 'asciidoc:ceradoc/spec/fixtures/metanorma_org_posts/2018-08-24-metanorma-wins-stevie-awards.adoc'
+  input: |
+    ---
+        - https://github.com/ronaldtse
+    ---
+  note: 'a frontmatter block that is a bare YAML sequence parses empty and is dropped on serialize (issue 723)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/723'
+'asciidoc:model_changed:list_marker:model:list_block[1]/list_item[1]':
+  case: 'asciidoc:adversarial/inline-escapes'
+  input: |
+    - Not bold: \*text\* and \_underline\_ stay literal.
+  note: 'literal inline markup inside a list item is not escaped on serialize (issue 721)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/721'
+'asciidoc:model_changed:list_marker:model:section[1]':
+  case: 'asciidoc:edge/table'
+  input: |
+    |===
+    |a |b
+
+    |1 |2
+    * |===
+  note: 'an unterminated |=== table leaves a paragraph whose text starts with =, serialised unescaped and re-parsed as a section (issues 719, 720)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:reorder_lines:model:list_block[1]/list_item[3]':
+  case: 'asciidoc:edge/nested-unordered'
+  input: |
+    ** b
+    * a
+    *** c
+    * d
+  note: 'a nested list whose first item is deeper than the next loses its nesting (issue 722)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/722'
+'asciidoc:model_changed:table_row:model:section[1]':
+  case: 'asciidoc:adversarial/nested-content-blocks'
+  input: |
+    ====
+    | a | b |
+    [source]
+  note: 'an unterminated ==== block leaves corrupted paragraph text that serialises as a section heading (issues 719, 720)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:truncate_block:model:section[1]':
+  case: 'asciidoc:adversarial/dlist-attached-admonition'
+  input: |
+    term:: def
+    +[NOTE]
+    ====
+    note
+  note: 'an unterminated ==== block after a dlist leaves paragraph text === note that serialises as a section heading (issues 719, 720)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:truncate_block:model:section[3]/section[1]/paragraph[1]':
+  case: 'asciidoc:ceradoc-docx/README.adoc'
+  input: |
+    = ceradoc-docx
+    image:https://img.shields.io/gem/v/ceradoc-docx.svg[RubyGems Version]
+
+    DOCX (OOXML) format support for the
+    https://github.com/ceradoc/ceradoc[Ceradoc] document transformation library.
+
+    == Purpose
+
+    ceradoc-docx reads Microsoft Word `.docx` files via
+    https://github.com/lutaml/uniword[Uniword] and transforms the OOXML model
+    tree into Ceradoc's canonical CoreModel. Once in CoreModel, the document can
+    be serialized to AsciiDoc, Markdown, or any other supported output format.
+
+    == Installation
+
+    Add to your Gemfile:
+
+    [source,ruby]
+    ----
+    gem 'ceradoc-docx'
+    ----
+
+    Or install directly:
+
+    [source,bash]
+    ----
+    gem install ceradoc-docx
+    ----
+
+    The gem depends on `ceradoc` and `uniword`, which will be installed
+    automatically.
+
+    == Usage
+
+    === Convert DOCX to AsciiDoc
+
+    [source,ruby]
+    ----
+    require 'ceradoc'
+    require 'ceradoc/docx'
+
+    adoc = Ceradoc.convert("input.docx", from: :docx, to: :asciidoc)
+  note: 'truncating the document leaves an unterminated [source,ruby] ---- listing; its attribute line loses the ''['' and the block text is re-parsed as sections (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:indentation:model:section[3]/section[2]/list_block[1]/list_item[6]':
+  case: 'asciidoc:docs/_references/api-reference.adoc'
+  input: |
+    ---
+    title: API Reference
+    parent: References
+    nav_order: 1
+    ---
+
+    = API Reference
+
+    == Purpose
+
+    Complete API documentation for Ceradoc's public interface.
+
+    == Core Module
+
+    === Ceradoc
+
+    The main Ceradoc module provides the primary API for parsing and converting documents.
+
+    [source,ruby]
+    ----
+    module Ceradoc
+      VERSION: String
+
+      # Parse an AsciiDoc string
+      def self.parse(input, **options) -> Ceradoc::Model::Document
+
+      # Parse an AsciiDoc file
+      def self.parse_file(filename, **options) -> Ceradoc::Model::Document
+
+      # Convert a document to a format
+      def self.convert(document, to:, **options) -> String
+    end
+    ----
+
+    == Core Methods
+
+    === Ceradoc.parse(input, **options)
+
+    Parse an AsciiDoc string into a document model.
+
+    [source,ruby]
+    ----
+    signature: parse(input, **options) -> Ceradoc::Model::Document
+    ----
+
+    *Parameters:*
+
+    * `input` (String) - AsciiDoc string to parse
+    * `schema` (Symbol) - Schema to use for parsing (`:default`, `:iso`, custom)
+    * `strict` (Boolean) - Whether to raise on parse errors (default: `false`)
+    * `preserve_whitespace` (Boolean) - Preserve whitespace in text (default: `false`)
+    * `attributes` (Hash) - Default document attributes
+
+    *Returns:* `Ceradoc::Model::Document`
+
+    *Raises:* `Ceradoc::ParseError` if parsing fails and `strict: true`
+
+    *Examples:*
+
+    [source,ruby]
+    ----
+    # Basic parsing
+    doc = Ceradoc.parse("== Title\n\nContent")
+
+    # With schema
+    doc = Ceradoc.parse(input, schema: :iso)
+
+    # With attributes
+    doc = Ceradoc.parse(input, attributes: { "author" => "John Doe" })
+
+    # Strict mode
+    begin
+      doc = Ceradoc.parse(input, strict: true)
+    rescue Ceradoc::ParseError => e
+      puts "Parse error: #{e.message}"
+    end
+    ----
+
+    === Ceradoc.parse_file(filename, **options)
+
+    Parse an AsciiDoc file into a document model.
+
+    [source,ruby]
+    ----
+    signature: parse_file(filename, **options) -> Ceradoc::Model::Document
+    ----
+
+    *Parameters:*
+
+    * `filename` (String) - Path to AsciiDoc file
+    * `schema` (Symbol) - Schema to use for parsing
+    * `strict` (Boolean) - Whether to raise on parse errors
+    * `preserve_whitespace` (Boolean) - Preserve whitespace
+    * `attributes` (Hash) - Default document attributes
+    * `encoding` (String) - File encoding (default: `"UTF-8"`)
+    * `base_dir` (String) - Base directory for include resolution
+
+    *Returns:* `Ceradoc::Model::Document`
+
+    *Raises:* `Ceradoc::ParseError`, `Errno::ENOENT` (file not found)
+
+    *Examples:*
+
+    [source,ruby]
+    ----
+    # Basic file parsing
+    doc = Ceradoc.parse_file("document.adoc")
+
+    # With encoding
+    doc = Ceradoc.parse_file("document.adoc", encoding: "ISO-8859-1")
+
+    # With base directory for includes
+    doc = Ceradoc.parse_file("main.adoc", base_dir: "/path/to/docs")
+    ----
+
+    === Ceradoc.convert(document, to:, **options)
+
+    Convert a document model to a specified format.
+
+    [source,ruby]
+    ----
+    signature: convert(document, to:, **options) -> String
+    ----
+
+    *Parameters:*
+
+    * `document` (Ceradoc::Model::Base) - Document model to convert
+    * `to` (Symbol) - Target format (`:adoc`, `:html`)
+    * `indent` (Integer) - Output indentation (default: `0`)
+    * `line_width` (Integer, nil) - Maximum line width (default: `nil`)
+    * `sort_attributes` (Boolean) - Sort attributes alphabetically
+
+    *Returns:* String output in specified format
+
+    *Raises:* `Ceradoc::SerializationError` if serialization fails
+
+    *Examples:*
+
+    [source,ruby]
+    ----
+    doc = Ceradoc.parse("= Title\n\nContent")
+
+    # Convert to AsciiDoc
+    asciidoc = Ceradoc.convert(doc, to: :adoc)
+
+    # Convert with formatting
+    asciidoc = Ceradoc.convert(doc, to: :adoc, indent: 2, line_width: 80)
+
+    # Write to file
+    File.write("output.adoc", Ceradoc.convert(doc, to: :adoc))
+    ----
+
+    == Model Classes
+
+    === Ceradoc::Model::Base
+
+    Base class for all model elements.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::Base
+      # Serialize to AsciiDoc
+      def to_adoc(**options) -> String
+
+      # Convert to format
+      def convert(to:, **options) -> String
+    end
+    ----
+
+    === Ceradoc::Model::Document
+
+    Root document container.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::Document < Base
+      attr_accessor :header        # Ceradoc::Model::Header
+      attr_accessor :document_attributes  # Ceradoc::Model::DocumentAttributes
+      attr_accessor :sections       # Array<Ceradoc::Model::Section>
+    end
+    ----
+
+    === Ceradoc::Model::Section
+
+    Document section with title and content.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::Section < Base
+      attr_accessor :title          # Ceradoc::Model::Title
+      attr_accessor :sections       # Array<Ceradoc::Model::Section> (nested)
+      attr_accessor :paragraphs     # Array<Ceradoc::Model::Paragraph>
+      attr_accessor :blocks         # Array<Ceradoc::Model::Block::Core>
+    end
+    ----
+
+    === Ceradoc::Model::Paragraph
+
+    Text paragraph with inline elements.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::Paragraph < Base
+      attr_accessor :content        # Array<TextElement, Inline>
+      attr_accessor :attributes     # Ceradoc::Model::AttributeList
+    end
+    ----
+
+    === Ceradoc::Model::Header
+
+    Document metadata.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::Header
+      attr_accessor :title          # String
+      attr_accessor :author         # Array<Ceradoc::Model::Author>
+      attr_accessor :revision       # Ceradoc::Model::Revision
+    end
+    ----
+
+    === Ceradoc::Model::Title
+
+    Section or block title.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::Title
+      attr_accessor :level_int      # Integer (1-6)
+      attr_accessor :content        # Array<String>
+    end
+    ----
+
+    == Block Classes
+
+    === Ceradoc::Model::Block::Core
+
+    Base class for delimited blocks.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::Block::Core < Base
+      attr_accessor :delimiter_char # String
+      attr_accessor :delimiter_len  # Integer
+      attr_accessor :lines          # Array<String>
+      attr_accessor :attributes     # Ceradoc::Model::AttributeList
+    end
+    ----
+
+    === Block Types
+
+    * `Ceradoc::Model::Block::Listing` - Code listing block
+    * `Ceradoc::Model::Block::Literal` - Literal text block
+    * `Ceradoc::Model::Block::Example` - Example block
+    * `Ceradoc::Model::Block::Quote` - Quoted text block
+    * `Ceradoc::Model::Block::Pass` - Pass-through content
+
+    == List Classes
+
+    === Ceradoc::Model::List::Core
+
+    Base list class.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::List::Core < Base
+      attr_accessor :items          # Array<Ceradoc::Model::ListItem>
+    end
+    ----
+
+    === List Types
+
+    * `Ceradoc::Model::List::Unordered` - Bulleted list
+    * `Ceradoc::Model::List::Ordered` - Numbered list
+    * `Ceradoc::Model::List::Definition` - Definition list
+
+    === Ceradoc::Model::ListItem
+
+    List item.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::ListItem
+      attr_accessor :content        # Array<TextElement, Inline>
+      attr_accessor :nested_list    # Ceradoc::Model::List::Core
+    end
+    ----
+
+    == Table Classes
+
+    === Ceradoc::Model::Table
+
+    Table structure.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::Table < Base
+      attr_accessor :rows           # Array<Ceradoc::Model::TableRow>
+      attr_accessor :attributes     # Ceradoc::Model::AttributeList
+    end
+      ----
+
+    === Ceradoc::Model::TableRow
+
+    Table row.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::TableRow
+      attr_accessor :columns        # Array<Ceradoc::Model::TableCell>
+    end
+    ----
+
+    === Ceradoc::Model::TableCell
+
+    Table cell.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::TableCell
+      attr_accessor :content        # Array<TextElement, Inline>
+      attr_accessor :attributes     # Ceradoc::Model::AttributeList
+    end
+    ----
+
+    == Inline Classes
+
+    === Ceradoc::Model::Inline::Base
+
+    Base class for inline elements.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::Inline::Base < Base
+      attr_accessor :content        # String or Array
+    end
+    ----
+
+    === Inline Types
+
+    * `Ceradoc::Model::Inline::Bold` - Bold text (`*text*`)
+    * `Ceradoc::Model::Inline::Italic` - Italic text (`_text_`)
+    * `Ceradoc::Model::Inline::Monospace` - Monospace text (`` `text` ``)
+    * `Ceradoc::Model::Inline::Link` - Hyperlink (`https://example.com[label]`)
+    * `Ceradoc::Model::Inline::Anchor` - Cross-reference target (`[[id]]`)
+    * `Ceradoc::Model::Inline::CrossReference` - Cross-reference (`<<id,text>>`)
+
+    === Ceradoc::Model::TextElement
+
+    Plain text content.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::TextElement
+      attr_accessor :text           # String
+    end
+    ----
+
+    == Helper Classes
+
+    === Ceradoc::Model::AttributeList
+
+    Block or inline attributes.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::AttributeList
+      def add_positional(value) -> void
+      def add_named(name, value) -> void
+      def get(name) -> String, nil
+      def to_h -> Hash
+    end
+    ----
+
+    === Ceradoc::Model::DocumentAttributes
+
+    Document-level metadata.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Model::DocumentAttributes
+      attr_accessor :data           # Hash<String, String>
+    end
+    ----
+
+    == Configuration
+
+    === Ceradoc.configure
+
+    Configure global settings.
+
+    [source,ruby]
+    ----
+    Ceradoc.configure do |config|
+      config.default_schema = :iso
+      config.strict = false
+      config.parser.warn_on_undefined = true
+    end
+    ----
+
+    === Ceradoc.debug
+
+    Enable/disable debug mode.
+
+    [source,ruby]
+    ----
+    Ceradoc.debug = true  # Enable debug output
+    Ceradoc.debug = false # Disable debug output
+    ----
+
+    == Input Conversion
+
+    === Ceradoc::Input::HTML.convert
+
+    Convert HTML to Document Model.
+
+    [source,ruby]
+    ----
+    signature: Ceradoc::Input::HTML.convert(html) -> Ceradoc::Model::Document
+    ----
+
+    *Parameters:*
+
+    * `html` (String) - HTML string to convert
+
+    *Returns:* `Ceradoc::Model::Document`
+
+    *Examples:*
+
+    [source,ruby]
+    ----
+    html = "<h1>Title</h1><p>Content</p>"
+    doc = Ceradoc::Input::HTML.convert(html)
+    asciidoc = doc.to_adoc
+    ----
+
+    == Error Classes
+
+    === Ceradoc::ParseError
+
+    Raised when parsing fails.
+
+    [source,ruby]
+    ----
+    class Ceradoc::ParseError < StandardError
+      attr_reader :line           # Integer
+      attr_reader :column         # Integer
+    end
+    ----
+
+    === Ceradoc::SerializationError
+
+    Raised when serialization fails.
+
+    [source,ruby]
+    ----
+    class Ceradoc::SerializationError < StandardError
+      attr_reader :model          # Ceradoc::Model::Base
+    end
+    ----
+
+    === Ceradoc::SchemaError
+
+    Raised for schema-related errors.
+
+    [source,ruby]
+    ----
+    class Ceradoc::SchemaError < StandardError
+    end
+    ----
+
+    ## Version Information
+
+    [source,ruby]
+    ----
+    Ceradoc::VERSION  # => "0.x.x"
+    ----
+
+    ## Related Documentation
+
+    * link:model-classes[Model Classes] - Complete model class catalog
+    * link:/ceradoc/guides/configuration[Configuration Guide] - Configuration options
+    * link:/ceradoc/pages/architecture[Architecture] - System architecture
+
+    ## Bibliography
+
+    * https://rubydoc.info/gems/ceradoc[YARD Documentation]
+    * https://github.com/ceradoc/ceradoc[Source Code]
+  note: 'the closing ---- of a source listing is indented by two spaces, so the block stays unterminated: the parse falls back to corrupted paragraphs (a code comment loses its #) and the re-parse moves content across sections (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:truncate_block:model:section[3]/section[2]/paragraph[2]':
+  case: 'asciidoc:docs/_pages/parsing.adoc'
+  input: |
+    ---
+    title: Parsing
+    parent: Core Pages
+    nav_order: 3
+    ---
+
+    = Parsing Layer
+
+    == Purpose
+
+    This page explains how Ceradoc parses AsciiDoc documents into a structured document model. You'll learn about the parser layer, what it produces, and how to work with parsed documents.
+
+    == Overview
+
+    Ceradoc parses AsciiDoc documents into a rich object model using the https://github.com/kschiess/parslet[Parslet] parsing expression grammar library. The parser converts text into an Abstract Syntax Tree (AST), which is then transformed into Model objects.
+
+    == Parsing Methods
+
+    === Ceradoc.parse(input, **options)
+
+    Parse an AsciiDoc string into a document model.
+
+    [source,ruby]
+    ----
+    doc = Ceradoc.parse("== Title\n\nContent")
+    ----
+
+    *Parameters:*
+
+    * `input` (String) - AsciiDoc string to parse
+    * `**options` (Hash) - Optional parsing parameters
+
+    *Returns:* `Ceradoc::Model::Document`
+
+    === Ceradoc.parse_file(filename, **options)
+
+    Parse an AsciiDoc file into a document model.
+
+    [source,ruby]
+    ----
+    doc = Ceradoc.parse_file("document.adoc")
+  note: 'the page is truncated inside a [source,ruby] listing: the attribute line loses its leading ''['' and the block text re-parses as paragraphs and sections (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:truncate_block:model:section[6]/section[2]/paragraph[2]':
+  case: 'asciidoc:docs/_guides/ruby-api.adoc'
+  input: |
+    ---
+    title: Ruby API Guide
+    parent: Guides
+    nav_order: 50
+    ---
+
+    = Ruby API Guide
+
+    This guide provides practical examples and patterns for using Ceradoc's Ruby API.
+
+    == Getting Started
+
+    === Installation
+
+    Add to your Gemfile:
+
+    [source,ruby]
+    ----
+    gem 'ceradoc'
+    gem 'ceradoc-html'      # For HTML support
+    gem 'ceradoc-markdown'   # For Markdown support
+    ----
+
+    Or install directly:
+
+    [source,bash]
+    ----
+    gem install ceradoc ceradoc-html ceradoc-markdown
+    ----
+
+    === Quick Start
+
+    [source,ruby]
+    ----
+    require 'ceradoc'
+    require 'ceradoc/html'
+    require 'ceradoc/markdown'
+
+    # Simple conversion
+    html = Ceradoc.convert("# Title\n\nParagraph", from: :markdown, to: :html)
+
+    # Parse to model
+    doc = Ceradoc.parse("# Title\n\nParagraph", format: :markdown)
+
+    # Access content
+    puts doc.title           # => "Title"
+    puts doc.children.first  # => Paragraph element
+    ----
+
+    == Basic Operations
+
+    === Parsing Documents
+
+    Parse a document to work with its structure:
+
+    [source,ruby]
+    ----
+    # Parse from string
+    doc = Ceradoc.parse(asciidoc_content, format: :asciidoc)
+
+    # Parse from file
+    doc = Ceradoc.parse_file("document.adoc", format: :asciidoc)
+
+    # Parse with options
+    doc = Ceradoc.parse(content,
+      format: :asciidoc,
+      strict: true,           # Raise on errors
+      attributes: {           # Document attributes
+        "author" => "John Doe",
+        "version" => "1.0"
+      }
+    )
+
+    # Access parsed content
+    doc.element_type  # => "document"
+    doc.title         # => "Document Title"
+    doc.id            # => "doc-id"
+    doc.children      # => Array of child elements
+    ----
+
+    === Serializing Documents
+
+    Convert a model to string output:
+
+    [source,ruby]
+    ----
+    # Serialize to different formats
+    html = Ceradoc.serialize(doc, to: :html)
+    markdown = Ceradoc.serialize(doc, to: :markdown)
+    asciidoc = Ceradoc.serialize(doc, to: :asciidoc)
+
+    # With formatting options
+    output = Ceradoc.serialize(doc,
+      to: :html,
+      theme: :modern,
+      indent: 2
+    )
+    ----
+
+    === One-Step Conversion
+
+    Convert directly between formats:
+
+    [source,ruby]
+    ----
+    # Direct conversion
+    html = Ceradoc.convert(markdown_content, from: :markdown, to: :html)
+
+    # With options
+    html = Ceradoc.convert(content,
+      from: :asciidoc,
+      to: :html,
+      theme: :modern,
+      validate: true
+    )
+
+    # Auto-detect source format (by extension)
+    html = Ceradoc.convert(File.read("input.adoc"), to: :html)
+    ----
+
+    == Working with CoreModel
+
+    === Creating Documents
+
+    Build documents programmatically:
+
+    [source,ruby]
+    ----
+    # Create a document
+    doc = Ceradoc::CoreModel::StructuralElement.new(
+      element_type: "document",
+      title: "My Document",
+      id: "my-doc",
+      children: []
+    )
+
+    # Add a section
+    section = Ceradoc::CoreModel::StructuralElement.new(
+      element_type: "section",
+      level: 1,
+      title: "Introduction",
+      id: "intro",
+      children: []
+    )
+
+    # Add a paragraph
+    para = Ceradoc::CoreModel::Block.new(
+      element_type: "paragraph",
+      content: "This is the introduction."
+    )
+
+    section.children << para
+    doc.children << section
+    ----
+
+    === Building Lists
+
+    Create different list types:
+
+    [source,ruby]
+    ----
+    # Unordered list
+    ulist = Ceradoc::CoreModel::ListBlock.new(
+      marker_type: "unordered",
+      items: [
+        Ceradoc::CoreModel::ListItem.new(content: "First item", marker: "*"),
+        Ceradoc::CoreModel::ListItem.new(content: "Second item", marker: "*")
+      ]
+    )
+
+    # Ordered list
+    olist = Ceradoc::CoreModel::ListBlock.new(
+      marker_type: "ordered",
+      items: [
+        Ceradoc::CoreModel::ListItem.new(content: "Step 1", marker: "."),
+        Ceradoc::CoreModel::ListItem.new(content: "Step 2", marker: ".")
+      ]
+    )
+
+    # Definition list
+    def_list = Ceradoc::CoreModel::DefinitionList.new(
+      items: [
+        Ceradoc::CoreModel::DefinitionItem.new(
+          term: "API",
+          definitions: ["Application Programming Interface"]
+        )
+      ]
+    )
+
+    # Nested list
+    parent_item = Ceradoc::CoreModel::ListItem.new(
+      content: "Parent item",
+      marker: "*",
+      nested: [
+        Ceradoc::CoreModel::ListBlock.new(
+          marker_type: "unordered",
+          items: [
+            Ceradoc::CoreModel::ListItem.new(content: "Child item", marker: "**")
+          ]
+        )
+      ]
+    )
+    ----
+
+    === Building Tables
+
+    Create tables with full formatting:
+
+    [source,ruby]
+    ----
+    # Simple table
+    table = Ceradoc::CoreModel::Table.new(
+      frame: "all",
+      grid: "all",
+      rows: [
+        # Header row
+        Ceradoc::CoreModel::TableRow.new(
+          header: true,
+          cells: [
+            Ceradoc::CoreModel::TableCell.new(content: "Name", header: true),
+            Ceradoc::CoreModel::TableCell.new(content: "Value", header: true)
+          ]
+        ),
+        # Data row
+        Ceradoc::CoreModel::TableRow.new(
+          cells: [
+            Ceradoc::CoreModel::TableCell.new(content: "Item 1"),
+            Ceradoc::CoreModel::TableCell.new(content: "100")
+          ]
+        )
+      ]
+    )
+
+    # Table with cell formatting
+    formatted_cell = Ceradoc::CoreModel::TableCell.new(
+      content: "Centered and bold",
+      alignment: "center",
+      style: "strong",
+      colspan: 2
+    )
+
+    spanning_cell = Ceradoc::CoreModel::TableCell.new(
+      content: "Spans 2 rows",
+      rowspan: 2,
+      alignment: "center"
+    )
+    ----
+
+    === Building Blocks
+
+    Create different block types:
+
+    [source,ruby]
+    ----
+    # Paragraph
+    para = Ceradoc::CoreModel::Block.new(
+      element_type: "paragraph",
+      content: "Simple paragraph text."
+    )
+
+    # Code block
+    code = Ceradoc::CoreModel::Block.new(
+      element_type: "block",
+      delimiter_type: "----",
+      content: "def hello\n  puts 'world'\nend",
+      language: "ruby",
+      title: "Example Code"
+    )
+
+    # Quote block
+    quote = Ceradoc::CoreModel::Block.new(
+      element_type: "block",
+      delimiter_type: "____",
+      content: "Quote text here.",
+      attributes: { "attribution" => "Author Name" }
+    )
+
+    # Example block
+    example = Ceradoc::CoreModel::Block.new(
+      element_type: "block",
+      delimiter_type: "====",
+      content: "Example content.",
+      title: "Example"
+    )
+
+    # Admonition
+    note = Ceradoc::CoreModel::AnnotationBlock.new(
+      annotation_type: "NOTE",
+      content: "This is an important note."
+    )
+    ----
+
+    === Building Inline Elements
+
+    Create inline formatting:
+
+    [source,ruby]
+    ----
+    # Bold text
+    bold = Ceradoc::CoreModel::InlineElement.new(
+      format_type: "bold",
+      content: "Important text"
+    )
+
+    # Italic text
+    italic = Ceradoc::CoreModel::InlineElement.new(
+      format_type: "italic",
+      content: "Emphasized text"
+    )
+
+    # Link
+    link = Ceradoc::CoreModel::InlineElement.new(
+      format_type: "link",
+      content: "Click here",
+      target: "https://example.com"
+    )
+
+    # Image
+    image = Ceradoc::CoreModel::Image.new(
+      src: "images/diagram.png",
+      alt: "System Diagram",
+      title: "Figure 1: Architecture",
+      width: "800"
+    )
+    ----
+
+    == Document Manipulation
+
+    === Using DocumentManipulator
+
+    Chain operations on documents:
+
+    [source,ruby]
+    ----
+    require 'ceradoc/document_manipulator'
+
+    manipulator = Ceradoc::DocumentManipulator.new(doc)
+
+    # Chain multiple operations
+    result = manipulator
+      .transform_text(&:upcase)                    # Uppercase all text
+      .transform_headings(&:capitalize)             # Capitalize headings
+      .add_toc(levels: 3, position: :top)           # Add TOC
+      .add_metadata("processed_at" => Time.now.iso8601)  # Add metadata
+      .remove_elements(:comment_line)               # Remove comments
+      .to_html                                      # Output as HTML
+    ----
+
+    === Querying Documents
+
+    Find elements using CSS-like selectors:
+
+    [source,ruby]
+    ----
+    # Parse document
+    doc = Ceradoc.parse(input, format: :asciidoc)
+
+    # Find all sections
+    sections = doc.query('section')
+
+    # Find level-2 sections
+    level_2_sections = doc.query('section.level-2')
+
+    # Find by ID
+    intro = doc.query('#intro').first
+
+    # Find by class/role
+    examples = doc.query('.example')
+
+    # Find paragraphs in sections
+    paragraphs = doc.query('section > paragraph')
+
+    # Complex queries
+    results = doc.query('section > paragraph:first-child')
+
+    # Query within element
+    section = sections.first
+    paragraphs = doc.query_within(section, 'paragraph')
+
+    # Chain queries
+    important = doc.query('section')
+                  .select { |s| s.has_role?('important') }
+                  .first
+    ----
+
+    == Advanced Patterns
+
+    === Custom Processing Pipeline
+
+    Build a reusable document processor:
+
+    [source,ruby]
+    ----
+    class DocumentProcessor
+      def initialize(input, format: :asciidoc)
+        @doc = Ceradoc.parse(input, format: format)
+        @manipulator = Ceradoc::DocumentManipulator.new(@doc)
+      end
+
+      def process(steps)
+        steps.each do |step, args|
+          case step
+          when :upcase
+            @manipulator.transform_text(&:upcase)
+          when :add_toc
+            @manipulator.add_toc(**args)
+          when :add_metadata
+            @manipulator.add_metadata(args)
+          when :remove_comments
+            @manipulator.remove_elements(:comment_line)
+          end
+        end
+        self
+      end
+
+      def to_html(theme: :modern)
+        @manipulator.to_html(theme: theme)
+      end
+
+      def to_markdown
+        @manipulator.to_markdown
+      end
+    end
+
+    # Usage
+    processor = DocumentProcessor.new(input, format: :asciidoc)
+    html = processor.process(
+      upcase: true,
+      add_toc: { levels: 3, position: :top },
+      add_metadata: { "version" => "1.0" },
+      remove_comments: true
+    ).to_html
+    ----
+
+    === Batch Conversion
+
+    Convert multiple files:
+
+    [source,ruby]
+    ----
+    class BatchConverter
+      def initialize(input_dir, output_dir, from:, to:)
+        @input_dir = input_dir
+        @output_dir = output_dir
+        @from = from
+        @to = to
+      end
+
+      def convert_all
+        Dir.glob("#{@input_dir}/*.#{@from}").each do |input_file|
+          convert_file(input_file)
+        end
+      end
+
+      def convert_file(input_file)
+        output_file = output_path(input_file)
+
+        content = File.read(input_file)
+        result = Ceradoc.convert(content, from: @from, to: @to)
+
+        File.write(output_file, result)
+        puts "Converted: #{input_file} -> #{output_file}"
+      rescue Ceradoc::Error => e
+        puts "Error converting #{input_file}: #{e.message}"
+      end
+
+      private
+
+      def output_path(input_file)
+        basename = File.basename(input_file, ".*")
+        File.join(@output_dir, "#{basename}.#{@to}")
+      end
+    end
+
+    # Usage
+    converter = BatchConverter.new(
+      "docs/src",
+      "docs/build",
+      from: :asciidoc,
+      to: :html
+    )
+    converter.convert_all
+    ----
+
+    === Streaming Large Documents
+
+    Process large files without loading everything into memory:
+
+    [source,ruby]
+    ----
+    # Stream parse large file
+    Ceradoc::Streaming.parse_large_file("large.adoc",
+                                        format: :asciidoc,
+                                        chunk_size: 100) do |chunk|
+      chunk.each do |element|
+        process_element(element)
+      end
+    end
+
+    # Transform in chunks
+    results = Ceradoc::Streaming.transform_in_chunks(elements, chunk_size: 50) do |chunk|
+      chunk.map { |el| transform_element(el) }
+    end
+
+    # Incremental serialization
+    File.open("output.html", "w") do |file|
+      Ceradoc::Streaming.serialize_incremental(document, format: :html) do |chunk|
+        file.write(chunk)
+      end
+    end
+    ----
+
+    === Lazy Evaluation
+
+    Process documents efficiently:
+
+    [source,ruby]
+    ----
+    # Wrap for lazy iteration
+    wrapper = Ceradoc::Lazy.wrap(document)
+
+    # Process sections on-demand
+    wrapper.each_section do |section|
+      process_section(section)
+    end
+
+    # Lazy transformation pipeline
+    result = Ceradoc::Lazy.transform(sections) do |p|
+      p.map { |s| transform_section(s) }
+       .select { |s| s.visible? }
+       .take(10)
+    end.to_a  # Only evaluates here
+
+    # Process in batches
+    wrapper.each_batch(10) do |batch|
+      batch.each { |section| process(section) }
+    end
+    ----
+
+    == Validation
+
+    === Schema Validation
+
+    Validate documents against schemas:
+
+    [source,ruby]
+    ----
+    # Define a validation schema
+    schema = Ceradoc::Validation::Schema.define do
+      required :title, type: String, min_length: 1
+      required :sections, type: Array, min_count: 1
+      optional :author, type: String
+
+      rule :check_references do |doc|
+        refs = doc.query('xref')
+        missing = refs.reject { |r| doc.resolve_reference(r) }
+        missing.map { |r| "Unresolved reference: #{r.target}" }
+      end
+    end
+
+    # Validate document
+    result = schema.validate(document)
+
+    if result.valid?
+      puts "Document is valid"
+    else
+      result.errors.each { |e| puts "#{e.path}: #{e.message}" }
+    end
+    ----
+
+    === Custom Validation Rules
+
+    Add custom validation logic:
+
+    [source,ruby]
+    ----
+    class DocumentValidator
+      def initialize(schema)
+        @schema = schema
+      end
+
+      def validate(doc)
+        errors = []
+
+        # Check required sections
+        required_sections = %w[introduction conclusion]
+        required_sections.each do |section_id|
+          unless doc.query("##{section_id}").any?
+            errors << "Missing required section: #{section_id}"
+          end
+        end
+
+        # Check image references
+        doc.query('image').each do |img|
+          unless File.exist?(img.src)
+            errors << "Missing image: #{img.src}"
+          end
+        end
+
+        # Check cross-references
+        doc.query('xref').each do |xref|
+          unless doc.resolve_reference(xref)
+            errors << "Unresolved reference: #{xref.target}"
+          end
+        end
+
+        errors
+      end
+    end
+  note: 'the guide is truncated inside a [source,ruby] listing, the same unterminated-block corruption (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
