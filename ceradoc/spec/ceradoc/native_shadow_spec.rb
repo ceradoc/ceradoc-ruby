@@ -74,6 +74,16 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
   # step with the manifest by the reach example below.
   compared_lanes = %w[format-model/asciidoc hub/asciidoc format-model/markdown hub/markdown]
 
+  # The sealed hub vectors whose table cells hold a bullet list
+  # (ceradoc/ceradoc-ruby#704): both lanes refuse them with the MDTBL001
+  # policy error, so they are the entries retired from
+  # adoc_to_markdown_expected.json.
+  nested_cell_vectors = %w[
+    roundtrip/corpus/iso/rice2023/body/body-fr.adoc
+    roundtrip/corpus/iso/rice2023/sections-en/04-specifications.adoc
+    roundtrip/corpus/iso/rice2023/sections-fr/04-specifications.adoc
+  ].freeze
+
   around do |example|
     if Ceradoc::Native.available?
       example.run
@@ -266,6 +276,42 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
         rel unless actual == want
       end
       expect(failures).to be_empty, failures.first(5).join("\n")
+    end
+  end
+
+  # ceradoc/ceradoc-ruby#704, ceradoc/ceradoc-rs#49: a GFM table cell carries
+  # inline content only. The engine refuses a cell holding nested block
+  # content with the Ruby policy error's MDTBL001 message, on both the
+  # bytes-in/bytes-out fast path and the CoreModel -> Markdown transform.
+  it 'refuses nested table-cell content on the engine lane with MDTBL001' do
+    hub_root = File.expand_path('../../../roundtrip/vectors/asciidoc/hub', __dir__)
+
+    with_engine(artifact) do |engine|
+      nested_cell_vectors.each do |rel|
+        input = File.read(File.join(hub_root, "#{rel}.input"))
+        expect { engine.convert_asciidoc_to_markdown(input) }
+          .to raise_error(RuntimeError, /MDTBL001/), rel
+      end
+    end
+
+    nested_cell_vectors.each do |rel|
+      core_json = File.read(File.join(hub_root, "#{rel}.json"))
+      expect { Ceradoc::Native.md_from_core(core_json) }
+        .to raise_error(RuntimeError, /MDTBL001/), rel
+    end
+  end
+
+  # The Ruby lane refuses the same documents from its own guard
+  # (Ceradoc::Markdown.guard_nested_table_cell_content!), in the same words.
+  it 'refuses nested table-cell content on the Ruby lane with MDTBL001' do
+    hub_root = File.expand_path('../../../roundtrip/vectors/asciidoc/hub', __dir__)
+
+    nested_cell_vectors.each do |rel|
+      core = Ceradoc::Native::Materializer.from_json(
+        'core', File.read(File.join(hub_root, "#{rel}.json"))
+      )
+      expect { Ceradoc::Markdown.serialize(core) }
+        .to raise_error(Ceradoc::Markdown::Errors::UnsupportedFeatureError, /MDTBL001/), rel
     end
   end
 
