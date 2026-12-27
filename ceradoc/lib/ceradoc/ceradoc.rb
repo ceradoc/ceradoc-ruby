@@ -99,6 +99,13 @@ module Ceradoc
 
     def convert_file(path, context: Ceradoc.context, **) = Pipeline.convert_file(path, context: context, **)
 
+    # Compare two documents semantically, at the CoreModel level (#707).
+    # Each side may be a CoreModel, source text (with from_a/from_b) or a
+    # file path. See Ceradoc::Diff.
+    def diff(old_document, new_document, from_a: nil, from_b: nil, context: Ceradoc.context)
+      Diff.compare(old_document, new_document, from_a: from_a, from_b: from_b, context: context)
+    end
+
     # ---- Formats (delegates to the Context) ----
 
     def registry = context.registry

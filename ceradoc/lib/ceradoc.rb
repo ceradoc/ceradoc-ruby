@@ -45,6 +45,7 @@ module Ceradoc
   autoload :Warnings, "#{__dir__}/ceradoc/warnings"
   autoload :Hooks, "#{__dir__}/ceradoc/hooks"
   autoload :Query, "#{__dir__}/ceradoc/query"
+  autoload :Diff, "#{__dir__}/ceradoc/diff"
   autoload :Validation, "#{__dir__}/ceradoc/validation"
   autoload :Configurable, "#{__dir__}/ceradoc/configurable"
   autoload :FormatModule, "#{__dir__}/ceradoc/format_module"
