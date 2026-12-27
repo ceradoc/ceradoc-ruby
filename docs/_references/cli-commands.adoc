@@ -62,6 +62,9 @@ ceradoc convert INPUT [OPTIONS]
 `--strip-comments`:: Remove comments from output
 `--preserve-ids`:: Preserve element IDs during conversion
 `--base-dir DIR`:: Base directory for include resolution
+`--report`:: Print a fidelity report of the conversion on stderr — what the target format dropped, downgraded or added (see link:/ceradoc/references/fidelity-report/[Fidelity Report])
+`--report-format FORMAT`:: Fidelity report channel: `text` (default) or `json`
+`--require-lossless`:: Exit 1 when the conversion dropped or downgraded anything (or its losslessness is unknown)
 
 .Supported Formats
 [horizontal]
@@ -109,12 +112,21 @@ ceradoc convert important.adoc -o output.html --validate
 
 # Verbose output
 ceradoc convert document.md -o output.html --verbose
+
+# Print what the conversion loses (report on stderr, output on stdout)
+ceradoc convert input.adoc --to markdown --report
+
+# Machine-readable fidelity report
+ceradoc convert input.adoc --to markdown --report --report-format json
+
+# CI gate: fail when the conversion dropped or downgraded anything
+ceradoc convert input.adoc --to markdown --require-lossless -o output.md
 ----
 
 .Exit Codes
 [horizontal]
-`0`:: Success
-`1`:: General error (file not found, parse error, etc.), or a `--batch` input failed
+`0`:: Success (with `--require-lossless`: the conversion was verified lossless)
+`1`:: General error (file not found, parse error, etc.), a `--batch` input failed, or `--require-lossless` saw a loss or unknown losslessness
 `2`:: Validation error
 `3`:: Unsupported format
 
