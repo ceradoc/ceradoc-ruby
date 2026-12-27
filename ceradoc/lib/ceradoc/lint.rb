@@ -53,6 +53,21 @@ module Ceradoc
       def run(sources, format: nil, only: nil, except: nil)
         Runner.new(format: format, only: only, except: except).run(sources)
       end
+
+      # Lint in-memory text (#710) — a document that exists only in an
+      # editor's buffer: the same rule set and selection as {run}, with
+      # every finding anchored at +anchor+.
+      #
+      # @param text [String] the source text
+      # @param format [Symbol] the source format
+      # @param anchor [String] the diagnostic anchor
+      # @param only [Array<Symbol>] restrict to these rule codes
+      # @param except [Array<Symbol>] skip these rule codes
+      # @return [Array<Diagnostic>]
+      def run_text(text, format:, anchor:, only: nil, except: nil)
+        Runner.new(only: only, except: except)
+              .run_text(text, format: format, anchor: anchor)
+      end
     end
   end
 end

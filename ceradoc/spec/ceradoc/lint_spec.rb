@@ -57,6 +57,37 @@ RSpec.describe Ceradoc::Lint do
     end
   end
 
+  describe '.run_text' do
+    it 'lints in-memory text and anchors every finding at the given anchor' do
+      diagnostics = described_class.run_text("intro\n\n== S\n\n==== Skips\n",
+                                             format: :asciidoc,
+                                             anchor: 'file:///tmp/doc.adoc')
+
+      expect(diagnostics.map(&:code)).to include('ADOC001', 'ADOC002', 'ADOC003')
+      expect(diagnostics.map(&:anchor).uniq).to eq(['file:///tmp/doc.adoc'])
+    end
+
+    it 'returns nothing for clean text' do
+      diagnostics = described_class.run_text("= Title\n\n== S\n\ntext\n",
+                                             format: :asciidoc, anchor: 'a.adoc')
+
+      expect(diagnostics).to be_empty
+    end
+
+    it 'selects rules the way the file run does' do
+      diagnostics = described_class.run_text("intro\n\n== S\n\n==== Skips\n",
+                                             format: :asciidoc, anchor: 'a.adoc',
+                                             only: %w[ADOC002])
+
+      expect(diagnostics.map(&:code)).to eq(%w[ADOC002])
+    end
+
+    it 'returns nothing for a format with no rule set' do
+      expect(described_class.run_text('<p>x</p>', format: :html, anchor: 'a.html'))
+        .to be_empty
+    end
+  end
+
   describe Ceradoc::Lint::Diagnostic do
     it 'formats as anchor:line [CODE] message' do
       d = described_class.new(code: 'ADOC001', anchor: 'a.adoc', line: 4,

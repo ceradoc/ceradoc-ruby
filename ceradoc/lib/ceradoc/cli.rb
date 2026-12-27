@@ -412,6 +412,8 @@ module Ceradoc
       Ceradoc::Mcp::Server.new.run
     end
 
+    register Ceradoc::Lsp::Command, 'lsp', 'lsp', 'Run the Language Server Protocol server on stdio (#710)'
+
     map '-v' => :version, '--version' => :version
 
     private

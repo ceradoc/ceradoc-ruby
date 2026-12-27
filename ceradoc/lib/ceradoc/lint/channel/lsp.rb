@@ -44,8 +44,16 @@ module Ceradoc
         # @return [String] the generated publishDiagnostics document:
         #   a JSON array of per-uri entries
         def emit(diagnostics)
-          findings = Channel.prepare(diagnostics, policy_layers: @policy_layers)
-          PublishDiagnostics.new(build_entries(findings)).to_json
+          PublishDiagnostics.new(entries(diagnostics)).to_json
+        end
+
+        # @param diagnostics [Array<Diagnostic>]
+        # @return [Array<FileDiagnostics>] the per-uri entries the
+        #   document is built from — the models a language server
+        #   publishes as the params of one document's
+        #   textDocument/publishDiagnostics notification (#710)
+        def entries(diagnostics)
+          build_entries(Channel.prepare(diagnostics, policy_layers: @policy_layers))
         end
 
         private

@@ -562,6 +562,33 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
 The tools, their arguments and the error envelopes are in
 link:/ceradoc/references/mcp/[MCP Server].
 
+---
+
+=== lsp
+
+Run a Language Server Protocol 3.17 server on stdio: Content-Length-framed
+JSON-RPC 2.0 that gives an editor live lint diagnostics (the `ceradoc lint`
+rule sets through the lint LSP channel), canonical formatting (the `ceradoc
+fmt` semantics) and the section outline, for every supported syntax. See
+link:/ceradoc/references/lsp/[Language Server] for the editor setup.
+
+.Syntax
+----
+ceradoc lsp
+----
+
+.Examples
+----
+# Start the server (what an editor's LSP client runs)
+ceradoc lsp
+----
+
+The other `ceradoc` subcommands are separate processes and never share this
+stdio stream: the server exits on the `exit` notification, with status 1 when
+`shutdown` was not requested first.
+
+---
+
 === Bash Completion
 
 Add to `~/.bashrc`:

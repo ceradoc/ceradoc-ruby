@@ -28,6 +28,29 @@ module Ceradoc
              .sort_by { |v| [v.anchor, v.code] }
       end
 
+      # Lint text that is not a file on disk (#710): the same rule set
+      # and rule selection as {#run}, over +text+ parsed in +format+,
+      # every finding anchored at +anchor+ — what the language server
+      # needs for a document that lives only in an editor buffer.
+      #
+      # @param text [String] the source text
+      # @param format [Symbol] the source format
+      # @param anchor [String] the diagnostic anchor (a document URI)
+      # @return [Array<Diagnostic>]
+      def run_text(text, format:, anchor:)
+        rules = rules_for(format)
+        return [] if rules.empty?
+
+        format_module = @context.get_format(format)
+        if format_module.nil?
+          raise Ceradoc::UnsupportedFormatError.new(
+            format, available: @context.registered_formats
+          )
+        end
+
+        check(rules, format_module.parse(text), anchor)
+      end
+
       private
 
       def build_graph(sources)
@@ -47,9 +70,14 @@ module Ceradoc
         rules = rules_for(format)
         return [] if rules.empty?
 
-        rules.flat_map { |rule| rule.new.check(node.parsed, node.path) }
+        check(rules, node.parsed, node.path)
       rescue Ceradoc::UnsupportedFormatError
         []
+      end
+
+      # The rule set run over +tree+ with +anchor+ on every finding.
+      def check(rules, tree, anchor)
+        rules.flat_map { |rule| rule.new.check(tree, anchor) }
       end
 
       def rules_for(format)
