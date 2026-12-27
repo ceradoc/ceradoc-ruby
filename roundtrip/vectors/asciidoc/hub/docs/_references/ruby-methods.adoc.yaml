@@ -290,30 +290,18 @@ children:
       - Ceradoc.serialize(model, to:, **options) -> String
       language: ruby
       callouts: []
-    - type: ParagraphBlock
-      source_line: 95
-      children:
-      - type: MonospaceElement
-        source_line: 97
-        children: []
-        content: model
-        constraint: constrained
-      - type: TextContent
-        text: ":: "
-      - type: MonospaceElement
-        source_line: 97
-        children: []
-        content: CoreModel::Base
-        constraint: constrained
-      - type: TextContent
-        text: " - Document model"
-      content: 'model:: CoreModel::Base - Document model'
-      lines:
-      - 'model:: CoreModel::Base - Document model'
-      callouts: []
     - type: DefinitionList
-      source_line: 98
+      title: Parameters
+      source_line: 95
       items:
+      - type: DefinitionItem
+        source_line: 97
+        term: model
+        terms:
+        - model
+        definitions:
+        - CoreModel::Base - Document model
+        attached_children: []
       - type: DefinitionItem
         source_line: 98
         term: to
@@ -1059,68 +1047,19 @@ children:
         -> Array<Ceradoc::Batch::Result>'
       language: ruby
       callouts: []
-    - type: ParagraphBlock
-      source_line: 392
-      children:
-      - type: MonospaceElement
-        source_line: 394
-        children: []
-        content: inputs
-        constraint: constrained
-      - type: TextContent
-        text: ":: "
-      - type: MonospaceElement
-        source_line: 394
-        children: []
-        content: Array<Batch::Input, String, Hash>
-        constraint: constrained
-      - type: TextContent
-        text: " - inputs in result order; a String is a path, a Hash carries "
-      - type: MonospaceElement
-        source_line: 394
-        children: []
-        content: Batch::Input
-        constraint: constrained
-      - type: TextContent
-        text: " keywords ("
-      - type: MonospaceElement
-        source_line: 394
-        children: []
-        content: path
-        constraint: constrained
-      - type: TextContent
-        text: "/"
-      - type: MonospaceElement
-        source_line: 394
-        children: []
-        content: text
-        constraint: constrained
-      - type: TextContent
-        text: ", "
-      - type: MonospaceElement
-        source_line: 394
-        children: []
-        content: format
-        constraint: constrained
-      - type: TextContent
-        text: ", "
-      - type: MonospaceElement
-        source_line: 394
-        children: []
-        content: options
-        constraint: constrained
-      - type: TextContent
-        text: ")"
-      content: 'inputs:: Array<Batch::Input, String, Hash> - inputs in result order;
-        a String is a path, a Hash carries Batch::Input keywords (path/text, format,
-        options)'
-      lines:
-      - 'inputs:: Array<Batch::Input, String, Hash> - inputs in result order; a String
-        is a path, a Hash carries Batch::Input keywords (path/text, format, options)'
-      callouts: []
     - type: DefinitionList
-      source_line: 395
+      title: Parameters
+      source_line: 392
       items:
+      - type: DefinitionItem
+        source_line: 394
+        term: inputs
+        terms:
+        - inputs
+        definitions:
+        - Array<Batch::Input, String, Hash> - inputs in result order; a String is
+          a path, a Hash carries Batch::Input keywords (path/text, format, options)
+        attached_children: []
       - type: DefinitionItem
         source_line: 395
         term: from
@@ -1295,31 +1234,60 @@ children:
         inputs run sequentially on the caller''s Context; batch.execution reports
         :sequential instead of :parallel.'
       callouts: []
-    - type: DefinitionList
-      title: Inputs
+    - type: ParagraphBlock
       source_line: 415
-      items:
-      - type: DefinitionItem
+      children:
+      - type: MonospaceElement
         source_line: 417
-        term: "`Batch"
-        terms:
-        - "`Batch"
-        - 'Input.new(path: nil, text: nil, format: nil, options: {})`'
-        definitions:
-        - 'A frozen, shareable value object: exactly one of path/text, an optional
-          source-format override, and per-input conversion options (deep-frozen).
-          An input a Ractor cannot receive (options holding a Proc or an IO) is converted
-          on the caller Ractor.'
-        attached_children: []
-      - type: DefinitionItem
+        children: []
+        content: 'Batch::Input.new(path: nil, text: nil, format: nil, options: {})'
+        constraint: constrained
+      - type: TextContent
+        text: ":: A frozen, shareable value object: exactly one of "
+      - type: MonospaceElement
+        source_line: 417
+        children: []
+        content: path
+        constraint: constrained
+      - type: TextContent
+        text: "/"
+      - type: MonospaceElement
+        source_line: 417
+        children: []
+        content: text
+        constraint: constrained
+      - type: TextContent
+        text: ", an optional source-format override, and per-input conversion options
+          (deep-frozen). An input a Ractor cannot receive (options holding a Proc
+          or an IO) is converted on the caller Ractor. "
+      - type: MonospaceElement
         source_line: 418
-        term: "`Batch"
-        terms:
-        - "`Batch"
-        - Input.coerce(value)`
-        definitions:
-        - An Input, a path String, or a Hash of constructor keywords (as in a manifest)
-        attached_children: []
+        children: []
+        content: Batch::Input.coerce(value)
+        constraint: constrained
+      - type: TextContent
+        text: ":: An "
+      - type: MonospaceElement
+        source_line: 418
+        children: []
+        content: Input
+        constraint: constrained
+      - type: TextContent
+        text: ", a path String, or a Hash of constructor keywords (as in a manifest)"
+      content: 'Batch::Input.new(path: nil, text: nil, format: nil, options: {})::
+        A frozen, shareable value object: exactly one of path/text, an optional source-format
+        override, and per-input conversion options (deep-frozen). An input a Ractor
+        cannot receive (options holding a Proc or an IO) is converted on the caller
+        Ractor. Batch::Input.coerce(value):: An Input, a path String, or a Hash of
+        constructor keywords (as in a manifest)'
+      lines:
+      - 'Batch::Input.new(path: nil, text: nil, format: nil, options: {}):: A frozen,
+        shareable value object: exactly one of path/text, an optional source-format
+        override, and per-input conversion options (deep-frozen). An input a Ractor
+        cannot receive (options holding a Proc or an IO) is converted on the caller
+        Ractor. Batch::Input.coerce(value):: An Input, a path String, or a Hash of
+        constructor keywords (as in a manifest)'
+      callouts: []
     - type: SourceBlock
       title: Examples
       source_line: 420

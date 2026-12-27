@@ -655,15 +655,16 @@ children:
         source_line: 102
         children:
         - type: TextContent
-          text: "—"
-        content: "—"
+          text: "✓"
+        content: "✓"
         header: false
       - type: TableCell
         source_line: 103
         children:
         - type: TextContent
-          text: Cross-runtime parity for the format model only. The hub vectors seal
-            the Ruby lane against itself until the hub lane is pinned (ceradoc/ceradoc-rs#31).
+          text: 'Cross-runtime parity at both layers: the engine''s parse and its
+            CoreModel transform + serializer are compared with the Ruby lane, vector
+            by vector.'
         - type: HardLineBreakElement
           children: []
           content: ''
@@ -683,11 +684,11 @@ children:
           content: rst/hub
           constraint: constrained
         - type: TextContent
-          text: ": not covered (no native lane; 38 vectors)"
-        content: 'Cross-runtime parity for the format model only. The hub vectors
-          seal the Ruby lane against itself until the hub lane is pinned (ceradoc/ceradoc-rs#31).rst/format-model:
-          covered (native lane; 38 vectors)rst/hub: not covered (no native lane; 38
-          vectors)'
+          text: ": covered (native lane; 38 vectors)"
+        content: 'Cross-runtime parity at both layers: the engine''s parse and its
+          CoreModel transform + serializer are compared with the Ruby lane, vector
+          by vector.rst/format-model: covered (native lane; 38 vectors)rst/hub: covered
+          (native lane; 38 vectors)'
         header: false
       header: false
     - type: TableRow

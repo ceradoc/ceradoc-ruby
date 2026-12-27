@@ -1514,7 +1514,6 @@ sections:
         source_line: 173
         terms:
         - '`"definition"`'
-        - " Definition list (`term"
         contents:
         - model: TextElement
           source_line: 173
@@ -1522,7 +1521,21 @@ sections:
           - model: TextElement
             source_line: 173
             content:
-            - definition`)
+            - Definition list (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 173
+            content:
+            - model: TextElement
+              source_line: 173
+              content:
+              - 'term:: definition'
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 173
+            content:
+            - ")"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
