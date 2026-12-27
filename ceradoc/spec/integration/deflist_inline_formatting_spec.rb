@@ -67,3 +67,38 @@ RSpec.describe 'Definition list inline formatting', type: :integration do
     expect(item.definition_children.first).to be_a(Ceradoc::CoreModel::MonospaceElement)
   end
 end
+
+# The default-options lane (#699). Every example above serializes with
+# `markdown_flavor:`, which takes the Ruby serializer path. With no options
+# the Markdown model is built for the shared engine instead, and that step
+# must run the same CoreModel -> Markdown model transform: the rich
+# definition children are not lutaml attributes, so they only reach the
+# Markdown model through FromCoreModel's restoration pass. Skipping it
+# serialized the flattened plain strings and dropped the inline marks.
+RSpec.describe 'Definition list inline formatting on the default lane', type: :integration do
+  let(:source) do
+    <<~ADOC
+      [horizontal]
+      `message`:: **String** - Error message
+    ADOC
+  end
+
+  let(:core) { Ceradoc.parse(source, format: :asciidoc) }
+
+  it 'keeps the inline marks of the term and the definition' do
+    expect(Ceradoc.serialize(core, to: :markdown)).to eq("`message`\n: **String** - Error message")
+  end
+
+  it 'carries the typed inline nodes into the Markdown model' do
+    term = Ceradoc::Markdown::Transform::FromCoreModel.transform(core).blocks.first.items.first
+    expect(term.text_children).to contain_exactly(a_kind_of(Ceradoc::Markdown::Code))
+    expect(term.definitions.first.inline_content.first).to be_a(Ceradoc::Markdown::Strong)
+  end
+
+  it 'serializes the same bytes as the engine bytes-in/bytes-out lane' do
+    skip 'ceradoc native fast path disabled or not built' if ENV['CERADOC_NATIVE'] == '0' || !Ceradoc::Native.available?
+
+    engine = Ceradoc::Native.convert(source, from: :asciidoc, to: :markdown)
+    expect(Ceradoc.serialize(core, to: :markdown)).to eq(engine)
+  end
+end

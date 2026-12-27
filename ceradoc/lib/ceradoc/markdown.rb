@@ -203,11 +203,18 @@ module Ceradoc
       # Shared-engine serialization lane (#542/#543): format-model JSON ->
       # Markdown text through the Rust serializer; CoreModel goes through
       # the Rust FromCoreModel first.
+      #
+      # The CoreModel lane runs the format's own {Transform::FromCoreModel}
+      # rather than calling {Native.md_from_core_model} directly: the
+      # transform restores a DefinitionItem's rich inline children
+      # (`term_children` / `definition_children`, which are not lutaml
+      # attributes and so never reach the engine's CoreModel JSON) onto
+      # the Markdown model before it is serialized.
       def native_serialize_document(document)
         raise LoadError, 'ceradoc native extension is required' unless Native.available?
 
         if document.is_a?(Ceradoc::CoreModel::Base)
-          format_model = Native.md_from_core_model(document)
+          format_model = Transform::FromCoreModel.transform(document)
         elsif document.is_a?(Ceradoc::Markdown::Base)
           format_model = document
         else
