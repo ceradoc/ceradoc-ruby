@@ -261,6 +261,26 @@ children:
         - type: LinkElement
           source_line: 27
           children: []
+          content: Performance Ledger
+          target: "/ceradoc/references/performance/"
+          edges:
+          - kind: link
+            address:
+              scheme: path
+              target: "/ceradoc/references/performance/"
+            label: Performance Ledger
+            options:
+              type: LinkOptions
+        - type: TextContent
+          text: " - Measured throughput and regression budgets"
+        marker: "*"
+        content: Performance Ledger - Measured throughput and regression budgets
+      - type: ListItem
+        source_line: 28
+        children:
+        - type: LinkElement
+          source_line: 28
+          children: []
           content: Parity Vectors
           target: "/ceradoc/references/parity-vectors/"
           edges:
@@ -276,10 +296,45 @@ children:
         marker: "*"
         content: Parity Vectors - The sealed round-trip vector corpus
       - type: ListItem
-        source_line: 28
+        source_line: 29
         children:
         - type: LinkElement
-          source_line: 28
+          source_line: 29
+          children: []
+          content: Formatting and Linting
+          target: "/ceradoc/references/formatting-linting/"
+          edges:
+          - kind: link
+            address:
+              scheme: path
+              target: "/ceradoc/references/formatting-linting/"
+            label: Formatting and Linting
+            options:
+              type: LinkOptions
+        - type: TextContent
+          text: " - Canonical formatting ("
+        - type: MonospaceElement
+          source_line: 29
+          children: []
+          content: ceradoc fmt
+          constraint: constrained
+        - type: TextContent
+          text: ") and model-driven lint rules ("
+        - type: MonospaceElement
+          source_line: 29
+          children: []
+          content: ceradoc lint
+          constraint: constrained
+        - type: TextContent
+          text: ")"
+        marker: "*"
+        content: Formatting and Linting - Canonical formatting (ceradoc fmt) and model-driven
+          lint rules (ceradoc lint)
+      - type: ListItem
+        source_line: 30
+        children:
+        - type: LinkElement
+          source_line: 30
           children: []
           content: Continuous Integration
           target: "/ceradoc/references/ci/"
@@ -299,19 +354,19 @@ children:
   - type: SectionElement
     id: _overview_model_and_extensions
     title: Model and Extensions
-    source_line: 30
+    source_line: 32
     level: 2
     children:
     - type: ListBlock
-      source_line: 32
+      source_line: 34
       marker_type: unordered
       marker_level: 1
       items:
       - type: ListItem
-        source_line: 32
+        source_line: 34
         children:
         - type: LinkElement
-          source_line: 32
+          source_line: 34
           children: []
           content: Model Classes
           target: "/ceradoc/references/model-classes/"
@@ -328,10 +383,10 @@ children:
         marker: "*"
         content: Model Classes - All model classes catalog
       - type: ListItem
-        source_line: 33
+        source_line: 35
         children:
         - type: LinkElement
-          source_line: 33
+          source_line: 35
           children: []
           content: Model Bindings Table
           target: "/ceradoc/references/model-bindings/"
@@ -348,10 +403,10 @@ children:
         marker: "*"
         content: Model Bindings Table - Grammar rule -> model table schema
       - type: ListItem
-        source_line: 34
+        source_line: 36
         children:
         - type: LinkElement
-          source_line: 34
+          source_line: 36
           children: []
           content: Output Formats
           target: "/ceradoc/references/output-formats/"
@@ -368,10 +423,10 @@ children:
         marker: "*"
         content: Output Formats - Format options and converters
       - type: ListItem
-        source_line: 35
+        source_line: 37
         children:
         - type: LinkElement
-          source_line: 35
+          source_line: 37
           children: []
           content: Extension Points
           target: "/ceradoc/references/extension-points/"
@@ -390,11 +445,11 @@ children:
 - type: SectionElement
   id: _reference_structure
   title: Reference Structure
-  source_line: 37
+  source_line: 39
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 39
+    source_line: 41
     children:
     - type: TextContent
       text: 'Each reference provides:'
@@ -403,15 +458,15 @@ children:
     - 'Each reference provides:'
     callouts: []
   - type: ListBlock
-    source_line: 41
+    source_line: 43
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 41
+      source_line: 43
       children:
       - type: BoldElement
-        source_line: 41
+        source_line: 43
         children: []
         content: Specification
         constraint: unconstrained
@@ -420,10 +475,10 @@ children:
       marker: "*"
       content: Specification - Formal definition
     - type: ListItem
-      source_line: 42
+      source_line: 44
       children:
       - type: BoldElement
-        source_line: 42
+        source_line: 44
         children: []
         content: Parameters
         constraint: unconstrained
@@ -432,10 +487,10 @@ children:
       marker: "*"
       content: Parameters - Method/class parameters
     - type: ListItem
-      source_line: 43
+      source_line: 45
       children:
       - type: BoldElement
-        source_line: 43
+        source_line: 45
         children: []
         content: Returns
         constraint: unconstrained
@@ -444,10 +499,10 @@ children:
       marker: "*"
       content: Returns - Return types and values
     - type: ListItem
-      source_line: 44
+      source_line: 46
       children:
       - type: BoldElement
-        source_line: 44
+        source_line: 46
         children: []
         content: Raises
         constraint: unconstrained
@@ -456,10 +511,10 @@ children:
       marker: "*"
       content: Raises - Exceptions that may be raised
     - type: ListItem
-      source_line: 45
+      source_line: 47
       children:
       - type: BoldElement
-        source_line: 45
+        source_line: 47
         children: []
         content: Examples
         constraint: unconstrained
@@ -468,10 +523,10 @@ children:
       marker: "*"
       content: Examples - Usage examples
     - type: ListItem
-      source_line: 46
+      source_line: 48
       children:
       - type: BoldElement
-        source_line: 46
+        source_line: 48
         children: []
         content: Notes
         constraint: unconstrained
@@ -482,19 +537,19 @@ children:
 - type: SectionElement
   id: _when_to_use_references
   title: When to Use References
-  source_line: 48
+  source_line: 50
   level: 1
   children:
   - type: ListBlock
-    source_line: 50
+    source_line: 52
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 50
+      source_line: 52
       children:
       - type: BoldElement
-        source_line: 50
+        source_line: 52
         children: []
         content: API Reference
         constraint: unconstrained
@@ -503,10 +558,10 @@ children:
       marker: "*"
       content: API Reference - Look up method signatures and parameters
     - type: ListItem
-      source_line: 51
+      source_line: 53
       children:
       - type: BoldElement
-        source_line: 51
+        source_line: 53
         children: []
         content: Model Classes
         constraint: unconstrained
@@ -515,10 +570,10 @@ children:
       marker: "*"
       content: Model Classes - Find model class inheritance and attributes
     - type: ListItem
-      source_line: 52
+      source_line: 54
       children:
       - type: BoldElement
-        source_line: 52
+        source_line: 54
         children: []
         content: Output Formats
         constraint: unconstrained
@@ -527,10 +582,10 @@ children:
       marker: "*"
       content: Output Formats - Understand format options
     - type: ListItem
-      source_line: 53
+      source_line: 55
       children:
       - type: BoldElement
-        source_line: 53
+        source_line: 55
         children: []
         content: Extension Points
         constraint: unconstrained
@@ -541,19 +596,19 @@ children:
 - type: SectionElement
   id: _related_documentation
   title: Related Documentation
-  source_line: 55
+  source_line: 57
   level: 1
   children:
   - type: ListBlock
-    source_line: 57
+    source_line: 59
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 57
+      source_line: 59
       children:
       - type: LinkElement
-        source_line: 57
+        source_line: 59
         children: []
         content: Core Pages
         target: "/ceradoc/pages/"
@@ -570,10 +625,10 @@ children:
       marker: "*"
       content: Core Pages - Conceptual documentation
     - type: ListItem
-      source_line: 58
+      source_line: 60
       children:
       - type: LinkElement
-        source_line: 58
+        source_line: 60
         children: []
         content: Tutorials
         target: "/ceradoc/tutorials/"
@@ -590,10 +645,10 @@ children:
       marker: "*"
       content: Tutorials - Step-by-step learning
     - type: ListItem
-      source_line: 59
+      source_line: 61
       children:
       - type: LinkElement
-        source_line: 59
+        source_line: 61
         children: []
         content: Guides
         target: "/ceradoc/guides/"

@@ -37,13 +37,53 @@ RSpec.describe 'Parity vectors' do
       expect(sealed).to include(*expected)
     end
 
-    # The parity statement, part of the sealed data: only these formats have
-    # a native engine parse to compare the Ruby parse against. A format
-    # added here without a native lane in ceradoc-rs would turn every
-    # Ruby-only vector into a false cross-runtime claim.
-    it 'records which formats have a native parity leg' do
-      expect(vectors.manifest.fetch('native_lane_formats'))
-        .to match_array(Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_LANE_FORMATS.map(&:to_s))
+    # The parity statement, part of the sealed data: reach is recorded per
+    # (format, layer), so a format whose parse lane is native but whose hub
+    # lane is not (RST today) states exactly that. A layer declared native
+    # here without a lane in the pinned engine would turn every Ruby-only
+    # vector into a false cross-runtime claim.
+    it 'records native reach per (format, layer), generated from the capabilities' do
+      capabilities = Ceradoc::Roundtrip::Vector::Capabilities
+      expect(vectors.native_reach).to eq(Ceradoc::Roundtrip::Vector::Store.native_reach)
+
+      # every format that seals a vector states both layers, and nothing else
+      sealed_formats = vectors.vectors.map { |v| v.format.to_s }.uniq
+      expect(vectors.native_reach.keys).to match_array(sealed_formats)
+      vectors.native_reach.each_value do |reach|
+        expect(reach.keys).to match_array(capabilities::LAYER_REACH.values.map(&:to_s))
+        expect(reach.values).to all(be(true).or(be(false)))
+      end
+    end
+
+    it 'keeps native_lane_formats as the derived formats whose every layer is native' do
+      capabilities = Ceradoc::Roundtrip::Vector::Capabilities
+      derived = vectors.native_reach.select { |_format, reach| reach.values.all? }.keys.sort
+      expect(vectors.manifest.fetch('native_lane_formats')).to eq(derived)
+      expect(derived).to match_array(capabilities.native_lane_formats.map(&:to_s))
+    end
+
+    it 'states a reach line for every (format, layer) that seals a vector' do
+      sealed = selected.map { |v| "#{v.format}/#{v.layer}" }.uniq
+      lines = vectors.coverage_lines
+      expect(lines.map { |line| line[0, line.index(':')] }).to include(*sealed)
+
+      pattern = %r{\A[\w-]+/[\w-]+: (covered \(native lane; \d+ vectors\)|not covered \(no native lane; \d+ vectors\))\z}
+      expect(lines).to all(match(pattern))
+    end
+
+    it 'names the lanes with sealed vectors and no native lane as not covered' do
+      sealed = selected.map { |v| [v.layer, v.format] }.uniq
+      expected = sealed.reject { |layer, format| vectors.native_lane?(layer, format) }
+                       .map { |layer, format| "#{layer}/#{format}" }.sort
+      uncovered = vectors.uncovered_lanes.select { |lane| wanted.nil? || lane.end_with?("/#{wanted}") }
+
+      # a not-covered lane is reported as such, never counted as a native pass
+      expect(uncovered).to eq(expected)
+      uncovered.each do |lane|
+        layer, format = lane.split('/', 2)
+        prefix = "#{format}/#{layer}: not covered (no native lane; "
+        expect(vectors.coverage_lines.grep(/\A#{Regexp.escape(prefix)}\d+ vectors\)\z/)).not_to be_empty
+      end
     end
   end
 

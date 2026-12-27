@@ -94,15 +94,19 @@ What differs between formats is the lane that runs the artifact.
 |AsciiDoc, Markdown
 |`Ceradoc::Native::Engine` loads the artifact, and the `model_bindings` table embedded in it inflates raw-tree nodes straight into model classes. Each format declares a `NATIVE_LAYER_REGISTRATION` beside its `FORMAT_REGISTRATION`, so the native materializer is format-agnostic: adding a layer is adding a declaration, not editing the materializer.
 
-|`Parsanol::PARG::Artifact`
-|CHAM, LaTeX, reStructuredText, Selagraph
-|These artifacts carry no `model_bindings` table, and `Ceradoc::Native::Engine` rejects an artifact without one, so they parse through the Parsanol artifact and a Ruby tree builder. The `via:` hooks the declarative lane needs live in the `ceradoc-rs` crate.
+|Native engine, hub transform and serializer
+|LaTeX, Selagraph, reStructuredText
+|Each artifact carries a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex`, `selagraph` and `rst`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector. Each lane's transform dispatches through the correspondence table the Ruby transformer reads, so the class-to-hook pairing is declared once.
+
+|Native engine, parse and bindings only
+|CHAM
+|This parses through the Parsanol artifact and a Ruby tree builder. The `via:` hooks the declarative lane needs live in the `ceradoc-rs` crate; the CoreModel transform and serializer are engine work still to land.
 |===
 
-LaTeX, reStructuredText and Selagraph therefore have the same shape — a
-structural grammar, a typed model, one `ToCoreModel` and one
-`FromCoreModel` — and conversion to any other format is generic through
-CoreModel, but they do not yet run on the declarative bindings lane.
+CHAM therefore keeps the shape LaTeX, reStructuredText and Selagraph had
+before their hub lanes landed — a structural grammar, a typed model, one
+`ToCoreModel` and one `FromCoreModel` — and conversion to any other format is
+generic through CoreModel.
 
 == Native-language Markup
 
@@ -351,11 +355,14 @@ Selagraph `type:` attribute becomes a plain element attribute anywhere else.
 Every format in the matrix has a sealed round-trip vector corpus
 (link:/ceradoc/references/parity-vectors/[Parity Vectors]): the same input is
 pinned to the bytes its generated serialization produced at seal time, so a
-drift is a failure rather than a silent change. Only AsciiDoc and Markdown
-have a *native* parity leg — a ceradoc-rs engine parse to compare the Ruby
-parse against. LaTeX, reStructuredText and Selagraph parse through
-`Parsanol::PARG::Artifact`, so their vectors seal the Ruby lane against
-itself: a regression net, not a cross-runtime claim.
+drift is a failure rather than a silent change. Native parity is recorded per
+*layer*: all five carrier syntaxes have a native *parse* (format-model) leg —
+a ceradoc-rs engine parse to compare the Ruby parse against — and all five
+also have a native *hub* leg (the engine's CoreModel transform and
+serializer). A layer without a native leg would seal the Ruby lane against
+itself — a regression net, not a cross-runtime claim. The generated table
+lives in link:/ceradoc/references/parity-vectors/[Parity Vectors], written
+from the sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
 
 == Known Limitations
 
@@ -393,34 +400,45 @@ itself: a regression net, not a cross-runtime claim.
 
 === LaTeX Limitations
 
-1. **Bindings lane** - The LaTeX artifact carries no `model_bindings` table, so LaTeX parses through `Parsanol::PARG::Artifact` and cannot use the engine's declarative bindings lane. The same gap means no native parity leg: the sealed LaTeX vectors compare the Ruby lane with itself (link:/ceradoc/references/parity-vectors/[Parity Vectors])
-2. **Unmodelled environments** - An environment the grammar has no rule for is carried verbatim, so a `tabular` inside a `table` float round-trips as raw source
-3. **Tables** - `\hline`, booktabs rules, `\multirow` spans and header rows are not modelled; `\multicolumn` is carried as a cell's `colspan`, and the `tabular` preamble survives as the table's `cols`
-4. **Images** - Only the path of `\includegraphics` is read: the optional argument (width, height) and alt text are not modelled, and there are no inline images
-5. **Skipped commands** - `\maketitle`, `\tableofcontents`, `\usepackage`, `\newcommand` and the other layout and preamble commands are skipped
+1. **Unmodelled environments** - An environment the grammar has no rule for is carried verbatim, so a `tabular` inside a `table` float round-trips as raw source
+2. **Tables** - `\hline`, booktabs rules, `\multirow` spans and header rows are not modelled; `\multicolumn` is carried as a cell's `colspan`, and the `tabular` preamble survives as the table's `cols`
+3. **Images** - Only the path of `\includegraphics` is read: the optional argument (width, height) and alt text are not modelled, and there are no inline images
+4. **Skipped commands** - `\maketitle`, `\tableofcontents`, `\usepackage`, `\newcommand` and the other layout and preamble commands are skipped
+
+The bindings lane is no longer a limitation: the LaTeX artifact carries a
+`model_bindings` table and the engine carries the LaTeX CoreModel transform
+and serializer (ceradoc-rs#41), so both layers are pinned natively against
+the sealed vectors.
 
 === reStructuredText Limitations
 
-1. **Bindings lane** - The reStructuredText artifact carries no `model_bindings` table, so the format parses through `Parsanol::PARG::Artifact` and cannot use the engine's declarative bindings lane. The same gap means no native parity leg: the sealed RST vectors compare the Ruby lane with itself (link:/ceradoc/references/parity-vectors/[Parity Vectors])
-2. **Table flavours** - Both grid and simple tables are read, but CoreModel has one table node, so a simple table comes back as a grid table
-3. **Field lists** - A leading docinfo field list becomes document metadata; any other field list becomes a definition list and comes back as one
-4. **Verbatim passthrough** - An external target and a substitution definition travel through CoreModel as verbatim source and come back unchanged
-5. **Roles** - An interpreted-text role travels as an element attribute, so `:sub:` and `:sup:` are not a typed subscript or superscript
-6. **Citations** - A citation reference is a cross-reference with a citation argument, not the typed citation node
-7. **Images** - Only the `image` and `figure` directives are read; `:alt:` is read but not written back, and there are no inline images
-8. **Internal targets** - An internal target becomes the id of the block it anchors and is written back before that block
-9. **Section adornments** - Adornments are regenerated, so a `---` underline can come back as `-`
+1. **Table flavours** - Both grid and simple tables are read, but CoreModel has one table node, so a simple table comes back as a grid table
+2. **Field lists** - A leading docinfo field list becomes document metadata; any other field list becomes a definition list and comes back as one
+3. **Verbatim passthrough** - An external target and a substitution definition travel through CoreModel as verbatim source and come back unchanged
+4. **Roles** - An interpreted-text role travels as an element attribute, so `:sub:` and `:sup:` are not a typed subscript or superscript
+5. **Citations** - A citation reference is a cross-reference with a citation argument, not the typed citation node
+6. **Images** - Only the `image` and `figure` directives are read; `:alt:` is read but not written back, and there are no inline images
+7. **Internal targets** - An internal target becomes the id of the block it anchors and is written back before that block
+8. **Section adornments** - Adornments are regenerated, so a `---` underline can come back as `-`
+
+The corpus manifest now records reStructuredText at both layers
+(`native_reach`), so the cross-runtime conformance runners replay its
+vectors like the other four carrier syntaxes.
 
 === Selagraph Limitations
 
-1. **Bindings lane** - The Selagraph artifact carries no `model_bindings` table, so the format parses through `Parsanol::PARG::Artifact` and cannot use the engine's declarative bindings lane. The same gap means no native parity leg: the sealed Selagraph vectors compare the Ruby lane with itself (link:/ceradoc/references/parity-vectors/[Parity Vectors])
-2. **Metadata nesting** - A metadata block's entries flatten into dotted CoreModel metadata keys and are written back in the nested-key form, whatever nesting the source used
-3. **Constructor-form terms** - A `module.term(...)` constructor is written back in the equivalent field form
-4. **Document title attributes** - An attribute line written directly under a `= Title` line is not carried: the title becomes the document element's own title and the blocks under it become the body
-5. **Tables** - The `cols=` attribute and the per-cell format specifiers are read but not written back
-6. **Delimiters** - Fences are normalized: a `----` listing comes back as `--`, and a `____` quote as `_____`
-7. **Interpretive mode** - Authored modules, evaluation, contexts, introspection, rules and assertions are implemented; LML import, function bodies and call-argument evaluation are not — see the Selagraph Modes section
-8. **Corpus** - The `rice.sel` corpus document still uses the pre-module form (`ceradoc-ruby#635`)
+1. **Metadata nesting** - A metadata block's entries flatten into dotted CoreModel metadata keys and are written back in the nested-key form, whatever nesting the source used
+2. **Constructor-form terms** - A `module.term(...)` constructor is written back in the equivalent field form
+3. **Document title attributes** - An attribute line written directly under a `= Title` line is not carried: the title becomes the document element's own title and the blocks under it become the body
+4. **Tables** - The `cols=` attribute and the per-cell format specifiers are read but not written back
+5. **Delimiters** - Fences are normalized: a `----` listing comes back as `--`, and a `____` quote as `_____`
+6. **Interpretive mode** - Authored modules, evaluation, contexts, introspection, rules and assertions are implemented; LML import, function bodies and call-argument evaluation are not — see the Selagraph Modes section
+7. **Corpus** - The `rice.sel` corpus document still uses the pre-module form (`ceradoc-ruby#635`)
+
+The bindings lane is no longer a limitation: the Selagraph artifact carries
+a `model_bindings` table and the engine carries the Selagraph CoreModel
+transform and serializer (ceradoc-rs#41), so both layers are pinned natively
+against the sealed vectors.
 
 == Performance Characteristics
 
@@ -447,7 +465,7 @@ itself: a regression net, not a cross-runtime claim.
 |3.3 |✓ Full |Primary target
 |3.4 |✓ Full |
 |4.0 |✓ Full |Ractor conformance lane
-|4.1 |✓ Full |Linux and Windows load the shipped 4.1 native binary, and the release smoke proves the Linux x86_64 one on stable 4.1.0; macOS does not load it (see below). Windows 4.1 is excluded from CI until a Windows 4.1 build exists in ruby/setup-ruby
+|4.1 |✓ Full |Linux, macOS and Windows load the shipped 4.1 native binary; the release smokes prove the Linux x86_64 and macOS ARM64 ones on stable 4.1.0. Windows 4.1 is excluded from CI until a Windows 4.1 build exists in ruby/setup-ruby
 |3.2 and older |✗ |Not supported
 |===
 
@@ -466,18 +484,19 @@ result from before that date is a preview result, including the lanes that made
 #637 green. The Windows build is separate: `windows-versions.json` lists no
 4.1 yet, which is what keeps the Windows 4.1 exclusions in place.
 
-`.github/workflows/ruby-41-readiness.yml` re-checks those upstream facts daily
-(rake-compiler/rake-compiler-dock#222 for the cross-build image, rb-sys's
-stable API for the darwin guard, `windows-versions.json` for Windows) and
-opens an issue the day a workaround can be dropped.
+`.github/workflows/ruby-41-readiness.yml` re-checks the remaining upstream
+facts daily (rake-compiler/rake-compiler-dock#222 for the cross-build image and
+`windows-versions.json` for Windows) and opens an issue the day a workaround
+can be dropped.
 
-`smoke-linux-ruby41` still detects a prerelease interpreter and skips, because
-a preview's ABI cannot load the binary cross-compiled for stable 4.1.0 and
-failing the release for that helps nobody. The guard retires by itself: on
-stable 4.1.0 it does nothing and the assertions run. The 3.0.31 release was the
-first through it — `ruby 4.1.0 (2026-12-25 revision 149c31e378)`, `backend:
-magnus (CeradocNative)`, `lib/ceradoc/4.1/ceradoc_native.so`, `PASS: per-ABI
-4.1 extension loaded`, then parse, serialize and Markdown parity.
+`smoke-linux-ruby41` and `smoke-macos-ruby41` (in `gem-build.yml` and
+`release.yml`) run unconditionally on `ruby-version: "4.1"` and assert the
+per-ABI `lib/ceradoc/4.1/` binary loads. The prerelease guard is gone: it
+retired once `ruby/setup-ruby` shipped stable 4.1.0, so the assertions now run
+on every leg. The 3.0.31 release was the first through it — `ruby 4.1.0
+(2026-12-25 revision 149c31e378)`, `backend: magnus (CeradocNative)`,
+`lib/ceradoc/4.1/ceradoc_native.so`, `PASS: per-ABI 4.1 extension loaded`, then
+parse, serialize and Markdown parity.
 
 Stable 4.1.0 is also verified locally: the full suite runs green (ceradoc 2019,
 ceradoc-adoc 728, ceradoc-markdown 466, ceradoc-html 860, ceradoc-mirror 260
@@ -485,31 +504,57 @@ examples).
 
 === Ruby 4.1 on macOS
 
-The darwin platform gems ship a 4.1 binary that is not loaded. Their
-`lib/ceradoc/4.1/ceradoc_native.bundle` leaves two symbols undefined —
-`impl_rstring_len` and `impl_rstring_ptr`, rb-sys's Ruby 4.1 "stable API"
-shim, which released Ruby 4.1.0 does not export. Every other platform links
-that shim; macOS does not, because rb-sys also passes
-`-Wl,-undefined,dynamic_lookup` there and the link succeeds with the symbols
-unresolved. The binary therefore loads, and then `dyld` aborts the whole Ruby
-VM at the first call that reads a Ruby String:
+The darwin platform gems ship a working 4.1 binary on the magnus lane
+(`::CeradocNative`). rb-sys 0.9.130 has no Rust implementation of the Ruby 4.1
+"stable API" (`src/stable_api/ruby_4_1.rs`), so its build compiles the C shim
+`src/stable_api/compiled.c` into a static archive defining `impl_rstring_len`,
+`impl_rstring_ptr` and the other `impl_*` helpers and links it into the rb-sys
+rlib. rb-sys also passes `-Wl,-undefined,dynamic_lookup` on macOS, so a shim
+symbol the link does not pull from that rlib stays undefined; released Ruby
+4.1.0 exports none of them, and `dyld` aborted the whole VM at the first call
+that reads a Ruby String:
 
 ----
 dyld[...]: missing symbol called
 <call site>: [BUG] Aborted at 0x...
 ----
 
-An abort is not a `LoadError`, so it cannot be rescued.
-`Ceradoc::Native::UNSAFE_VERSIONED_EXTENSIONS` excludes that binary by name
-before it is ever required, and Ruby 4.1 on macOS takes the pure-Ruby engine
-(or the Fiddle engine where `libceradoc` is installed) instead.
+An abort is not a `LoadError`, so it cannot be rescued. #677 named the shim
+symbols with `-Wl,-u,_impl_*` and `-Wl,-exported_symbol`, which fixes the local
+macOS build (the rlib member is a mach-o arm64 object and resolves) but not
+the rake-compiler-dock cross build: the dock image exposes its osxcross C
+compiler only as shebang-less driver scripts
+(`CC_aarch64_apple_darwin=aarch64-apple-darwin-cc`), rb-sys-build's compiler
+probe fell back to the host `cc`, and the rb-sys archive carried an x86_64
+ELF object that ld64 ignores. The cross-built bundle therefore shipped with
+`impl_*` still undefined and failed `dlopen` with
 
-MacOS Ruby 4.1 is not usable end to end yet, because `lutaml`'s own
-`lib/lutaml_rs/4.1` binary is built from the same toolchain and aborts the
-same way on the model-serialization path. That is fixed in lutaml and rb-sys,
-not here; until it is, use Linux or Windows for Ruby 4.1, or Ruby 4.0 on
-macOS. To evaluate Ruby 4.1 on macOS in the meantime, route lutaml's KV lane
-to its pure-Ruby implementation before any conversion:
+----
+dlopen(.../lib/ceradoc/4.1/ceradoc_native.bundle, 0x0009): re-export ordinal -2
+in .../lib/ceradoc/4.1/ceradoc_native.bundle out of range for _impl_rstring_len
+----
+
+— ld64 records a malformed indirect export for a `-exported_symbol` symbol that
+stays undefined.
+
+#679 fixes this in `ceradoc/ext/ceradoc_native/build.rs`: on macOS for Ruby
+4.1 and later it compiles rb-sys's own `compiled.c` with the target Ruby's C
+compiler (through a `/bin/sh` wrapper script, so the dock's shebang-less
+driver script still runs) into `libceradoc_stable_api_shim.a` and links it
+beside the rb-sys rlib. Static-archive semantics keep the local build
+unchanged (the rlib member already defines the symbols, so the archive is
+never read) while the cross build pulls the member in. The
+`-u`/`-exported_symbol` flags are gone, `nm -u` lists no `impl_*` symbol, and
+a Ruby 4.1.0 parse runs without abort. Every platform now loads its own 4.1
+binary, and `smoke-macos-ruby41` — the leg that catches a broken cross-built
+bundle — gates `release.yml`'s publish job.
+`Ceradoc::Native::UNSAFE_VERSIONED_EXTENSIONS` stays as an empty map so a
+future (host, ABI) binary that loads and then aborts the VM can still be
+blocked by name.
+
+`lutaml` 0.12.49 ships the matching fixed darwin 4.1 binary; the gem floor
+(`~> 0.12.48`) resolves it. On an older lutaml, route its KV lane to the
+pure-Ruby implementation before any conversion:
 
 [source,ruby]
 ----

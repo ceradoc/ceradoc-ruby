@@ -64,6 +64,15 @@ module Ceradoc
               [path, hash]
             end
           end
+
+          # The native reach the sealer writes: +Capabilities::NATIVE_REACH+
+          # with string keys, sorted by format, so the sealed statement is
+          # stable and every runner reads the same shape.
+          def native_reach
+            Capabilities::NATIVE_REACH.transform_keys(&:to_s)
+                                      .transform_values { |reach| reach.transform_keys(&:to_s) }
+                                      .sort.to_h
+          end
         end
 
         attr_reader :vectors
@@ -77,6 +86,32 @@ module Ceradoc
         #   the Vector struct does not carry (e.g. the expected-downgrade
         #   reason recorded next to a vector)
         attr_reader :manifest
+
+        # @return [Hash<String, Hash<String, Boolean>>] the native reach per
+        #   (format, layer) as the committed manifest states it
+        def native_reach = @manifest.fetch('native_reach')
+
+        # @return [Boolean] whether the committed manifest declares a native
+        #   lane for +layer+ and +format+
+        def native_lane?(layer, format)
+          reach = native_reach.fetch(format.to_s)
+          reach.fetch(Capabilities::LAYER_REACH.fetch(layer).to_s)
+        end
+
+        # @return [Array<String>] "<layer>/<format>" pairs with sealed
+        #   vectors and no native lane — reported as not covered, never as
+        #   a pass
+        def uncovered_lanes
+          @vectors.map { |v| [v.layer, v.format] }.uniq
+                  .reject { |layer, format| native_lane?(layer, format) }
+                  .map { |layer, format| "#{layer}/#{format}" }.sort
+        end
+
+        # @return [Array<String>] the reach statement, generated from the
+        #   committed manifest (the lines every conformance runner prints)
+        def coverage_lines
+          Capabilities.coverage_lines(@manifest.fetch('counts'))
+        end
 
         # @return [Array<String>] manifest-listed files whose bytes no
         #   longer match the recorded checksum

@@ -357,71 +357,116 @@ children:
       content: lib/ceradoc/4.1/
       constraint: constrained
     - type: TextContent
-      text: ). See the Ruby Version Support table and the "Ruby 4.1 in CI" and "Ruby
-        4.1 on macOS" sections in the Feature Matrix (
+      text: "), including the macOS "
+    - type: MonospaceElement
+      source_line: 49
+      children: []
+      content: smoke-macos-ruby41
+      constraint: constrained
+    - type: TextContent
+      text: " legs in "
+    - type: MonospaceElement
+      source_line: 49
+      children: []
+      content: gem-build.yml
+      constraint: constrained
+    - type: TextContent
+      text: " and "
     - type: MonospaceElement
       source_line: 50
+      children: []
+      content: release.yml
+      constraint: constrained
+    - type: TextContent
+      text: ". The Ruby 4.1 smoke legs run unconditionally on stable 4.1.0 (the prerelease
+        skip guard was removed once "
+    - type: MonospaceElement
+      source_line: 51
+      children: []
+      content: ruby/setup-ruby
+      constraint: constrained
+    - type: TextContent
+      text: " shipped it); in "
+    - type: MonospaceElement
+      source_line: 52
+      children: []
+      content: release.yml
+      constraint: constrained
+    - type: TextContent
+      text: " "
+    - type: MonospaceElement
+      source_line: 52
+      children: []
+      content: smoke-macos-ruby41
+      constraint: constrained
+    - type: TextContent
+      text: ' gates the publish job, because it is the leg that loads the cross-built
+        arm64-darwin 4.1 bundle — the one a broken dock cross link escaped through
+        in 3.0.36 (#679). See the Ruby Version Support table and the "Ruby 4.1 in
+        CI" and "Ruby 4.1 on macOS" sections in the Feature Matrix ('
+    - type: MonospaceElement
+      source_line: 56
       children: []
       content: feature-matrix.adoc
       constraint: constrained
     - type: TextContent
-      text: ") for what each platform loads, and the queue of build workarounds the
-        daily "
+      text: ") for what each platform loads, and the workarounds the daily "
     - type: MonospaceElement
-      source_line: 51
+      source_line: 57
       children: []
       content: ruby-41-readiness
       constraint: constrained
     - type: TextContent
-      text: " check watches ("
+      text: " check still watches ("
     - type: MonospaceElement
-      source_line: 52
+      source_line: 58
       children: []
       content: rake-compiler-dock#222
       constraint: constrained
     - type: TextContent
-      text: " for the cross-build image, "
+      text: " for the cross-build image and "
     - type: MonospaceElement
-      source_line: 52
-      children: []
-      content: rb-sys
-      constraint: constrained
-    - type: TextContent
-      text: "'s stable API for macOS, "
-    - type: MonospaceElement
-      source_line: 53
+      source_line: 58
       children: []
       content: ruby/setup-ruby
       constraint: constrained
     - type: TextContent
       text: "'s Windows manifest)."
-    content: Ruby 4.1 lanes exercise the per-ABI native binary (lib/ceradoc/4.1/).
+    content: Ruby 4.1 lanes exercise the per-ABI native binary (lib/ceradoc/4.1/),
+      including the macOS smoke-macos-ruby41 legs in gem-build.yml and release.yml.
+      The Ruby 4.1 smoke legs run unconditionally on stable 4.1.0 (the prerelease
+      skip guard was removed once ruby/setup-ruby shipped it); in release.yml smoke-macos-ruby41
+      gates the publish job, because it is the leg that loads the cross-built arm64-darwin
+      4.1 bundle — the one a broken dock cross link escaped through in 3.0.36 (#679).
       See the Ruby Version Support table and the "Ruby 4.1 in CI" and "Ruby 4.1 on
       macOS" sections in the Feature Matrix (feature-matrix.adoc) for what each platform
-      loads, and the queue of build workarounds the daily ruby-41-readiness check
-      watches (rake-compiler-dock#222 for the cross-build image, rb-sys's stable API
-      for macOS, ruby/setup-ruby's Windows manifest).
+      loads, and the workarounds the daily ruby-41-readiness check still watches (rake-compiler-dock#222
+      for the cross-build image and ruby/setup-ruby's Windows manifest).
     lines:
-    - Ruby 4.1 lanes exercise the per-ABI native binary (lib/ceradoc/4.1/). See the
-      Ruby Version Support table and the "Ruby 4.1 in CI" and "Ruby 4.1 on macOS"
-      sections in the Feature Matrix (feature-matrix.adoc) for what each platform
-      loads, and the queue of build workarounds the daily ruby-41-readiness check
-      watches (rake-compiler-dock#222 for the cross-build image, rb-sys's stable API
-      for macOS, ruby/setup-ruby's Windows manifest).
+    - Ruby 4.1 lanes exercise the per-ABI native binary (lib/ceradoc/4.1/), including
+      the macOS smoke-macos-ruby41 legs in gem-build.yml and release.yml. The Ruby
+      4.1 smoke legs run unconditionally on stable 4.1.0 (the prerelease skip guard
+      was removed once ruby/setup-ruby shipped it); in release.yml smoke-macos-ruby41
+      gates the publish job, because it is the leg that loads the cross-built arm64-darwin
+      4.1 bundle — the one a broken dock cross link escaped through in 3.0.36 (#679).
+      See the Ruby Version Support table and the "Ruby 4.1 in CI" and "Ruby 4.1 on
+      macOS" sections in the Feature Matrix (feature-matrix.adoc) for what each platform
+      loads, and the workarounds the daily ruby-41-readiness check still watches (rake-compiler-dock#222
+      for the cross-build image and ruby/setup-ruby's Windows manifest).
     callouts: []
 - type: SectionElement
   id: _dependency_resolution
   title: Dependency resolution
-  source_line: 55
+  source_line: 61
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 57
+    source_line: 63
     children:
     - type: TextContent
       text: 'There is no committed '
     - type: MonospaceElement
-      source_line: 57
+      source_line: 63
       children: []
       content: Gemfile.lock
       constraint: constrained
@@ -429,7 +474,7 @@ children:
       text: "; each job resolves the bundle fresh from rubygems.org. A gem in the
         test group whose gemspec constrains another gem (an obsolete reporter pinning "
     - type: MonospaceElement
-      source_line: 59
+      source_line: 65
       children: []
       content: simplecov <= 0.13
       constraint: constrained
@@ -437,7 +482,7 @@ children:
       text: ", say) therefore resolves differently per Ruby version — the drift that
         broke the Ruby 3.3 "
     - type: MonospaceElement
-      source_line: 60
+      source_line: 66
       children: []
       content: rake
       constraint: constrained

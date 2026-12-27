@@ -37,6 +37,7 @@ module Ceradoc
         puts(format('sealed %<vectors>d vectors (%<files>d files) in %<seconds>.1fs',
                     vectors: report[:vectors], files: report[:files], seconds:))
         puts "  #{report[:counts].sort.map { |k, v| "#{k}: #{v}" }.join('  ')}"
+        report[:coverage].each { |line| puts "  #{line}" }
         puts "  loader gaps: #{report[:loader_gaps].size}   producer gaps: #{report[:producer_gaps].size}"
         puts "  loader gaps #{report[:loader_delta]}   producer gaps #{report[:producer_delta]}"
         puts "  expected downgrades sealed: #{report[:expected_downgrades]}"
@@ -83,7 +84,8 @@ module Ceradoc
         results.merge!(prune_stale(results))
         downgrades = Vector::ExpectedDowngrades.load
         { vectors: results[:vectors].size, files: results[:paths].size,
-          counts: results[:counts], loader_gaps: results[:loader_gaps],
+          counts: results[:counts], coverage: Vector::Capabilities.coverage_lines(results[:counts]),
+          loader_gaps: results[:loader_gaps],
           producer_gaps: results[:producer_gaps], loader_delta: results[:loader_delta],
           producer_delta: results[:producer_delta], pruned: results[:pruned],
           untracked: results[:untracked],
@@ -196,11 +198,16 @@ module Ceradoc
         manifest = {
           'generated_by' => 'rake roundtrip:vectors:seal',
           'schema' => Vector::Store::SCHEMA,
-          # The cross-runtime leg of parity exists only where ceradoc-rs parses
-          # the format natively. Every other format in +entries+ seals the
-          # Ruby lane against itself — a regression net, not a claim that
-          # native agrees with Ruby (Vector::Capabilities).
-          'native_lane_formats' => Vector::Capabilities::NATIVE_LANE_FORMATS.map(&:to_s),
+          # Native reach per (format, layer): the cross-runtime leg of
+          # parity exists only for a layer the pinned engine reaches, so a
+          # layer recorded `false` seals the Ruby lane against itself — a
+          # regression net, not a claim that native agrees with Ruby
+          # (Vector::Capabilities::NATIVE_REACH). Every runner's coverage
+          # statement is generated from this, never typed by hand.
+          'native_reach' => Vector::Store.native_reach,
+          # Derived one-release view for runners that predate the
+          # per-layer statement: the formats whose every layer is native.
+          'native_lane_formats' => Vector::Capabilities.native_lane_formats.map(&:to_s),
           'counts' => counts.sort.to_h,
           'entries' => entries.sort.to_h
         }
