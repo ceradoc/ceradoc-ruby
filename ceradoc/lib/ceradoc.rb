@@ -84,6 +84,7 @@ module Ceradoc
   autoload :Context, "#{__dir__}/ceradoc/context"
   autoload :Batch, "#{__dir__}/ceradoc/batch"
   autoload :Mcp, "#{__dir__}/ceradoc/mcp"
+  autoload :Lsp, "#{__dir__}/ceradoc/lsp"
 
   extend Facade
 

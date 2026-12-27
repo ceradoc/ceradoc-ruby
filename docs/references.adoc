@@ -35,6 +35,7 @@ References are organized by topic:
 * link:/ceradoc/references/parity-vectors/[Parity Vectors] - The sealed round-trip vector corpus
 * link:/ceradoc/references/formatting-linting/[Formatting and Linting] - Canonical formatting (`ceradoc fmt`) and model-driven lint rules (`ceradoc lint`)
 * link:/ceradoc/references/semantic-diff/[Semantic Diff] - Semantic document diff (`ceradoc diff`) across formats at the CoreModel level
+* link:/ceradoc/references/lsp/[Language Server] - Language Server Protocol server (`ceradoc lsp`) for editors
 * link:/ceradoc/references/ci/[Continuous Integration] - CI lanes, runner-capacity cancellations, re-runs
 
 === Model and Extensions

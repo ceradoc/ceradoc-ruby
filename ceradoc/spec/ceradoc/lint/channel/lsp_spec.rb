@@ -126,6 +126,24 @@ RSpec.describe Ceradoc::Lint::Channel::Lsp do
     end
   end
 
+  describe '#entries' do
+    it 'returns the per-uri FileDiagnostics models the document is built from' do
+      findings = [diagnostic('ADOC001', 'a.adoc', line: 4, message: 'skips a heading'),
+                  diagnostic('ADOC002', 'a.adoc', line: 7)]
+
+      entries = described_class.new.entries(findings)
+
+      expect(entries.length).to eq(1)
+      expect(entries.first).to be_a(Ceradoc::Lint::Channel::Lsp::FileDiagnostics)
+      expect(entries.first.uri).to eq(file_uri('a.adoc'))
+      expect(entries.first.diagnostics.map(&:code)).to eq(%w[ADOC001 ADOC002])
+    end
+
+    it 'returns an empty list when nothing is visible' do
+      expect(described_class.new.entries([])).to eq([])
+    end
+  end
+
   describe 'round-trip' do
     it 'parses the emitted document back into the PublishDiagnostics model' do
       findings = [
