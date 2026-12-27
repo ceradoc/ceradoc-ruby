@@ -661,43 +661,10 @@ sections:
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
-    - model: Paragraph
+    - model: List::Definition
       source_line: 95
-      content:
-      - model: TextElement
-        source_line: 97
-        content:
-        - model: Inline::Monospace
-          source_line: 97
-          content:
-          - model: TextElement
-            source_line: 97
-            content:
-            - model
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 97
-          content:
-          - ":: "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 97
-          content:
-          - model: TextElement
-            source_line: 97
-            content:
-            - CoreModel::Base
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 97
-          content:
-          - " - Document model"
-          line_break: ''
-        line_break: "\n"
       title: Parameters
-      attributes:
+      attrs:
         model: AttributeList
         source_line: 96
         positional:
@@ -706,11 +673,33 @@ sections:
         named: []
         rejected_positional: []
         rejected_named: []
-      tdsinglepara: false
-      trailing_newlines:
-    - model: List::Definition
-      source_line: 98
       items:
+      - model: List::DefinitionItem
+        source_line: 97
+        terms:
+        - "`model`"
+        contents:
+        - model: TextElement
+          source_line: 97
+          content:
+          - model: Inline::Monospace
+            source_line: 97
+            content:
+            - model: TextElement
+              source_line: 97
+              content:
+              - CoreModel::Base
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 97
+            content:
+            - " - Document model"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
       - model: List::DefinitionItem
         source_line: 98
         terms:
@@ -2408,113 +2397,10 @@ sections:
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
-    - model: Paragraph
+    - model: List::Definition
       source_line: 392
-      content:
-      - model: TextElement
-        source_line: 394
-        content:
-        - model: Inline::Monospace
-          source_line: 394
-          content:
-          - model: TextElement
-            source_line: 394
-            content:
-            - inputs
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 394
-          content:
-          - ":: "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 394
-          content:
-          - model: TextElement
-            source_line: 394
-            content:
-            - Array<Batch::Input, String, Hash>
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 394
-          content:
-          - " - inputs in result order; a String is a path, a Hash carries "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 394
-          content:
-          - model: TextElement
-            source_line: 394
-            content:
-            - Batch::Input
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 394
-          content:
-          - " keywords ("
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 394
-          content:
-          - model: TextElement
-            source_line: 394
-            content:
-            - path
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 394
-          content:
-          - "/"
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 394
-          content:
-          - model: TextElement
-            source_line: 394
-            content:
-            - text
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 394
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 394
-          content:
-          - model: TextElement
-            source_line: 394
-            content:
-            - format
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 394
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 394
-          content:
-          - model: TextElement
-            source_line: 394
-            content:
-            - options
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 394
-          content:
-          - ")"
-          line_break: ''
-        line_break: "\n"
       title: Parameters
-      attributes:
+      attrs:
         model: AttributeList
         source_line: 393
         positional:
@@ -2523,11 +2409,103 @@ sections:
         named: []
         rejected_positional: []
         rejected_named: []
-      tdsinglepara: false
-      trailing_newlines:
-    - model: List::Definition
-      source_line: 395
       items:
+      - model: List::DefinitionItem
+        source_line: 394
+        terms:
+        - "`inputs`"
+        contents:
+        - model: TextElement
+          source_line: 394
+          content:
+          - model: Inline::Monospace
+            source_line: 394
+            content:
+            - model: TextElement
+              source_line: 394
+              content:
+              - Array<Batch::Input, String, Hash>
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 394
+            content:
+            - " - inputs in result order; a String is a path, a Hash carries "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 394
+            content:
+            - model: TextElement
+              source_line: 394
+              content:
+              - Batch::Input
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 394
+            content:
+            - " keywords ("
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 394
+            content:
+            - model: TextElement
+              source_line: 394
+              content:
+              - path
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 394
+            content:
+            - "/"
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 394
+            content:
+            - model: TextElement
+              source_line: 394
+              content:
+              - text
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 394
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 394
+            content:
+            - model: TextElement
+              source_line: 394
+              content:
+              - format
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 394
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 394
+            content:
+            - model: TextElement
+              source_line: 394
+              content:
+              - options
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 394
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
       - model: List::DefinitionItem
         source_line: 395
         terms:
@@ -2970,10 +2948,91 @@ sections:
       attributes:
       tdsinglepara: false
       trailing_newlines:
-    - model: List::Definition
+    - model: Paragraph
       source_line: 415
+      content:
+      - model: TextElement
+        source_line: 417
+        content:
+        - model: Inline::Monospace
+          source_line: 417
+          content:
+          - model: TextElement
+            source_line: 417
+            content:
+            - 'Batch::Input.new(path: nil, text: nil, format: nil, options: {})'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 417
+          content:
+          - ":: A frozen, shareable value object: exactly one of "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 417
+          content:
+          - model: TextElement
+            source_line: 417
+            content:
+            - path
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 417
+          content:
+          - "/"
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 417
+          content:
+          - model: TextElement
+            source_line: 417
+            content:
+            - text
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 417
+          content:
+          - ", an optional source-format override, and per-input conversion options
+            (deep-frozen). An input a Ractor cannot receive (options holding a Proc
+            or an IO) is converted on the caller Ractor."
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 418
+        content:
+        - model: Inline::Monospace
+          source_line: 418
+          content:
+          - model: TextElement
+            source_line: 418
+            content:
+            - Batch::Input.coerce(value)
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 418
+          content:
+          - ":: An "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 418
+          content:
+          - model: TextElement
+            source_line: 418
+            content:
+            - Input
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 418
+          content:
+          - ", a path String, or a Hash of constructor keywords (as in a manifest)"
+          line_break: ''
+        line_break: "\n"
       title: Inputs
-      attrs:
+      attributes:
         model: AttributeList
         source_line: 416
         positional:
@@ -2982,88 +3041,8 @@ sections:
         named: []
         rejected_positional: []
         rejected_named: []
-      items:
-      - model: List::DefinitionItem
-        source_line: 417
-        terms:
-        - "`Batch"
-        - 'Input.new(path: nil, text: nil, format: nil, options: {})`'
-        contents:
-        - model: TextElement
-          source_line: 417
-          content:
-          - model: TextElement
-            source_line: 417
-            content:
-            - 'A frozen, shareable value object: exactly one of '
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 417
-            content:
-            - model: TextElement
-              source_line: 417
-              content:
-              - path
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 417
-            content:
-            - "/"
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 417
-            content:
-            - model: TextElement
-              source_line: 417
-              content:
-              - text
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 417
-            content:
-            - ", an optional source-format override, and per-input conversion options
-              (deep-frozen). An input a Ractor cannot receive (options holding a Proc
-              or an IO) is converted on the caller Ractor."
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 418
-        terms:
-        - "`Batch"
-        - Input.coerce(value)`
-        contents:
-        - model: TextElement
-          source_line: 418
-          content:
-          - model: TextElement
-            source_line: 418
-            content:
-            - 'An '
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 418
-            content:
-            - model: TextElement
-              source_line: 418
-              content:
-              - Input
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 418
-            content:
-            - ", a path String, or a Hash of constructor keywords (as in a manifest)"
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      delimiter: "::"
+      tdsinglepara: false
+      trailing_newlines:
     - model: Block::SourceCode
       source_line: 420
       title: Examples
