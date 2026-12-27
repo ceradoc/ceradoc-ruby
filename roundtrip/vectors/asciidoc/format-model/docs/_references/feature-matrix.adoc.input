@@ -95,20 +95,16 @@ What differs between formats is the lane that runs the artifact.
 |`Ceradoc::Native::Engine` loads the artifact, and the `model_bindings` table embedded in it inflates raw-tree nodes straight into model classes. Each format declares a `NATIVE_LAYER_REGISTRATION` beside its `FORMAT_REGISTRATION`, so the native materializer is format-agnostic: adding a layer is adding a declaration, not editing the materializer.
 
 |Native engine, hub transform and serializer
-|LaTeX, Selagraph
-|Both artifacts carry a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex` and `selagraph`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector.
+|LaTeX, Selagraph, reStructuredText
+|Each artifact carries a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex`, `selagraph` and `rst`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector. Each lane's transform dispatches through the correspondence table the Ruby transformer reads, so the class-to-hook pairing is declared once.
 
 |Native engine, parse and bindings only
-|reStructuredText
-|The artifact carries a `model_bindings` table (ceradoc/ceradoc-rs#40), so the engine inflates the parse tree into the typed RST model; the shadow spec pins that lane against the sealed format-model vectors. The engine's CoreModel transform and serializer are ported (ceradoc-rs#42), but this repository's engine pin (#690) predates them, so the hub lane is recorded as not covered in the sealed manifest until the pin and the shadow lane land (ceradoc/ceradoc-rs#31); the Ruby `ToCoreModel` / `FromCoreModel` run it meanwhile.
-
-|Ruby lane only
 |CHAM
-|This parses through the Parsanol artifact and a Ruby tree builder, with no `model_bindings` table in its artifact, so neither layer has a native leg.
+|This parses through the Parsanol artifact and a Ruby tree builder. The `via:` hooks the declarative lane needs live in the `ceradoc-rs` crate; the CoreModel transform and serializer are engine work still to land.
 |===
 
-reStructuredText therefore keeps the shape LaTeX and Selagraph had before
-their hub lanes were pinned — a structural grammar, a typed model, one
+CHAM therefore keeps the shape LaTeX, reStructuredText and Selagraph had
+before their hub lanes landed — a structural grammar, a typed model, one
 `ToCoreModel` and one `FromCoreModel` — and conversion to any other format is
 generic through CoreModel.
 
@@ -361,12 +357,12 @@ Every format in the matrix has a sealed round-trip vector corpus
 pinned to the bytes its generated serialization produced at seal time, so a
 drift is a failure rather than a silent change. Native parity is recorded per
 *layer*: all five carrier syntaxes have a native *parse* (format-model) leg —
-a ceradoc-rs engine parse to compare the Ruby parse against — and four of the
-five also have a native *hub* leg (the engine's CoreModel transform and
-serializer). A layer without a native leg seals the Ruby lane against itself:
-a regression net, not a cross-runtime claim. The generated table lives in
-link:/ceradoc/references/parity-vectors/[Parity Vectors], written from the
-sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
+a ceradoc-rs engine parse to compare the Ruby parse against — and all five
+also have a native *hub* leg (the engine's CoreModel transform and
+serializer). A layer without a native leg would seal the Ruby lane against
+itself — a regression net, not a cross-runtime claim. The generated table
+lives in link:/ceradoc/references/parity-vectors/[Parity Vectors], written
+from the sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
 
 == Known Limitations
 
@@ -416,15 +412,18 @@ the sealed vectors.
 
 === reStructuredText Limitations
 
-1. **Hub lane not yet pinned** - The reStructuredText artifact carries a `model_bindings` table (ceradoc/ceradoc-rs#40) and the engine's CoreModel transform and serializer are ported (ceradoc-rs#42), but this repository's engine pin (#690) predates that port. The sealed format-model vectors are compared natively; the sealed hub vectors compare the Ruby lane with itself until the pin and the shadow lane land (ceradoc/ceradoc-rs#31) (link:/ceradoc/references/parity-vectors/[Parity Vectors])
-2. **Table flavours** - Both grid and simple tables are read, but CoreModel has one table node, so a simple table comes back as a grid table
-3. **Field lists** - A leading docinfo field list becomes document metadata; any other field list becomes a definition list and comes back as one
-4. **Verbatim passthrough** - An external target and a substitution definition travel through CoreModel as verbatim source and come back unchanged
-5. **Roles** - An interpreted-text role travels as an element attribute, so `:sub:` and `:sup:` are not a typed subscript or superscript
-6. **Citations** - A citation reference is a cross-reference with a citation argument, not the typed citation node
-7. **Images** - Only the `image` and `figure` directives are read; `:alt:` is read but not written back, and there are no inline images
-8. **Internal targets** - An internal target becomes the id of the block it anchors and is written back before that block
-9. **Section adornments** - Adornments are regenerated, so a `---` underline can come back as `-`
+1. **Table flavours** - Both grid and simple tables are read, but CoreModel has one table node, so a simple table comes back as a grid table
+2. **Field lists** - A leading docinfo field list becomes document metadata; any other field list becomes a definition list and comes back as one
+3. **Verbatim passthrough** - An external target and a substitution definition travel through CoreModel as verbatim source and come back unchanged
+4. **Roles** - An interpreted-text role travels as an element attribute, so `:sub:` and `:sup:` are not a typed subscript or superscript
+5. **Citations** - A citation reference is a cross-reference with a citation argument, not the typed citation node
+6. **Images** - Only the `image` and `figure` directives are read; `:alt:` is read but not written back, and there are no inline images
+7. **Internal targets** - An internal target becomes the id of the block it anchors and is written back before that block
+8. **Section adornments** - Adornments are regenerated, so a `---` underline can come back as `-`
+
+The corpus manifest now records reStructuredText at both layers
+(`native_reach`), so the cross-runtime conformance runners replay its
+vectors like the other four carrier syntaxes.
 
 === Selagraph Limitations
 

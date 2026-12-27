@@ -77,6 +77,7 @@ a per-format switch would either over-claim the hub lane or understate the
 parse lane.
 
 // BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake roundtrip:vectors:reach` — do not edit)
+
 [cols="1,1,1,4",options="header"]
 |===
 |Format |Parse (format model) |Hub (CoreModel) |What a vector for it proves
@@ -85,8 +86,8 @@ parse lane.
 |✓
 |✓
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
-`asciidoc/format-model`: covered (native lane; 116 vectors) +
-`asciidoc/hub`: covered (native lane; 116 vectors)
+`asciidoc/format-model`: covered (native lane; 118 vectors) +
+`asciidoc/hub`: covered (native lane; 118 vectors)
 
 |LaTeX
 |✓
@@ -119,14 +120,16 @@ parse lane.
 |===
 // END native reach
 
-A layer marked — has **one** implementation, so there is no second runtime
-to disagree with: its vectors are a regression net — "the Ruby lane still
-produces these bytes" — and must never be read as "native agrees with
-Ruby". The mark is a statement about this repository's engine pin, not
-about the engine's source tree: the RST hub lane exists in ceradoc-rs#42,
-but the pin (#690) predates it and the Ruby shadow lane does not compare
-it yet, so the sealed corpus reports the layer as not covered until the pin
-and the shadow land (ceradoc-rs#31).
+Today every layer is ✓: all five carrier syntaxes carry a `model_bindings`
+table and the engine carries their CoreModel transform and serializer
+(ceradoc-rs#40/#675 for the parse lanes, #41/#42 for the hub lanes). A layer
+marked — would have **one** implementation, so there would be no second
+runtime to agree with: its vectors would be a regression net — "the Ruby
+lane still produces these bytes" — and must never be read as "native agrees
+with Ruby". A mark is a statement about this repository's engine pin, not
+about the engine's source tree: a lane the engine carries but the pin
+predates is reported as not covered until the pin and the Ruby shadow lane
+land (as RST's hub lane was between ceradoc-rs#42 and ceradoc-ruby#695).
 
 The manifest records reach as `native_reach` (a `parse` and a `hub` flag
 per format), so the statement travels with the sealed data. The table
