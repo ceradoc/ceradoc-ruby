@@ -487,6 +487,55 @@ ceradoc convert document.adoc -o output.html
 
 == Shell Integration
 
+=== diff
+
+Compare two documents by meaning, not bytes. Both sides are parsed to the
+canonical CoreModel, so reformatting or converting a document is not by
+itself a change, and the two documents may be in different formats. Each
+change is reported at a structural path (for example
+`section[1]/paragraph[2]`) with a kind: `added`, `removed`, `changed` or
+`moved`. The path grammar, the matching rule and the cross-format caveat
+are in link:/ceradoc/references/semantic-diff/[Semantic Diff].
+
+.Syntax
+----
+ceradoc diff OLD NEW [OPTIONS]
+----
+
+.Arguments
+[horizontal]
+`OLD`:: The old document (a file path)
+`NEW`:: The new document (a file path)
+
+.Options
+[horizontal]
+`--from-a`, `-a FORMAT`:: Format of OLD (auto-detected from extension)
+`--from-b`, `-b FORMAT`:: Format of NEW (auto-detected from extension)
+`--format`:: Output channel: `text` (default) or `json`
+`--exit-code`:: Exit 1 when the documents differ semantically; 0 when they are equal
+
+.Examples
+----
+# Semantic diff of two AsciiDoc files
+ceradoc diff docs/old.adoc docs/new.adoc
+
+# Compare an AsciiDoc source against its Markdown conversion
+ceradoc diff manual.adoc manual.md
+
+# Machine-readable typed report
+ceradoc diff --format json old.adoc new.adoc
+
+# CI gate: fail the build when meaning changed
+ceradoc diff --exit-code --from-a asciidoc --from-b markdown manual.adoc manual.md
+----
+
+.Exit Codes
+[horizontal]
+`0`:: Semantically equal, or differences found without `--exit-code`
+`1`:: Differences found with `--exit-code`, or an error
+
+---
+
 === Bash Completion
 
 Add to `~/.bashrc`:

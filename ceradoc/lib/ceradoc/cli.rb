@@ -326,6 +326,45 @@ module Ceradoc
       exit 1
     end
 
+    desc 'diff OLD NEW', 'Semantic document diff at the CoreModel level (#707)'
+    long_desc <<~LONGDESC
+      Compare two documents by meaning, not bytes: both sides are parsed to the
+      canonical CoreModel, so reformatting or converting a document is not by
+      itself a change, and the two documents may be in different formats.
+
+      Each change is reported at a structural path (for example
+      section[1]/paragraph[2]) with a kind: added, removed, changed or moved.
+      The path grammar is in the Semantic Diff reference page.
+
+      With --exit-code the command exits 1 when the documents differ
+      semantically and 0 when they are equal, so CI can gate on it. --format
+      json emits the typed report (Ceradoc::Diff::Report).
+    LONGDESC
+    option :from_a, aliases: '-a', desc: 'Format of OLD (auto-detected from extension)', type: :string
+    option :from_b, aliases: '-b', desc: 'Format of NEW (auto-detected from extension)', type: :string
+    option :format, desc: 'Output format: text, json', type: :string, default: 'text'
+    option :exit_code, desc: 'Exit 1 when the documents differ semantically (0 when equal)', type: :boolean, default: false
+    def diff(old_path, new_path)
+      [old_path, new_path].each do |path|
+        unless File.exist?(path)
+          error "Error: #{path} not found"
+          exit 1
+        end
+      end
+
+      report = Ceradoc.diff(old_path, new_path,
+                            from_a: options[:from_a] && Ceradoc.normalize_format(options[:from_a]),
+                            from_b: options[:from_b] && Ceradoc.normalize_format(options[:from_b]))
+      write_diff(report)
+      exit 1 if options[:exit_code] && report.changed?
+    rescue Ceradoc::Error => e
+      error "Error: #{e.message}"
+      exit 1
+    rescue StandardError => e
+      error "Error: #{e.message}"
+      exit 1
+    end
+
     desc 'info FILE', 'Display document metadata and statistics'
     option :format, aliases: '-f', desc: 'Source format (auto-detected from extension)', type: :string
     def info(file)
@@ -490,6 +529,24 @@ module Ceradoc
         verbose_log "Written to: #{output_file}"
       else
         puts content
+      end
+    end
+
+    # ---- diff (#707) ----
+
+    # Emit the report on the requested output channel: text lines, one per
+    # change (nothing when the documents are equal), or the generated JSON
+    # document.
+    def write_diff(report)
+      case (options[:format] || 'text').to_s
+      when 'text'
+        text = report.to_s
+        puts text unless text.empty?
+      when 'json'
+        puts report.to_json(pretty: true)
+      else
+        error "Error: unknown --format #{options[:format].inspect} (text, json)"
+        exit 1
       end
     end
 

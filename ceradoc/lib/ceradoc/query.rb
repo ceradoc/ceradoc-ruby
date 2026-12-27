@@ -132,6 +132,19 @@ module Ceradoc
       OPERATORS = { '=' => :equals, '~=' => :includes, '^=' => :starts_with,
                     '$=' => :ends_with, '*=' => :contains }.freeze
 
+      # The selector spelling of a class name: demodulized, snake_cased
+      # ({ListItem -> list_item}). The same spelling {Query.element_name}
+      # gives an element when its model declares no element_type.
+      def self.class_to_query_name(klass)
+        klass.name
+             .to_s
+             .split('::')
+             .last
+             .gsub(/([A-Z])/) { "_#{::Regexp.last_match(1).downcase}" }
+             .sub(/^_/, '')
+             .downcase
+      end
+
       private
 
       # Attribute selector parse without overlapping adjacent
@@ -158,20 +171,7 @@ module Ceradoc
       def type_matches?(element)
         return true if @element_type == '*'
 
-        return element.element_type.to_s.downcase == @element_type.downcase if (element.is_a?(CoreModel::StructuralElement) || element.is_a?(CoreModel::Block)) && element.element_type
-
-        class_name = class_to_query_name(element.class)
-        class_name == @element_type
-      end
-
-      def class_to_query_name(klass)
-        klass.name
-             .to_s
-             .split('::')
-             .last
-             .gsub(/([A-Z])/) { "_#{::Regexp.last_match(1).downcase}" }
-             .sub(/^_/, '')
-             .downcase
+        Query.element_name(element) == @element_type
       end
 
       def classes_match?(element)
@@ -436,6 +436,24 @@ module Ceradoc
 
     # Module-level query methods
     class << self
+      # The selector spelling of an element: its `element_type` where the
+      # model declares one (StructuralElement, Block), else its snake_cased
+      # class name. The name a selector matches: `Query.element_name(el)`
+      # parses back as a selector that matches `el` (#707).
+      #
+      # @param element [CoreModel::Base]
+      # @return [String, nil]
+      def element_name(element)
+        return nil unless element
+
+        if (element.is_a?(CoreModel::StructuralElement) || element.is_a?(CoreModel::Block)) &&
+           element.element_type
+          return element.element_type.to_s.downcase
+        end
+
+        Selector.class_to_query_name(element.class)
+      end
+
       def query(document, selector)
         Engine.query(document, selector)
       end
