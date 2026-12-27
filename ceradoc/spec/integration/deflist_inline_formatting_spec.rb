@@ -102,3 +102,85 @@ RSpec.describe 'Definition list inline formatting on the default lane', type: :i
     expect(Ceradoc.serialize(core, to: :markdown)).to eq(engine)
   end
 end
+
+# Terms that share one definition (`term1::` / `term2::` / one `<dd>`) reach
+# the Markdown model as one DefinitionTerm per term, while the CoreModel item
+# carries a single rich term form — `term_children`, which describes the
+# primary term. The restoration pass copied that one form onto every expanded
+# term, so all of them serialized as the first: `term2` came out as `term1`.
+# The engine lane keeps each term's own text, and so must this lane. (The
+# parse-level split that puts a second term on one line at all is #703.)
+RSpec.describe 'Definition list terms sharing one definition', type: :integration do
+  let(:source) { "`term1`::\nterm2::\nshared definition\n" }
+  let(:core) { Ceradoc.parse(source, format: :asciidoc) }
+
+  it 'gives the rich term form to the term it describes' do
+    terms = Ceradoc::Markdown::Transform::FromCoreModel.transform(core).blocks.first.items
+
+    expect(terms.map(&:text)).to eq(%w[term1 term2])
+    expect(terms.first.text_children).to contain_exactly(a_kind_of(Ceradoc::Markdown::Code))
+    expect(terms.last.text_children).to be_empty
+  end
+
+  it 'serializes every term with its own text' do
+    expect(Ceradoc.serialize(core, to: :markdown))
+      .to eq("`term1`\n: shared definition\n\nterm2\n: shared definition")
+  end
+
+  it 'reads back as the same terms' do
+    markdown = Ceradoc.serialize(core, to: :markdown)
+    reparsed = Ceradoc.parse(markdown, format: :markdown)
+
+    terms = reparsed.children.first.items.flat_map(&:terms).map { |t| t.delete('`') }
+    expect(terms).to eq(core.children.first.items.flat_map(&:terms))
+  end
+
+  it 'serializes the same bytes as the engine bytes-in/bytes-out lane' do
+    skip 'ceradoc native fast path disabled or not built' if ENV['CERADOC_NATIVE'] == '0' || !Ceradoc::Native.available?
+
+    engine = Ceradoc::Native.convert(source, from: :asciidoc, to: :markdown)
+    expect(Ceradoc.serialize(core, to: :markdown)).to eq(engine)
+  end
+end
+
+# A literal star that follows a strong looks like part of its closing
+# delimiter run: `**Ceradoc***` reads as one run of three, and a reader then
+# folds the star into an emphasis wrapping the strong. The Ruby lanes escape
+# it (Serializer::Escaping.escape_boundary_stars) and the bytes read back as
+# the text they came from. The engine's bytes-in/bytes-out lane still emits
+# the bare run (#705), so these examples pin this lane, not engine parity.
+RSpec.describe 'A literal star after a strong', type: :integration do
+  let(:source) { "*Coridoc has been renamed **Ceradoc*** (2026-11-25).\n" }
+  let(:core) { Ceradoc.parse(source, format: :asciidoc) }
+
+  it 'escapes the star so the strong cannot absorb it' do
+    expect(Ceradoc.serialize(core, to: :markdown))
+      .to eq('*Coridoc has been renamed **Ceradoc**\\* (2026-11-25).')
+  end
+
+  it 'reads back as the same inline content' do
+    reparsed = Ceradoc.parse(Ceradoc.serialize(core, to: :markdown), format: :markdown)
+
+    expect(inline_runs(reparsed.children.first)).to eq(inline_runs(core.children.first))
+    expect(inline_runs(core.children.first)).to eq([
+                                                     ['TextContent', '*Coridoc has been renamed '],
+                                                     ['BoldElement', 'Ceradoc'],
+                                                     ['TextContent', '* (2026-11-25).']
+                                                   ])
+  end
+
+  # Adjacent text runs of one paragraph, merged: a reader may split a text run
+  # where the source had one, and that is not a content difference.
+  def inline_runs(paragraph)
+    runs = []
+    Array(paragraph.children).each do |child|
+      text = child.respond_to?(:text) ? child.text : child.content
+      if child.is_a?(Ceradoc::CoreModel::TextContent) && runs.last&.first == 'TextContent'
+        runs.last[1] << text
+      else
+        runs << [child.class.name.split('::').last, +text.to_s]
+      end
+    end
+    runs
+  end
+end

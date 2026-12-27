@@ -30,12 +30,19 @@ module Ceradoc
                 terms = [item.term.to_s] if terms.empty?
                 term_children = Array(item.term_children)
                 definition_children = Array(item.definition_children)
-                terms.each do |_term|
+                # The item's rich children describe its primary term
+                # (`term`, i.e. `terms.first`): a shared-`<dd>` item carries
+                # one rich form, not one per term — the same reading the
+                # mirror handler makes (Handlers::DefinitionList#build_term_node).
+                # A Markdown term the engine expanded for a later entry
+                # therefore keeps the text the engine gave it.
+                terms.each_with_index do |_term, index|
                   md_term = md_terms[pos]
                   pos += 1
                   next unless md_term
 
-                  assign_terms = term_children.any? && Array(md_term.text_children).empty?
+                  assign_terms = index.zero? && term_children.any? &&
+                                 Array(md_term.text_children).empty?
                   md_term.text_children = term_children.map { |child| convert_child(child) } if assign_terms
                   next if definition_children.empty?
 

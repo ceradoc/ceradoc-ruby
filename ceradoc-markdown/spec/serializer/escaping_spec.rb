@@ -68,6 +68,21 @@ RSpec.describe 'Markdown serializer round-trip escaping' do
     expect(serialize(para)).to eq('*end*\\*tail')
   end
 
+  it 'escapes a star run that would close the strong before it' do
+    # `**Ceradoc***` reads as one delimiter run of three, so a reader turns
+    # the literal star into the closing delimiter of an emphasis wrapping the
+    # strong. Escaping it keeps the star the text it is.
+    para = Ceradoc::Markdown::Paragraph.new(
+      children: [
+        Ceradoc::Markdown::Text.new(content: '*Coridoc has been renamed '),
+        Ceradoc::Markdown::Strong.new(text: 'Ceradoc'),
+        Ceradoc::Markdown::Text.new(content: '* (2026-11-25).')
+      ]
+    )
+
+    expect(serialize(para)).to eq('*Coridoc has been renamed **Ceradoc**\\* (2026-11-25).')
+  end
+
   it 'separates consecutive definition lists with an EOB marker' do
     list = Ceradoc::Markdown::DefinitionList.new(
       items: [
