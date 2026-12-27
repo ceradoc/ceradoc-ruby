@@ -3,10 +3,11 @@
 # runtimes. Every job reads the corpus in place, so the three runtimes and the
 # Ruby lane always test the identical vectors.
 #
-# Coverage is generated from the manifest's `native_lane_formats`: a format
-# without a native lane is reported as "not covered", never as a pass, and a
-# failure names the vector id and the diverging node path. Each job uploads
-# its JSON report as an artifact so a drift is inspectable after the fact.
+# Coverage is generated from the manifest's `native_reach`, decided per
+# (format, layer): a layer without a native lane is reported as "not
+# covered", never as a pass, and a failure names the vector id and the
+# diverging node path. Each job uploads its JSON report as an artifact so a
+# drift is inspectable after the fact.
 name: conformance-runtimes
 
 on:

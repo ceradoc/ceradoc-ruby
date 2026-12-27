@@ -1,12 +1,21 @@
 # frozen_string_literal: true
 
 require 'json'
+require 'yaml'
 
 # Shadow lane for the Ruby native binding (#543): the Rust engine's
 # parse/inflate/compile output must equal the pure-Ruby lane's output
 # over every sealed AsciiDoc vector. Skipped when the extension is not
 # built; REQUIRE_NATIVE=1 turns the skip into a hard failure (used by
 # the dedicated native CI lane).
+#
+# Which (format, layer) lanes are compared is read from the sealed
+# manifest's `native_reach` (roundtrip/vectors/manifest.yml, written by
+# `rake roundtrip:vectors:seal` from
+# Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_REACH). A lane the
+# manifest does not declare native is reported as *not covered* — a
+# pending example naming the gap — never as a pass.
+#
 # The lanes whose CoreModel transform and serializer exist in Rust, keyed by
 # the label the bindings-lane block iterates. Each row names its Ruby
 # serializer (the reference the native bytes are compared against), its sealed
@@ -44,6 +53,27 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
     '../../../roundtrip/vectors/asciidoc/format-model', __dir__
   )
 
+  # Native reach per (format, layer) as the sealed manifest states it.
+  native_reach = YAML.safe_load_file(
+    File.expand_path('../../../roundtrip/vectors/manifest.yml', __dir__)
+  ).fetch('native_reach')
+
+  # `parse` names the format-model layer, `hub` the hub layer.
+  reach_key = { 'format-model' => 'parse', 'hub' => 'hub' }.freeze
+
+  native_layer = lambda do |format, layer|
+    native_reach.fetch(format).fetch(reach_key.fetch(layer))
+  end
+
+  not_covered = lambda do |format, layer|
+    "not covered: the sealed manifest declares no native #{layer} lane for #{format} " \
+      '(native_reach in roundtrip/vectors/manifest.yml)'
+  end
+
+  # The lanes this spec compares natively, as "<layer>/<format>", kept in
+  # step with the manifest by the reach example below.
+  compared_lanes = %w[format-model/asciidoc hub/asciidoc format-model/markdown hub/markdown]
+
   around do |example|
     if Ceradoc::Native.available?
       example.run
@@ -52,6 +82,13 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
     else
       skip 'ceradoc native extension not built'
     end
+  end
+
+  it 'compares exactly the (format, layer) lanes the manifest declares native' do
+    declared = native_reach.flat_map do |format, reach|
+      reach.filter_map { |key, native| "#{reach_key.key(key)}/#{format}" if native }
+    end
+    expect(compared_lanes.sort).to eq(declared.sort)
   end
 
   let(:artifact) do
@@ -470,46 +507,68 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
         with_engine(artifact) { |engine| expect(engine.handle).to be_a(Integer) }
       end
 
-      it "matches every sealed #{label} format-model vector" do
-        files = vector_files(lane_vectors)
-        expect(files.size).to eq(vector_count)
+      # The parse (format-model) lane, compared only when the manifest
+      # declares it native (ceradoc-rs#40 gave RST its bindings table,
+      # #675 LaTeX and Selagraph theirs).
+      if native_layer.call(label, 'format-model')
+        compared_lanes << "format-model/#{label}"
 
-        with_engine(artifact) do |engine|
-          failures = files.filter_map do |json_path|
-            input = File.read(json_path.sub(/\.json\z/, '.input'))
-            expected = JSON.parse(File.read(json_path))
-            actual = JSON.parse(engine.parse_document(input))
-            vector_rel(json_path, lane_vectors) unless actual == expected
+        it "matches every sealed #{label} format-model vector" do
+          files = vector_files(lane_vectors)
+          expect(files.size).to eq(vector_count)
+
+          with_engine(artifact) do |engine|
+            failures = files.filter_map do |json_path|
+              input = File.read(json_path.sub(/\.json\z/, '.input'))
+              expected = JSON.parse(File.read(json_path))
+              actual = JSON.parse(engine.parse_document(input))
+              vector_rel(json_path, lane_vectors) unless actual == expected
+            end
+
+            expect(failures).to be_empty, failures.first(5).join("\n")
           end
-
-          expect(failures).to be_empty, failures.first(5).join("\n")
         end
-      end
 
-      it "materializes the #{label} wire through the generated lutaml loader" do
-        files = vector_files(lane_vectors)
-        serializer = Ceradoc.const_get(label.capitalize)
+        it "materializes the #{label} wire through the generated lutaml loader" do
+          files = vector_files(lane_vectors)
+          serializer = Ceradoc.const_get(label.capitalize)
 
-        with_engine(artifact) do |engine|
-          failures = files.filter_map do |json_path|
-            input = File.read(json_path.sub(/\.json\z/, '.input'))
-            expected = Ceradoc::Native::Materializer.from_json(label, File.read(json_path))
-            actual = engine.parse_document(input, model_class)
-            next "#{json_path}: loaded as #{actual.class}" unless actual.is_a?(model_class)
+          with_engine(artifact) do |engine|
+            failures = files.filter_map do |json_path|
+              input = File.read(json_path.sub(/\.json\z/, '.input'))
+              expected = Ceradoc::Native::Materializer.from_json(label, File.read(json_path))
+              actual = engine.parse_document(input, model_class)
+              next "#{json_path}: loaded as #{actual.class}" unless actual.is_a?(model_class)
 
-            rel = vector_rel(json_path, lane_vectors)
-            rel unless serializer.serialize(actual) == serializer.serialize(expected)
+              rel = vector_rel(json_path, lane_vectors)
+              rel unless serializer.serialize(actual) == serializer.serialize(expected)
+            end
+
+            expect(failures).to be_empty, failures.first(5).join("\n")
           end
-
-          expect(failures).to be_empty, failures.first(5).join("\n")
+        end
+      else
+        it "reports the #{label} format-model layer as not covered" do
+          skip not_covered.call(label, 'format-model')
         end
       end
 
       # The hub lanes (CoreModel transform + serializer) exist in Rust for
       # LaTeX and Selagraph (ceradoc-rs#41) and for reStructuredText
-      # (ceradoc-rs#42). Adding a lane is adding a row here.
+      # (ceradoc-rs#42). Adding a lane is adding a row here AND declaring
+      # it in the manifest's `native_reach`: the row says the engine has
+      # the surface, the manifest says this repository pins it.
       hub_lane = HUB_LANES[label]
-      next unless hub_lane
+
+      unless hub_lane && native_layer.call(label, 'hub')
+        it "reports the #{label} hub layer as not covered" do
+          skip not_covered.call(label, 'hub')
+        end
+
+        next
+      end
+
+      compared_lanes << "hub/#{label}"
 
       hub_root = File.expand_path("../../../roundtrip/vectors/#{label}/hub", __dir__)
       hub_count = hub_lane.fetch(:vectors)

@@ -77,11 +77,30 @@ namespace :roundtrip do
       # adapter so yeptris emitter spelling never enters the seal.
       Lutaml::Model::Config.yaml_adapter = Lutaml::Yaml::Adapter::StandardAdapter
       Ceradoc::Roundtrip::VectorSealer.seal
+      # The reach table on the docs page is a view of the manifest just
+      # written, so a seal never leaves the page behind.
+      Rake::Task['roundtrip:vectors:reach'].invoke
     end
 
     desc 'Verify the sealed parity vectors against the Ruby lane'
     task :verify do
       sh 'bundle exec rspec roundtrip/spec/vector_spec.rb --format progress'
+    end
+
+    # The reach table (docs/_references/parity-vectors.adoc) is generated
+    # from the manifest's `native_reach`, never written by hand.
+    desc 'Regenerate the native reach table from the sealed manifest'
+    task :reach do
+      sh 'ruby', 'scripts/render_native_reach.rb',
+         '--manifest', 'roundtrip/vectors/manifest.yml',
+         '--page', 'docs/_references/parity-vectors.adoc'
+    end
+
+    desc 'Fail when the native reach table drifts from the sealed manifest'
+    task 'reach:check' do
+      sh 'ruby', 'scripts/render_native_reach.rb',
+         '--manifest', 'roundtrip/vectors/manifest.yml',
+         '--page', 'docs/_references/parity-vectors.adoc', '--check'
     end
   end
 end

@@ -5,12 +5,16 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'roundtrip/vectors/manifest.yml'
       - 'scripts/render_performance.rb'
+      - 'scripts/render_native_reach.rb'
       - '.github/workflows/docs.yml'
   pull_request:
     paths:
       - 'docs/**'
+      - 'roundtrip/vectors/manifest.yml'
       - 'scripts/render_performance.rb'
+      - 'scripts/render_native_reach.rb'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -47,6 +51,12 @@ jobs:
           ruby scripts/render_performance.rb \
             --data docs/_data/performance/current.json \
             --out docs/_references/performance.adoc --check
+
+      - name: Verify the native reach table matches the sealed manifest
+        run: |
+          ruby scripts/render_native_reach.rb \
+            --manifest roundtrip/vectors/manifest.yml \
+            --page docs/_references/parity-vectors.adoc --check
 
       - name: Build with Jekyll
         working-directory: docs
