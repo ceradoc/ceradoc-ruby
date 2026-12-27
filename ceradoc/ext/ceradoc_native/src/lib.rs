@@ -431,6 +431,58 @@ fn ruby_serialize_latex_model(format_model_json: String) -> Result<String, Error
     .map_err(runtime_error)
 }
 
+/// The reStructuredText lane's engine surfaces (ceradoc/ceradoc-rs#31
+/// milestone 3), same handle-in/string-out contract as the others.
+fn ruby_engine_parse_rst_to_core(handle: u64, input: String) -> Result<String, Error> {
+    with_engine(handle, move |engine| {
+        let value = engine.parse_rst_to_core(&input)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_engine_to_rst(handle: u64, input: String) -> Result<String, Error> {
+    with_engine(handle, move |engine| engine.to_rst(&input)).map_err(runtime_error)
+}
+
+fn ruby_engine_serialize_core_to_rst(handle: u64, core_json: String) -> Result<String, Error> {
+    with_engine(handle, move |engine| {
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
+        engine.serialize_core_to_rst(&core)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_rst_to_core(format_model_json: String) -> Result<String, Error> {
+    without_gvl(move || {
+        let format_model: Value = serde_json::from_str(&format_model_json)
+            .map_err(|e| format!("format model json: {e}"))?;
+        let value = ceradoc::rst_to_core(&format_model)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_rst_from_core(core_json: String) -> Result<String, Error> {
+    without_gvl(move || {
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
+        let value = ceradoc::rst_from_core(&core)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_serialize_rst_model(format_model_json: String) -> Result<String, Error> {
+    without_gvl(move || {
+        let format_model: Value = serde_json::from_str(&format_model_json)
+            .map_err(|e| format!("format model json: {e}"))?;
+        ceradoc::serialize_rst_model(&format_model)
+    })
+    .map_err(runtime_error)
+}
+
 fn ruby_needs_provides(core_json: String) -> Result<String, Error> {
     without_gvl(move || {
         let core: Value = serde_json::from_str(&core_json)
@@ -543,6 +595,21 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     module.define_module_function(
         "serialize_latex_model",
         function!(ruby_serialize_latex_model, 1),
+    )?;
+    module.define_module_function(
+        "engine_parse_rst_to_core",
+        function!(ruby_engine_parse_rst_to_core, 2),
+    )?;
+    module.define_module_function("engine_to_rst", function!(ruby_engine_to_rst, 2))?;
+    module.define_module_function(
+        "engine_serialize_core_to_rst",
+        function!(ruby_engine_serialize_core_to_rst, 2),
+    )?;
+    module.define_module_function("rst_to_core", function!(ruby_rst_to_core, 1))?;
+    module.define_module_function("rst_from_core", function!(ruby_rst_from_core, 1))?;
+    module.define_module_function(
+        "serialize_rst_model",
+        function!(ruby_serialize_rst_model, 1),
     )?;
     module.define_module_function("needs_provides", function!(ruby_needs_provides, 1))?;
     module.define_module_function(
