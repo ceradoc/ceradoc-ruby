@@ -498,6 +498,35 @@ RSpec.describe 'Ceradoc API' do
     it 'preserves internal whitespace' do
       expect(Ceradoc.strip_unicode("\u00A0hello world\u00A0")).to eq('hello world')
     end
+
+    # The anchor is the string, not a line: a wrapped table-cell paragraph
+    # keeps its continuation line's indentation, so serialize -> parse is the
+    # identity on the CoreModel (ceradoc/ceradoc-rs#44).
+    it 'preserves interior line indentation of a multi-line string' do
+      text = "first line\n  indented second line\n  indented third line"
+      expect(Ceradoc.strip_unicode(text)).to eq(text)
+    end
+
+    it 'strips only the string edges of a multi-line string' do
+      text = "  first line\n  indented second line  "
+      expect(Ceradoc.strip_unicode(text)).to eq("first line\n  indented second line")
+    end
+
+    it 'keeps the interior line indentation with only: :begin' do
+      text = "  first line\n  indented second line  "
+      expect(Ceradoc.strip_unicode(text, only: :begin))
+        .to eq("first line\n  indented second line  ")
+    end
+
+    it 'keeps the interior line indentation with only: :end' do
+      text = "  first line\n  indented second line  "
+      expect(Ceradoc.strip_unicode(text, only: :end))
+        .to eq("  first line\n  indented second line")
+    end
+
+    it 'keeps a space run before a newline (not a string edge)' do
+      expect(Ceradoc.strip_unicode("a  \nb  ")).to eq("a  \nb")
+    end
   end
 
   describe '.format_capabilities' do

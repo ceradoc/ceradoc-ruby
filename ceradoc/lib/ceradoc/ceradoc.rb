@@ -143,7 +143,13 @@ module Ceradoc
 
     # ---- Utilities that stay on the top-level façade ----
 
-    # Strip unicode whitespace from a string.
+    # Strip unicode whitespace from the edges of a string.
+    #
+    # `\A` and `\z` anchor the string, not a line: every interior line keeps
+    # the indentation it carries, so a wrapped table-cell paragraph
+    # round-trips unchanged. (`^`/`$` are line anchors in Ruby and ate the
+    # first continuation line's indentation — lossy, and a re-parse then
+    # changed the CoreModel.)
     #
     # @param string [String] the string to strip
     # @param only [Symbol, nil] what to strip: :begin, :end, or nil for both
@@ -153,11 +159,11 @@ module Ceradoc
 
       case only
       when :begin
-        string.sub(/^\p{Zs}+/, '')
+        string.sub(/\A\p{Zs}+/, '')
       when :end
-        string.sub(/\p{Zs}+$/, '')
+        string.sub(/\p{Zs}+\z/, '')
       else
-        string.sub(/^\p{Zs}+/, '').sub(/\p{Zs}+$/, '')
+        string.sub(/\A\p{Zs}+/, '').sub(/\p{Zs}+\z/, '')
       end
     end
   end

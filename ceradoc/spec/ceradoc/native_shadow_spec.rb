@@ -162,14 +162,7 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
   # each with the issue that tracks it. Every other vector is compared hard;
   # the ratchet example below fails when a listed vector starts agreeing, so
   # this list can only shrink. Never add an entry to make CI green.
-  native_divergences = {
-    'docs/_references/formatting-linting.adoc' =>
-      'engine keeps a table-cell continuation line\'s leading whitespace where the ' \
-      'Ruby serializer strips it — ceradoc/ceradoc-rs#44',
-    'docs/_references/limitations.adoc' =>
-      'engine keeps a table-cell continuation line\'s leading whitespace where the ' \
-      'Ruby serializer strips it — ceradoc/ceradoc-rs#44'
-  }.freeze
+  native_divergences = {}.freeze
 
   def vector_rel(json_path, root)
     json_path.delete_prefix("#{root}/").delete_suffix('.json')
