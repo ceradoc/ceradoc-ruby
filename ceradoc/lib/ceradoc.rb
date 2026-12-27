@@ -83,6 +83,7 @@ module Ceradoc
   autoload :RactorSupport, "#{__dir__}/ceradoc/ractor_support"
   autoload :Context, "#{__dir__}/ceradoc/context"
   autoload :Batch, "#{__dir__}/ceradoc/batch"
+  autoload :Mcp, "#{__dir__}/ceradoc/mcp"
 
   extend Facade
 
