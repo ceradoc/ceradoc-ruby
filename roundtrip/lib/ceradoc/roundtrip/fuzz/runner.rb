@@ -10,7 +10,9 @@ module Ceradoc
       # put through the round-trip Checker. The first failing mutant of a
       # seed is classified, minimized and recorded under its signature; the
       # seed is then done. A seed that already fails the harness is skipped —
-      # its mutants say nothing new and known_failures.yml owns it.
+      # its mutants say nothing new and known_failures.yml owns it. A mutant
+      # the grammar rejects outright is counted (Findings#rejected) and the
+      # chain goes on: it is no longer a document of that format.
       #
       # The wall-clock budget is checked before each mutation and before each
       # seed, so an unlimited budget (nil) makes the whole run — and its JSON
@@ -38,6 +40,7 @@ module Ceradoc
         def call
           @started = clock
           @checked = 0
+          @rejected = 0
           @skipped_seeds = 0
           @exhausted = false
           found = {}
@@ -56,7 +59,7 @@ module Ceradoc
           Findings.new(
             seed: @seed, format: @format&.to_s, budget_seconds: @budget_seconds,
             mutations_per_seed: @mutations_per_seed, checked: @checked,
-            skipped_seeds: @skipped_seeds, exhausted: @exhausted,
+            rejected: @rejected, skipped_seeds: @skipped_seeds, exhausted: @exhausted,
             findings: found.values.sort_by(&:signature)
           )
         end
@@ -78,6 +81,10 @@ module Ceradoc
             @checked += 1
 
             failure = @checker.call(mutant(kase, text))
+            if failure && Classifier.rejection?(failure)
+              @rejected += 1
+              next
+            end
             next unless failure
 
             record(kase, key, text, steps, failure, found)

@@ -1260,3 +1260,2251 @@
     end
   note: 'the guide is truncated inside a [source,ruby] listing, the same unterminated-block corruption (issue 719)'
   issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:block_attribute:model:section[2]/definition_list[1]':
+  case: 'asciidoc:docs/_references/cli-commands.adoc'
+  input: |
+    ---
+    title: CLI Command Reference
+    parent: References
+    nav_order: 20
+    ---
+
+    = CLI Command Reference
+
+    The `ceradoc` command-line interface provides document conversion and processing capabilities.
+
+    == Installation
+
+    [source,bash]
+    ----
+    gem install ceradoc
+    ----
+
+    Verify installation:
+
+    [source,bash]
+    ----
+    ceradoc version
+    # => ceradoc 1.0.0
+    ----
+
+    == Global Options
+
+    These options apply to all commands:
+
+    [horizontal]
+    `--verbose`, `-v`:: Enable verbose output
+    `--quiet`, `-q`:: Suppress non-essential output
+    `--config FILE`:: Path to configuration file (default: `.ceradoc.yml`)
+    `--help`, `-h`:: Show help message
+    [quote]
+    `--version`:: Show version information
+
+    == Commands
+
+    === convert
+
+    Convert documents between formats.
+
+    .Syntax
+    ----
+    ceradoc convert INPUT [OPTIONS]
+    ----
+
+    .Arguments
+    [horizontal]
+    `INPUT`:: Input file path (required unless `--batch` is given, see the `convert --batch` section below)
+
+    .Options
+    [horizontal]
+    `--output`, `-o FILE`:: Output file path (default: stdout)
+    `--from`, `-f FORMAT`:: Source format (auto-detected from extension)
+    `--to`, `-t FORMAT`:: Target format (required unless output extension specified)
+    `--batch GLOB|MANIFEST`:: Convert many documents in parallel (see `convert --batch`)
+    `--workers N`:: Worker Ractors for `--batch` (default: the processor count)
+    `--output-dir DIR`:: Where `--batch` writes its outputs
+    `--theme THEME`:: HTML theme (classic, modern, minimal)
+    `--validate`:: Validate document before conversion
+    `--strip-comments`:: Remove comments from output
+    `--preserve-ids`:: Preserve element IDs during conversion
+    `--base-dir DIR`:: Base directory for include resolution
+    `--report`:: Print a fidelity report of the conversion on stderr — what the target format dropped, downgraded or added (see link:/ceradoc/references/fidelity-report/[Fidelity Report])
+    `--report-format FORMAT`:: Fidelity report channel: `text` (default) or `json`
+    `--require-lossless`:: Exit 1 when the conversion dropped or downgraded anything (or its losslessness is unknown)
+
+    .Supported Formats
+    [horizontal]
+    `asciidoc`, `adoc`:: AsciiDoc format (`.adoc`, `.asciidoc`)
+    `markdown`, `md`:: CommonMark Markdown (`.md`, `.markdown`, `.mdown`, `.mkd`)
+    `html`:: HTML (`.html`, `.htm`)
+    `docx`:: Microsoft Word DOCX (`.docx`)
+    `cham`:: CHAM (`.cham`, `.cham.md`, `.cham.adoc`)
+    `latex`, `tex`:: LaTeX (`.tex`, `.latex`)
+    `rst`, `restructuredtext`:: reStructuredText (`.rst`)
+    `selagraph`, `sel`:: Selagraph (`.sel`)
+    `odt`:: ODT (`.odt`) — parse only
+    `oscal`:: OSCAL catalog output (`.oscal`, `.oscal.yaml`, `.oscal.yml`, `.oscal.json`, `.oscal.xml`) — output only
+    `mirror_json`, `mirror_yaml`:: Mirror JSON and YAML output — output only
+
+    Run `ceradoc formats` for the list a given install reports; the per-feature
+    detail is in the feature support matrix:
+    https://www.ceradoc.org/ceradoc-ruby/references/feature-matrix
+
+    .Examples
+    ----
+    # Convert Markdown to HTML (output to stdout)
+    ceradoc convert document.md
+
+    # Convert to specific output file
+    ceradoc convert document.md -o output.html
+
+    # Convert AsciiDoc to Markdown
+    ceradoc convert input.adoc --to markdown -o output.md
+
+    # Convert DOCX to AsciiDoc
+    ceradoc convert document.docx -o output.adoc
+
+    # Convert DOCX to Markdown
+    ceradoc convert document.docx -o output.md
+
+    # Auto-detect output format from extension
+    ceradoc convert input.md -o output.adoc
+
+    # Convert with modern HTML theme
+    ceradoc convert input.adoc -o output.html --theme modern
+
+    # Convert with validation
+    ceradoc convert important.adoc -o output.html --validate
+
+    # Verbose output
+    ceradoc convert document.md -o output.html --verbose
+
+    # Print what the conversion loses (report on stderr, output on stdout)
+    ceradoc convert input.adoc --to markdown --report
+
+    # Machine-readable fidelity report
+    ceradoc convert input.adoc --to markdown --report --report-format json
+
+    # CI gate: fail when the conversion dropped or downgraded anything
+    ceradoc convert input.adoc --to markdown --require-lossless -o output.md
+    ----
+
+    .Exit Codes
+    [horizontal]
+    `0`:: Success (with `--require-lossless`: the conversion was verified lossless)
+    `1`:: General error (file not found, parse error, etc.), a `--batch` input failed, or `--require-lossless` saw a loss or unknown losslessness
+    `2`:: Validation error
+    `3`:: Unsupported format
+
+    ---
+
+    === convert --batch
+
+    Convert many documents in parallel across Ractors (#674).
+
+    .Syntax
+    ----
+    ceradoc convert --batch GLOB|MANIFEST --to FORMAT [--from FORMAT] [--workers N] [--output-dir DIR]
+    ----
+
+    .Options
+    [horizontal]
+    `--batch GLOB|MANIFEST`:: Documents to convert: a file glob, or a YAML manifest (`from`, `to`, `inputs`)
+    `--from`, `-f FORMAT`:: Source format (auto-detected from each path when omitted; a manifest entry's `format` overrides it)
+    `--to`, `-t FORMAT`:: Target format (required; a manifest's `to` is the fallback)
+    `--workers N`:: Worker Ractors (default: the processor count)
+    `--output-dir DIR`:: Write each output here under its source name with the target extension
+    `--verbose`:: Log the worker pool and written paths
+
+    The batch converts through `Ceradoc::Batch`: one result per input in input
+    order, worker Ractors where the runtime allows them (a Context with hooks, or
+    a non-builtin format, falls back to the caller Ractor), and a summary —
+    converted, failed, diagnostics by severity — on stdout. A failing input is a
+    data row in the summary, never a lost batch; the exit code is `1` when any
+    input failed. Inputs that need the main Ractor (HTML rendering via Liquid;
+    DOCX save-to-file — see the limitations reference) are converted on the
+    caller Ractor.
+
+    .Manifest
+    [source,yaml]
+    ----
+    from: markdown        # fallback for --from
+    to: asciidoc          # fallback for --to
+    inputs:
+      - path: docs/readme.md
+      - path: docs/notes.adoc
+        format: asciidoc  # per-entry source format
+        options:          # per-entry conversion options
+          toc: true
+      - text: "# Title\n\nInline.\n"
+        output: inline.adoc
+    ----
+
+    .Examples
+    ----
+    # Markdown to HTML across Ractors, outputs written to build/
+    ceradoc convert --batch 'docs/*.md' --from markdown --to html --output-dir build
+
+    # AsciiDoc to Markdown on 4 worker Ractors
+    ceradoc convert --batch 'spec/fixtures/**/*.adoc' --from asciidoc --to markdown --workers 4 --output-dir out
+
+    # A manifest with per-entry formats, options and output names
+    ceradoc convert --batch manifest.yml --output-dir build
+    ----
+
+    ---
+
+    === parse
+
+    Parse a document and output the document structure.
+
+    .Syntax
+    ----
+    ceradoc parse INPUT [OPTIONS]
+    ----
+
+    .Arguments
+    [horizontal]
+    `INPUT`:: Input file path (required)
+
+    .Options
+    [horizontal]
+    `--format`, `-f FORMAT`:: Source format (auto-detected)
+    `--output`, `-o FILE`:: Output file for structure dump
+    `--json`:: Output as JSON
+    `--yaml`:: Output as YAML
+    `--show-model`:: Show CoreModel structure
+    `--show-ast`:: Show parse tree (AST)
+
+    .Examples
+    ----
+    # Parse and show document structure
+    ceradoc parse document.adoc
+
+    # Parse and output as JSON
+    ceradoc parse document.md --json -o structure.json
+
+    # Show CoreModel representation
+    ceradoc parse input.adoc --show-model
+
+    # Show raw AST
+    ceradoc parse input.md --show-ast
+    ----
+
+    ---
+
+    === formats
+
+    List supported formats and their capabilities.
+
+    .Syntax
+    ----
+    ceradoc formats [OPTIONS]
+    ----
+
+    .Options
+    [horizontal]
+    `--json`:: Output as JSON
+    `--detailed`:: Show detailed feature support
+
+    .Examples
+    ----
+    # List supported formats
+    ceradoc formats
+
+    # Detailed feature matrix
+    ceradoc formats --detailed
+
+    # JSON output for scripting
+    ceradoc formats --json
+    ----
+
+    .Output Format
+    ----
+    Supported formats:
+
+      Source formats (can read):
+        - asciidoc
+        - markdown
+        - cham
+        - selagraph
+        - latex
+        - rst
+        - odt
+        - html
+        - docx
+        - oscal
+        - mirror_json
+        - mirror_yaml
+
+      Target formats (can write):
+        - asciidoc
+        - ...
+    ----
+
+    NOTE: The read list reports every format whose module defines a parse entry
+    point, so OSCAL and Mirror JSON/YAML appear there even though they are
+    output-only — parsing them raises `Ceradoc::UnsupportedFormatError`.
+
+    ---
+
+    === fmt
+
+    Canonical-format files with the format's own formatter — AsciiDoc, Markdown,
+    LaTeX, reStructuredText and Selagraph. The format model is serialized
+    canonically and a stable layout policy is applied on top: blank-line runs
+    collapse to one blank line and the file ends with exactly one newline. Blank
+    lines inside a verbatim region (a code fence, a `verbatim` environment, an
+    indented block, a delimited block) are content and are never touched.
+
+    Formatting is a fixed point — `fmt(fmt(x)) == fmt(x)` — and it is
+    deliberately not `fmt(x) == x`: source text has many spellings of one
+    construct, and canonicalization is allowed to normalize them. See
+    link:/ceradoc/references/formatting-linting/[Formatting and Linting].
+
+    .Syntax
+    ----
+    ceradoc fmt [FILES...] [OPTIONS]
+    ----
+
+    .Arguments
+    [horizontal]
+    `FILES...`:: Files to format; the format is detected from each extension.
+
+    .Options
+    [horizontal]
+    `--format`, `-f FORMAT`:: Force the format instead of detecting it (required for stdin)
+    `--check`:: Exit 1 when a file is not canonically formatted; never rewrites
+    `--write`, `-w`:: Rewrite the files in place
+
+    With no files, or with `-`, the text is read from stdin and the canonical text
+    written to stdout.
+
+    .Examples
+    ----
+    # Canonical text of a file, to stdout
+    ceradoc fmt document.md
+
+    # Several files of several formats in one run
+    ceradoc fmt README.adoc notes.md paper.tex index.rst module.sel
+
+    # Rewrite in place
+    ceradoc fmt --write docs/notes.md
+
+    # CI: never rewrite, exit 1 on anything that is not canonical
+    ceradoc fmt --check $(git ls-files '*.md' '*.tex' '*.rst' '*.sel')
+
+    # A shell filter
+    cat notes.md | ceradoc fmt --format markdown
+    ----
+
+    `--check` and `--write` are mutually exclusive.
+
+    ---
+
+    === lint
+
+    Report model-driven findings without changing the document. Each rule reads
+    the format model tree, never the source text, and emits a `Diagnostic` whose
+    identity is a stable namespaced code (`ADOC001`, `MD024`, `LATEX003`,
+    `RST002`, `SEL001`). The rule catalogue is in
+    link:/ceradoc/references/formatting-linting/[Formatting and Linting].
+
+    .Syntax
+    ----
+    ceradoc lint FILE... [OPTIONS]
+    ----
+
+    .Arguments
+    [horizontal]
+    `FILE...`:: Files to lint; the source format is detected from the first file.
+
+    .Options
+    [horizontal]
+    `--format`:: Output channel: `text` (default), `json`, `sarif`, `lsp`
+    `--source_format`, `-f FORMAT`:: Force the source format instead of detecting it
+    `--fail_on SEVERITY`:: Lowest severity that fails the run: `error`, `warning`,
+    `info`, `hint` or `any` (default `any`)
+    `--only CODE...`:: Run only these rule codes
+    `--except CODE...`:: Skip these rule codes
+    `--policy_layers FILE...`:: Policy layer YAML files, later files win
+
+    NOTE: `--format` names the OUTPUT channel; the source format is
+    `--source_format`. A run takes a single source format, detected from the first
+    file.
+
+    .Examples
+    ----
+    # Findings of every rule set, by extension
+    ceradoc lint document.adoc document.md paper.tex index.rst module.sel
+
+    # Gate on errors only, while a corpus still carries warnings
+    ceradoc lint --fail_on error docs/
+
+    # Restrict or skip rules
+    ceradoc lint --only ADOC001 MD001 document.adoc document.md
+
+    # Machine-readable output (the document alone is stdout; the summary rides
+    # on stderr so the exit code stays the machine signal)
+    ceradoc lint --format json document.md
+    ----
+
+    ---
+
+    === validate
+
+    Validate a document against its format specification.
+
+    .Syntax
+    ----
+    ceradoc validate INPUT [OPTIONS]
+    ----
+
+    .Arguments
+    [horizontal]
+    `INPUT`:: Input file path (required)
+
+    .Options
+    [horizontal]
+    `--format`, `-f FORMAT`:: Source format (auto-detected)
+    `--schema FILE`:: Custom validation schema
+    `--strict`:: Enable strict validation
+    `--warnings`:: Treat warnings as errors
+
+    .Examples
+    ----
+    # Validate a document
+    ceradoc validate document.adoc
+
+    # Validate with strict mode
+    ceradoc validate important.adoc --strict
+
+    # Validate with custom schema
+    ceradoc validate custom.xml --schema schemas/custom.yml
+    ----
+
+    .Exit Codes
+    [horizontal]
+    `0`:: Valid
+    `1`:: Invalid (errors found)
+    `2`:: Schema error
+
+    ---
+
+    === version
+
+    Show version information.
+
+    .Syntax
+    ----
+    ceradoc version [OPTIONS]
+    ----
+
+    .Options
+    [horizontal]
+    `--short`:: Show version number only
+    `--all`:: Show all component versions
+
+    .Examples
+    ----
+    # Full version info
+    ceradoc version
+    # => ceradoc 1.0.0
+    # => ceradoc-adoc 1.0.0
+    # => ceradoc-html 1.0.0
+    # => ceradoc-markdown 1.0.0
+
+    # Short version
+    ceradoc version --short
+    # => 1.0.0
+    ----
+
+    == Configuration File
+
+    Create `.ceradoc.yml` in your project directory:
+
+    [source,yaml]
+    ----
+    # Default format settings
+    defaults:
+      input_format: asciidoc
+      output_format: html
+
+    # HTML output settings
+    html:
+      theme: modern
+      embed_css: true
+      syntax_highlight: true
+
+    # Validation settings
+    validation:
+      strict: true
+      warnings_as_errors: false
+
+    # Include path resolution
+    includes:
+      base_dir: .
+      allow_url_includes: false
+    ----
+
+    == Environment Variables
+
+    [horizontal]
+    `CERADOC_CONFIG`:: Path to configuration file
+    `CERADOC_THEME`:: Default HTML theme
+    `CERADOC_VERBOSE`:: Enable verbose mode (1 or 0)
+    `CERADOC_FORMAT`:: Default output format
+
+    .Example
+    [source,bash]
+    ----
+    export CERADOC_THEME=modern
+    export CERADOC_VERBOSE=1
+    ceradoc convert document.adoc -o output.html
+    ----
+
+    == Shell Integration
+
+    === diff
+
+    Compare two documents by meaning, not bytes. Both sides are parsed to the
+    canonical CoreModel, so reformatting or converting a document is not by
+    itself a change, and the two documents may be in different formats. Each
+    change is reported at a structural path (for example
+    `section[1]/paragraph[2]`) with a kind: `added`, `removed`, `changed` or
+    `moved`. The path grammar, the matching rule and the cross-format caveat
+    are in link:/ceradoc/references/semantic-diff/[Semantic Diff].
+
+    .Syntax
+    ----
+    ceradoc diff OLD NEW [OPTIONS]
+    ----
+
+    .Arguments
+    [horizontal]
+    `OLD`:: The old document (a file path)
+    `NEW`:: The new document (a file path)
+
+    .Options
+    [horizontal]
+    `--from-a`, `-a FORMAT`:: Format of OLD (auto-detected from extension)
+    `--from-b`, `-b FORMAT`:: Format of NEW (auto-detected from extension)
+    `--format`:: Output channel: `text` (default) or `json`
+    `--exit-code`:: Exit 1 when the documents differ semantically; 0 when they are equal
+
+    .Examples
+    ----
+    # Semantic diff of two AsciiDoc files
+    ceradoc diff docs/old.adoc docs/new.adoc
+
+    # Compare an AsciiDoc source against its Markdown conversion
+    ceradoc diff manual.adoc manual.md
+
+    # Machine-readable typed report
+    ceradoc diff --format json old.adoc new.adoc
+
+    # CI gate: fail the build when meaning changed
+    ceradoc diff --exit-code --from-a asciidoc --from-b markdown manual.adoc manual.md
+    ----
+
+    .Exit Codes
+    [horizontal]
+    `0`:: Semantically equal, or differences found without `--exit-code`
+    `1`:: Differences found with `--exit-code`, or an error
+
+    ---
+
+    === mcp
+
+    Run the Model Context Protocol server on stdio.
+
+    .Syntax
+    ----
+    ceradoc mcp
+    ----
+
+    The server reads newline-delimited JSON-RPC 2.0 from stdin and writes one
+    reply per line to stdout, so an MCP client (Claude Code, a desktop client, an
+    IDE agent) can list and call the document operations as tools: `convert`,
+    `parse`, `lint`, `fmt`, `validate`, `query`, `info` and `formats`. Each tool
+    takes the document text instead of a file path, and every argument is a
+    required string.
+
+    .Example
+    ----
+    # Handshake, then the tool catalogue
+    printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
+      '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | ceradoc mcp
+    ----
+
+    The tools, their arguments and the error envelopes are in
+    link:/ceradoc/references/mcp/[MCP Server].
+
+    ---
+
+    === lsp
+
+    Run a Language Server Protocol 3.17 server on stdio: Content-Length-framed
+    JSON-RPC 2.0 that gives an editor live lint diagnostics (the `ceradoc lint`
+    rule sets through the lint LSP channel), canonical formatting (the `ceradoc
+    fmt` semantics) and the section outline, for every supported syntax. See
+    link:/ceradoc/references/lsp/[Language Server] for the editor setup.
+
+    .Syntax
+    ----
+    ceradoc lsp
+    ----
+
+    .Examples
+    ----
+    # Start the server (what an editor's LSP client runs)
+    ceradoc lsp
+    ----
+
+    The other `ceradoc` subcommands are separate processes and never share this
+    stdio stream: the server exits on the `exit` notification, with status 1 when
+    `shutdown` was not requested first.
+
+    ---
+
+    === watch
+
+    Watch the files `GLOB...` matches and rebuild, on each save, only what the
+    save invalidated: the edited files plus every document that includes them,
+    transitively — the reparse set `Ceradoc::Incremental.plan` computes over the
+    SourceGraph include graph. Changes are detected by polling mtimes (stdlib
+    only, no filesystem events), and a burst of saves is debounced into one pass.
+    Each pass converts the reparse set with the `convert` code path, writes the
+    outputs under `--output-dir` and prints one line per rebuilt file. See
+    link:/ceradoc/references/watch-mode/[Watch Mode] for the incremental set, the
+    poll and the caveats.
+
+    .Syntax
+    ----
+    ceradoc watch GLOB... --to FORMAT [OPTIONS]
+    ----
+
+    .Arguments
+    [horizontal]
+    `GLOB...`:: Files to watch, as one or more globs
+
+    .Options
+    [horizontal]
+    `--to`, `-t FORMAT`:: Target format (required)
+    `--from`, `-f FORMAT`:: Source format (auto-detected from each extension)
+    `--output-dir DIR`:: Write each rebuilt file here, mirroring its source path relative to the watched set's root
+    `--lint`:: Lint each rebuilt file and print its diagnostics
+    `--fmt-check`:: Name rebuilt files that are not canonically formatted (never rewrites)
+    `--interval SECONDS`:: Seconds between mtime sweeps (default 0.5)
+    `--debounce SECONDS`:: Quiet window that ends a burst of saves (default 0.1)
+    `--once`:: Run a single cold pass and exit (CI / pre-commit)
+    `--fail-on SEVERITY`:: Lowest severity that fails `--once`: `error` (default for watch), `warning`, `info`, `hint` or `any`
+    `--resolve-includes`, `--no-resolve-includes`:: Resolve include directives inline (default: on)
+    `--missing_include POLICY`:: Policy for missing includes: `error` (default), `warn`, `silent`, `passthrough`
+    `--verbose`:: Enable verbose output
+
+    .Examples
+    ----
+    # Rebuild the docs tree into build/ as pages are saved
+    ceradoc watch 'docs/**/*.adoc' --to html --output-dir build
+
+    # Lint and report non-canonical pages without rewriting them
+    ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --lint --fmt-check
+
+    # CI / pre-commit: one cold pass, exit non-zero on a conversion failure,
+    # a non-canonical file, or a lint finding at or above --fail-on
+    ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --once --lint --fail-on error
+    ----
+
+    .Exit Codes
+    [horizontal]
+    `0`:: Success, or Ctrl-C (SIGINT)
+    `1`:: A conversion failed, a file is not canonically formatted under `--fmt-check`, a lint diagnostic is at or above `--fail-on` under `--once`, or an error
+
+    ---
+
+    === Bash Completion
+
+    Add to `~/.bashrc`:
+
+    [source,bash]
+    ----
+    eval "$(ceradoc completion bash)"
+    ----
+
+    === Zsh Completion
+
+    Add to `~/.zshrc`:
+
+    [source,bash]
+    ----
+    eval "$(ceradoc completion zsh)"
+    ----
+
+    == CI/CD Integration
+
+    === GitHub Actions
+
+    [source,yaml]
+    ----
+    name: Convert Docs
+    on: [push]
+
+    jobs:
+      convert:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - uses: ruby/setup-ruby@v1
+            with:
+              ruby-version: '3.3'
+          - run: gem install ceradoc
+          - run: |
+              for f in docs/*.adoc; do
+                ceradoc convert "$f" -o "build/${f%.adoc}.html"
+              done
+          - uses: actions/upload-artifact@v4
+            with:
+              name: html-docs
+              path: build/
+    ----
+
+    === GitLab CI
+
+    [source,yaml]
+    ----
+    convert-docs:
+      image: ruby:3.3
+      script:
+        - gem install ceradoc
+        - mkdir -p build
+        - find docs -name '*.adoc' -exec sh -c
+            'ceradoc convert "$1" -o "build/$(basename "${1%.adoc}").html"' _ {} \;
+      artifacts:
+        paths:
+          - build/
+    ----
+
+    === Makefile
+
+    [source,makefile]
+    ----
+    .SUFFIXES: .adoc .html .md
+
+    ADOC_FILES := $(wildcard docs/*.adoc)
+    HTML_FILES := $(patsubst %.adoc,build/%.html,$(ADOC_FILES))
+
+    all: $(HTML_FILES)
+
+    build/%.html: docs/%.adoc
+    	@mkdir -p build
+    	ceradoc convert $< -o $@
+
+    clean:
+    	rm -rf build/
+
+    .PHONY: all clean
+    ----
+
+    == Troubleshooting
+
+    === Common Errors
+
+    .File Not Found
+    ----
+    Error: File not found: document.adoc
+    ----
+    Check file path and current directory.
+
+    .Unsupported Format
+    ----
+    Error: Unsupported format: .xyz
+    ----
+    Use `ceradoc formats` to see supported formats.
+
+    .Parse Error
+    ----
+    Parse error at line 42, column 15:
+      |=== invalid table
+                  ^
+    ----
+    Check syntax in the input file.
+
+    .Validation Error
+    ----
+    Validation error: Missing required attribute 'title'
+    ----
+    Fix the document or use `--no-validate` to skip validation.
+
+    === Debugging
+
+    Use `--verbose` for detailed output:
+
+    [source,bash]
+    ----
+    ceradoc convert input.adoc -o output.html --verbose
+    ----
+
+    Check document structure:
+
+    [source,bash]
+    ----
+    ceradoc parse input.adoc --show-model
+    ----
+
+    === Getting Help
+
+    [source,bash]
+    ----
+    # General help
+    ceradoc --help
+
+    # Command-specific help
+    ceradoc convert --help
+    ceradoc parse --help
+
+    # Version info
+    ceradoc version --all
+    ----
+  note: 'a block attribute line left after a truncated listing leaves an unterminated block; the definition list attributes change on re-parse (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:block_attribute:model:section[3]/section[2]/paragraph[2]':
+  case: 'asciidoc:docs/_references/error-codes.adoc'
+  input: |
+    ---
+    title: Error Codes Reference
+    parent: References
+    nav_order: 41
+    ---
+
+    = Error Codes Reference
+
+    This document describes error classes, codes, and recovery strategies for Ceradoc.
+
+    == Error Class Hierarchy
+
+    .Ceradoc Error Hierarchy
+    [source]
+    ----
+    Ceradoc::Error < StandardError (root base class)
+    │
+    ├── Ceradoc::ParseError
+    │   └── Raised when document parsing fails
+    │
+    ├── Ceradoc::ValidationError
+    │   └── Raised when document validation fails
+    │
+    ├── Ceradoc::TransformationError
+    │   └── Raised when model transformation fails
+    │
+    ├── Ceradoc::UnsupportedFormatError
+    │   └── Raised for unknown format requests
+    │
+    ├── Ceradoc::ConfigurationError
+    │   └── Raised for configuration issues
+    │
+    ├── Ceradoc::AsciiDoc::Error
+    │   ├── Ceradoc::AsciiDoc::ParseError
+    │   └── Ceradoc::AsciiDoc::Model::Serialization::Errors::AsciidocError
+    │       ├── ParseError
+    │       ├── MappingError
+    │       ├── ValidationError
+    │       └── SerializationError
+    │
+    ├── Ceradoc::Html::Error
+    │   ├── UnknownTagError
+    │   └── InvalidConfigurationError
+    │
+    ├── Ceradoc::Html::ConverterBase::ValidationError
+    ├── Ceradoc::Html::ConverterBase::UnsupportedDocumentError
+    │
+    └── Ceradoc::Markdown::Error
+        ├── ParseError
+        ├── SerializationError
+        ├── UnsupportedFeatureError
+        └── TransformationError
+    ----
+
+    == Base Error Classes
+
+    === Ceradoc::Error
+
+    The root error class for all Ceradoc errors.
+
+    [source,ruby]
+    ----
+    begin
+      # Ceradoc operations
+    rescue Ceradoc::Error => e
+      puts "Ceradoc error: #{e.message}"
+    end
+    ----
+
+    .Attributes
+    [horizontal]
+    `message`:: `String` - Error message
+
+    === Ceradoc::ParseError
+
+    Raised when document parsing fails.
+
+    [source,ruby]
+    ----
+    class Ceradoc::ParseError < Ceradoc::Error
+      attr_reader :line      # Integer - Line number where error occurred
+      attr_reader :column     # Integer - Column number where error occurred
+      attr_reader :source     # String - Source text snippet
+      attr_reader :suggestion # String - Suggested fix (optional)
+    end
+    ----
+
+    .Example
+    [source,ruby]
+    ----
+    begin
+      doc = Ceradoc.parse(invalid_input, format: :asciidoc, strict: true)
+    rescue Ceradoc::ParseError => e
+      puts "Parse error at line #{e.line}, column #{e.column}"
+      puts "Source: #{e.source}"
+      puts "Suggestion: #{e.suggestion}" if e.suggestion
+    end
+    ----
+
+    === Ceradoc::ValidationError
+
+    Raised when document validation fails against a schema.
+
+    [source,ruby]
+    ----
+    class Ceradoc::ValidationError < Ceradoc::Error
+      attr_reader :errors    # Array<ValidationError> - List of errors
+      attr_reader :path      # String - Path to invalid element
+      attr_reader :expected   # String - Expected value/type
+      attr_reader :actual     # Object - Actual value found
+    end
+    ----
+
+    .Example
+    [source,ruby]
+    ----
+    begin
+      result = schema.validate(document)
+      raise result.to_error unless result.valid?
+    rescue Ceradoc::ValidationError => e
+      e.errors.each do |err|
+        puts "#{err.path}: #{err.message}"
+        puts "  Expected: #{err.expected}"
+        puts "  Actual: #{err.actual}"
+      end
+    end
+    ----
+
+    === Ceradoc::UnsupportedFormatError
+
+    Raised when requesting an unsupported format.
+
+    [source,ruby]
+    ----
+    class Ceradoc::UnsupportedFormatError < Ceradoc::Error
+      attr_reader :format    # Symbol - The requested format
+      attr_reader :supported # Array<Symbol> - List of supported formats
+    end
+    ----
+
+    .Example
+    [source,ruby]
+    ----
+    begin
+      Ceradoc.convert(input, from: :asciidoc, to: :pdf)
+    rescue Ceradoc::UnsupportedFormatError => e
+      puts "Format '#{e.format}' is not supported"
+      puts "Supported formats: #{e.supported.join(', ')}"
+    end
+    ----
+
+    == AsciiDoc Errors
+
+    === Ceradoc::AsciiDoc::Error
+
+    Base error for AsciiDoc-specific errors.
+
+    [source,ruby]
+    ----
+    begin
+      doc = Ceradoc::AsciiDoc.parse(input)
+    rescue Ceradoc::AsciiDoc::Error => e
+      puts "AsciiDoc error: #{e.message}"
+    end
+    ----
+
+    === Ceradoc::AsciiDoc::ParseError
+
+    Raised during AsciiDoc parsing.
+
+    .Common Causes
+    - Invalid block delimiters
+    - Malformed tables
+    - Unclosed inline formatting
+    - Invalid attribute syntax
+    [source,ruby]
+
+    .Example Error Message
+    ----
+    Parse error at line 42, column 15:
+      |=== invalid table
+                  ^
+    Expected: cell delimiter after format specification
+    Suggestion: Check table cell formatting
+    ----
+
+    == HTML Errors
+
+    === Ceradoc::Html::Error
+
+    Base error for HTML-related errors.
+
+    === Ceradoc::Html::UnknownTagError
+
+    Raised when encountering unsupported HTML tags.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Html::UnknownTagError < Ceradoc::Html::Error
+      attr_reader :tag_name # String - The unknown tag
+      attr_reader :position  # Integer - Position in document
+    end
+    ----
+
+    .Example
+    [source,ruby]
+    ----
+    begin
+      doc = Ceradoc.parse(html_input, format: :html)
+    rescue Ceradoc::Html::UnknownTagError => e
+      puts "Unknown tag: <#{e.tag_name}> at position #{e.position}"
+    end
+    ----
+
+    === Ceradoc::Html::InvalidConfigurationError
+
+    Raised for invalid HTML converter configuration.
+
+    [source,ruby]
+    ----
+    begin
+      Ceradoc::Html.serialize(doc, theme: :nonexistent)
+    rescue Ceradoc::Html::InvalidConfigurationError => e
+      puts "Invalid configuration: #{e.message}"
+    end
+    ----
+
+    == Markdown Errors
+
+    === Ceradoc::Markdown::Error
+
+    Base error for Markdown-specific errors.
+
+    === Ceradoc::Markdown::ParseError
+
+    Raised during Markdown parsing.
+
+    .Common Causes
+    - Invalid link syntax
+    - Unclosed code fences
+    - Malformed tables
+    - Invalid emphasis markers
+
+    === Ceradoc::Markdown::UnsupportedFeatureError
+
+    Raised when using unsupported Markdown features.
+
+    [source,ruby]
+    ----
+    class Ceradoc::Markdown::UnsupportedFeatureError < Ceradoc::Markdown::Error
+      attr_reader :feature # String - The unsupported feature
+    end
+    ----
+
+    .Example
+    [source,ruby]
+    ----
+    begin
+      doc = Ceradoc.parse(markdown_with_math, format: :markdown)
+    rescue Ceradoc::Markdown::UnsupportedFeatureError => e
+      puts "Feature '#{e.feature}' is not supported in Markdown"
+    end
+    ----
+
+    == Error Message Format
+
+    === Standard Format
+
+    All error messages follow this format:
+
+    ----
+    [ERROR_TYPE] Error at line X, column Y:
+      Source line content here
+           ^-- Indicator
+    Message: Description of the error
+    Suggestion: How to fix it (if available)
+    ----
+
+    === Example Parse Error
+
+    ----
+    [PARSE_ERROR] Error at line 15, column 8:
+      | Cell 1 | Cell 2 | Cell 3
+              ^
+    Expected: cell delimiter '|'
+    Message: Unexpected content in table cell
+    Suggestion: Ensure cells are separated by '|'
+    ----
+
+    == Error Recovery Strategies
+
+    === Graceful Degradation
+
+    [source,ruby]
+    ----
+    begin
+      doc = Ceradoc.parse(input, format: :asciidoc, strict: true)
+    rescue Ceradoc::ParseError => e
+      # Try parsing in non-strict mode
+      doc = Ceradoc.parse(input, format: :asciidoc, strict: false)
+      warn "Parsed with errors: #{e.message}"
+    end
+    ----
+
+    === Validation with Fallback
+
+    [source,ruby]
+    ----
+    result = schema.validate(document)
+    unless result.valid?
+      # Log errors but continue
+      result.errors.each { |e| logger.warn("Validation: #{e.message}") }
+
+      # Use document anyway if errors are not critical
+      document = result.document if result.errors.none?(&:critical?)
+    end
+    ----
+
+    === Format Detection
+
+    [source,ruby]
+    ----
+    def safe_convert(input, to:)
+      # Try to detect format
+      format = detect_format(input)
+
+      begin
+        Ceradoc.convert(input, from: format, to: to)
+      rescue Ceradoc::UnsupportedFormatError => e
+        # Fall back to AsciiDoc
+        Ceradoc.convert(input, from: :asciidoc, to: to)
+      end
+    end
+    ----
+
+    == Debugging Tips
+
+    === Enable Debug Mode
+
+    [source,ruby]
+    ----
+    # Enable verbose error output
+    Ceradoc.debug = true
+
+    # Or via environment variable
+    ENV['CERADOC_DEBUG'] = 'true'
+    ----
+
+    === Capture Full Error Context
+
+    [source,ruby]
+    ----
+    begin
+      doc = Ceradoc.parse(input, format: :asciidoc)
+    rescue Ceradoc::ParseError => e
+      puts "Error: #{e.class}"
+      puts "Message: #{e.message}"
+      puts "Location: line #{e.line}, column #{e.column}"
+      puts "Source: #{e.source}" if e.respond_to?(:source)
+      puts "Backtrace:"
+      puts e.backtrace.first(5).join("\n")
+    end
+    ----
+
+    === Log Errors for Analysis
+
+    [source,ruby]
+    ----
+    require 'logger'
+
+    logger = Logger.new('ceradoc_errors.log')
+
+    begin
+      result = Ceradoc.parse(input, format: format)
+    rescue Ceradoc::Error => e
+      logger.error({
+        error_class: e.class.name,
+        message: e.message,
+        input_length: input.length,
+        format: format,
+        backtrace: e.backtrace
+      }.to_json)
+      raise
+    end
+    ----
+
+    == Common Error Scenarios
+
+    === Table Parsing Errors
+
+    | Error | Cause | Solution |
+    |-------|-------|----------|
+    | Unclosed table | Missing `\|===` | Add closing delimiter |
+    | Invalid cell format | Wrong format spec | Check colspan/rowspan syntax |
+    | Missing delimiter | No cell separator | Add `\|` between cells |
+
+    === List Parsing Errors
+
+    | Error | Cause | Solution |
+    |-------|-------|----------|
+    | Invalid nesting | Wrong indentation | Check list level markers |
+    | Unclosed continuation | Missing content | Add content after `+` |
+    | Mixed markers | Inconsistent markers | Use consistent list markers |
+
+    === Inline Formatting Errors
+
+    | Error | Cause | Solution |
+    |-------|-------|----------|
+    | Unclosed emphasis | Missing closing marker | Add closing `_` or `*` |
+    | Invalid link | Missing URL | Add URL in `[]` or `()` |
+    | Nested formatting | Conflicting markers | Check nesting rules |
+
+    == Exit Codes (CLI)
+
+    | Code | Meaning | Recovery |
+    |------|---------|----------|
+    | 0 | Success | - |
+    | 1 | General error | Check error message |
+    | 2 | Parse error | Fix input syntax |
+    | 3 | Validation error | Fix validation issues |
+    | 4 | Unsupported format | Use supported format |
+    | 5 | File not found | Check file path |
+    | 6 | Configuration error | Check config file |
+    | 7 | Permission denied | Check file permissions |
+
+    == Reporting Errors
+
+    When reporting errors, include:
+
+    1. **Error class and message** - From the exception
+    2. **Input that caused the error** - Minimal reproducible example
+    3. **Expected behavior** - What should have happened
+    4. **Environment** - Ruby version, Ceradoc version
+
+    [source,ruby]
+    ----
+    # Generate error report
+    def error_report(error, input)
+      <<~REPORT
+        Error Class: #{error.class}
+        Message: #{error.message}
+        Location: line #{error.line}, column #{error.column}
+        Ruby: #{RUBY_VERSION}
+        Ceradoc: #{Ceradoc::VERSION}
+
+        Input (first 500 chars):
+        #{input[0, 500]}
+      REPORT
+    end
+    ----
+  note: 'a dangling attribute line merges a paragraph title into the source block at re-parse (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:delete_line:model:section[4]/paragraph[21]':
+  case: 'asciidoc:docs/_references/extension-points.adoc'
+  input: |
+    ---
+    title: Extension Points
+    parent: References
+    nav_order: 4
+    ---
+
+    = Extension Points Reference
+
+    == Purpose
+
+    Complete reference for extending Ceradoc with custom elements, parsers, serializers, and schemas.
+
+    == Extension Architecture
+
+    Ceradoc's extension architecture allows you to:
+
+    * Add custom block types
+    * Add custom inline elements
+    * Create custom serializers
+    * Define custom schemas
+    * Extend the parser
+
+    == Element Registry
+
+    The ElementRegistry maps Model classes to their serializers.
+
+    === Registering Elements
+
+    [source,ruby]
+    ----
+    Ceradoc::Output::Adoc::ElementRegistry.register(
+      Ceradoc::Model::Block::CustomBlock,
+      Ceradoc::Output::Adoc::Serializers::Block::CustomBlockSerializer
+    )
+    ----
+
+    === Querying Registry
+
+    [source,ruby]
+    ----
+    # Check if a serializer exists
+    serializer = Ceradoc::Output::Adoc::ElementRegistry[Ceradoc::Model::Block::Quote]
+
+    # List all registered serializers
+    Ceradoc::Output::Adoc::ElementRegistry.each do |klass, serializer|
+      puts "#{klass} => #{serializer}"
+    end
+    ----
+
+    == Custom Block Types
+
+    ### Block Class Definition
+
+    [source,ruby]
+    ----
+    module Ceradoc
+      module Model
+        module Block
+          class CustomBlock < Core
+            attribute :custom_attr, :string
+            attribute :lines, :array, default: -> { [] }
+          end
+        end
+      end
+    end
+    ----
+
+    **Required Attributes:**
+
+    * `delimiter_char` (String) - Character for block delimiters
+    * `delimiter_len` (Integer) - Length of delimiter line
+
+    **Custom Attributes:**
+
+    Any attributes your block needs.
+
+    ### Block Serializer Definition
+
+    [source,ruby]
+    ----
+    module Ceradoc
+      module Output
+        module Adoc
+          module Serializers
+            module Block
+              class CustomBlockSerializer < Core
+                def serialize_to_adoc
+                  parts = []
+                  parts << @model.gen_delimiter << "\n"
+                  parts << @model.gen_title
+                  parts << @model.gen_attributes
+                  parts << @model.gen_lines
+                  parts << @model.gen_delimiter << "\n"
+                  parts.join
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+    ----
+
+    **Required Methods:**
+
+    * `serialize_to_adoc` - Return AsciiDoc string representation
+
+    **Helper Methods (inherited from Core):**
+
+    * `gen_delimiter` - Generate delimiter line
+    * `gen_title` - Generate title line
+    * `gen_attributes` - Generate attribute lines
+    * `gen_lines` - Generate content lines
+
+    ## Custom Inline Elements
+
+    ### Inline Class Definition
+
+    [source,ruby]
+    ----
+    module Ceradoc
+      module Model
+            module Inline
+              class CustomInline < Base
+                attribute :text, :string
+                attribute :custom_attr, :string
+              end
+            end
+      end
+    end
+    ----
+
+    ### Inline Serializer Definition
+
+    [source,ruby]
+    ----
+    module Ceradoc
+      module Output
+        module Adoc
+          module Serializers
+            module Inline
+              class CustomInlineSerializer
+                def initialize(model)
+                  @model = model
+                end
+
+                def serialize_to_adoc
+                  # Return AsciiDoc representation
+                  "##{@model.text}#"
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+    ----
+
+    ## Custom Serializers
+
+    ### Serializer Interface
+
+    All serializers must implement:
+
+    [source,ruby]
+    ----
+    class CustomSerializer
+      def initialize(model)
+        @model = model
+      end
+
+      def serialize_to_adoc
+        # Return String
+      end
+    end
+    ----
+
+    ### Serializer Base Classes
+
+    [source,ruby]
+    ----
+    # Block serializer base
+    Ceradoc::Output::Adoc::Serializers::Block::Core
+
+    # Inline serializer base
+    Ceradoc::Output::Adoc::Serializers::Inline::Base
+
+    # Section serializer base
+    Ceradoc::Output::Adoc::Serializers::Section
+    ----
+
+    ## Custom Schemas
+
+    ### Schema Class Definition
+
+    [source,ruby]
+    ----
+    module Ceradoc
+      module Schema
+        class CustomSchema < Schema
+          def schema_name
+            :custom
+          end
+
+          def default_attributes
+            {
+              "doctype" => "custom",
+              "version" => "1.0"
+            }
+          end
+
+          def parsing_rules
+            {
+              custom_element: ->(node) { parse_custom(node) }
+            }
+          end
+
+          def serialization_rules
+            {
+              custom_element: ->(model) { serialize_custom(model) }
+            }
+          end
+
+          def validate_document(doc)
+            # Validation logic
+          end
+        end
+      end
+    end
+    ----
+
+    ### Schema Methods
+
+    **Required:**
+
+    * `schema_name` - Return symbol identifying the schema
+
+    **Optional:**
+
+    * `default_attributes` - Hash of default document attributes
+    * `parsing_rules` - Hash of parsing rule procs
+    * `serialization_rules` - Hash of serialization rule procs
+    * `validate_document(doc)` - Validate document structure
+    * `pre_parse(input)` - Transform input before parsing
+    * `post_serialize(output)` - Transform output after serialization
+
+    ### Schema Registration
+
+    [source,ruby]
+    ----
+    Ceradoc::Schema.register(:custom, Ceradoc::Schema::CustomSchema)
+    ----
+
+    ## Parser Extensions
+
+    ### Parser Rule Definition
+
+    [source,ruby]
+    ----
+    module Ceradoc
+      class Parser
+        class AsciiDoc
+          # Add custom rule
+          rule(:custom_block) do
+            # Parslet parsing expression
+            str('!!!').repeat(4) >> space?
+          end
+        end
+      end
+    end
+    ----
+
+    ### Transformer Rule Definition
+
+    [source,ruby]
+    ----
+    module Ceradoc
+      class Transformer
+        class CustomBlockTransformer
+          def self.transform(ast_node)
+            Ceradoc::Model::Block::CustomBlock.new(
+              lines: ast_node[:lines],
+              attributes: transform_attributes(ast_node[:attributes])
+            )
+          end
+        end
+      end
+    end
+    ----
+
+    ### Register Transformer
+
+    [source,ruby]
+    Ceradoc::TransformerRouter.register(
+      :custom_block,
+      Ceradoc::Transformer::CustomBlockTransformer
+    )
+    ----
+
+    ## Plugin System
+
+    ### Creating Plugins
+
+    [source,ruby]
+    ----
+    module CeradocPlugin
+      class MyCustomBlock < Ceradoc::Model::Block::Core
+        attribute :my_attr, :string
+      end
+
+      class MyCustomBlockSerializer
+        def initialize(model)
+          @model = model
+        end
+
+        def serialize_to_adoc
+          "!!!\n#{@model.my_attr}\n!!!\n"
+        end
+      end
+    end
+
+    # Register plugin
+    Ceradoc::Plugin.register do |plugin|
+      plugin.block :my_custom_block,
+                  class: CeradocPlugin::MyCustomBlock,
+                  serializer: CeradocPlugin::MyCustomBlockSerializer
+    end
+    ----
+
+    ## Extension Hooks
+
+    === Before Parse Hook
+
+    [source,ruby]
+    ----
+    Ceradoc.config.before_parse do |input, options|
+      # Transform input before parsing
+      input.gsub(/custom/, "replaced")
+    end
+    ----
+
+    === After Parse Hook
+
+    [source,ruby]
+    ----
+    Ceradoc.config.after_parse do |document, options|
+      # Transform document after parsing
+      document.header.title = document.header.title.upcase
+    end
+    ----
+
+    === Before Serialize Hook
+
+    [source,ruby]
+    ----
+    Ceradoc.config.before_serialize do |model, options|
+      # Transform model before serialization
+    end
+    ----
+
+    === After Serialize Hook
+
+    [source,ruby]
+    ----
+    Ceradoc.config.after_serialize do |output, options|
+      # Transform output after serialization
+      output.gsub(/<[^>]+>/, "") # Remove HTML tags
+    end
+    ----
+
+    ## Extension Best Practices
+
+    ### 1. Namespace Your Extensions
+
+    [source,ruby]
+    ----
+    # Good
+    module MyProject
+      module CeradocExtensions
+        class CustomBlock < Ceradoc::Model::Block::Core
+        end
+      end
+    end
+
+    # Avoid
+    class CustomBlock < Ceradoc::Model::Block::Core
+    end
+    ----
+
+    ### 2. Use Inheritance Properly
+
+    [source,ruby]
+    ----
+    # Good: Inherit from appropriate base
+    class MyBlock < Ceradoc::Model::Block::Core
+    end
+
+    class MyInline < Ceradoc::Model::Inline::Base
+    end
+
+    # Avoid: Don't inherit from unrelated classes
+    class MyBlock < Ceradoc::Model::Inline::Base  # Wrong!
+    ----
+
+    ### 3. Register Serializers
+
+    [source,ruby]
+    ----
+    # Always register after defining both class and serializer
+    class MyBlock < Ceradoc::Model::Block::Core
+    end
+
+    class MyBlockSerializer
+      def serialize_to_adoc
+        "..."
+      end
+    end
+
+    # Register after both are defined
+    Ceradoc::Output::Adoc::ElementRegistry.register(
+      MyBlock,
+      MyBlockSerializer
+    )
+    ----
+
+    ### 4. Handle Errors Gracefully
+
+    [source,ruby]
+    ----
+    class MySerializer
+      def serialize_to_adoc
+        begin
+          generate_output
+        rescue StandardError => e
+          raise Ceradoc::SerializationError, "Failed to serialize: #{e.message}"
+        end
+      end
+    end
+    ----
+
+    ## Extension Testing
+
+    ### Test Custom Elements
+
+    [source,ruby]
+    ----
+    require 'ceradoc'
+    require 'my_extensions'
+
+    RSpec.describe MyCustomBlock do
+      it "serializes correctly" do
+        block = MyCustomBlock.new
+        block.my_attr = "test"
+
+        expect(block.to_adoc).to include("test")
+      end
+    end
+    ----
+
+    ## Extension Distribution
+
+    ### Gem Structure
+
+    [source,text]
+    ----
+    my-ceradoc-extension/
+      lib/
+        my-ceradoc-extension.rb
+        my-ceradoc-extension/
+          version.rb
+          custom_block.rb
+          custom_serializer.rb
+      spec/
+        spec_helper.rb
+        custom_block_spec.rb
+      my-ceradoc-extension.gemspec
+      README.md
+    ----
+
+    ### Entry Point
+
+    [source,ruby]
+    ----
+    # lib/my-ceradoc-extension.rb
+    require 'ceradoc'
+    require 'my-ceradoc-extension/version'
+    require 'my-ceradoc-extension/custom_block'
+    require 'my-ceradoc-extension/custom_serializer'
+
+    module MyCeradocExtension
+      class Railtie < Rails::Railtie
+        # Auto-register if Rails
+      end
+    end
+
+    # Register extension
+    Ceradoc::Output::Adoc::ElementRegistry.register(
+      MyCeradocExtension::CustomBlock,
+      MyCeradocExtension::CustomBlockSerializer
+    )
+    ----
+
+    ## Related Documentation
+
+    * link:/ceradoc/guides/custom-blocks[Custom Blocks Guide] - Creating custom blocks
+    * link:/ceradoc/guides/custom-inline[Custom Inline Guide] - Creating inline elements
+    * link:/ceradoc/guides/schema-system[Schema System Guide] - Creating schemas
+    * link:/ceradoc/pages/architecture[Architecture] - Extension architecture
+
+    ## Bibliography
+
+    * https://github.com/ceradoc/ceradoc/tree/main/lib/ceradoc/output/adoc/element_registry.rb[ElementRegistry Source]
+    * https://github.com/lutaml/lutaml[lutaml documentation]
+  note: 'a deleted line leaves an unterminated listing; the # of code comments is dropped on re-parse (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'asciidoc:model_changed:truncate_block:model:section[13]/paragraph[1]':
+  case: 'asciidoc:docs/_references/feature-matrix.adoc'
+  input: |
+    ---
+    title: Feature Support Matrix
+    parent: References
+    nav_order: 40
+    ---
+
+    = Feature Support Matrix
+
+    This document shows feature support across Ceradoc's supported formats. A
+    default load registers twelve formats: AsciiDoc, Markdown, HTML, DOCX, CHAM,
+    LaTeX, reStructuredText, Selagraph, ODT, OSCAL, Mirror JSON and Mirror YAML.
+
+    The syntax semantics of each format are specified at
+    https://www.ceradoc.org/docs/ — seven specifications:
+    the generic document model, the superset principle, and one superset
+    specification each for AsciiDoc, Markdown, LaTeX, reStructuredText and
+    Selagraph. This matrix records only what the implementation supports.
+
+    == Runtimes
+
+    The engine — parsing, inflation, CoreModel transformation and serialization —
+    is implemented once in Rust and bound from each runtime under the same
+    contract. All four runtimes share the same `.parg` grammars and the same
+    CoreModel.
+
+    [%header,cols="1,2,1,2,2"]
+    |===
+    |Runtime |Package |Version |Engine or binding |Installed from
+
+    |Ruby
+    |`ceradoc` on RubyGems
+    |3.0.26
+    |Binding, plus the library and CLI
+    |`gem install ceradoc`
+
+    |Rust
+    |`ceradoc` on crates.io
+    |0.1.3
+    |The engine itself: sealed-PARG engine, typed IR, CoreModel transforms and serializers
+    |`cargo add ceradoc`
+
+    |Python
+    |`ceradoc` on PyPI
+    |0.1.3
+    |pyo3 binding of the Rust crate
+    |`pip install ceradoc`
+
+    |TypeScript and JavaScript
+    |`ceradoc` on npm
+    |0.1.2
+    |wasm-bindgen binding of the Rust crate
+    |`npm install ceradoc`
+    |===
+
+    The Ruby gem loads the native Rust engine by default; `CERADOC_NATIVE=0`
+    selects the pure-Ruby fallback lane.
+
+    == Format Support Overview
+
+    [%header,cols="3,^1,^1,^1"]
+    |===
+    |Format |Parse |Serialize |Round-trip
+
+    |AsciiDoc (`.adoc`, `.asciidoc`) |✓ |✓ |✓
+    |Markdown (`.md`, `.markdown`, `.mdown`, `.mkd`) |✓ |✓ |✓
+    |HTML (`.html`, `.htm`) |✓ |✓ |Partial
+    |DOCX (`.docx`) |✓ |✓ |Partial
+    |CHAM (`.cham`, `.cham.md`, `.cham.adoc`) |✓ |✓ |✓
+    |LaTeX (`.tex`, `.latex`) |✓ |✓ |Partial
+    |reStructuredText (`.rst`) |✓ |✓ |Partial
+    |Selagraph (`.sel`) |✓ |✓ |Partial
+    |ODT (`.odt`) |✓ |- |-
+    |OSCAL (YAML/JSON/XML) |- |✓ |-
+    |Mirror JSON (`.mirror.json`) |- |✓ |-
+    |Mirror YAML (`.mirror.yaml`, `.mirror.yml`) |- |✓ |-
+    |===
+
+    NOTE: Mirror JSON/YAML are output formats; read a Mirror document with
+    `Ceradoc::Mirror.from_hash` directly. ODT is input-only. HTML rendering uses
+    Liquid and runs on the main Ractor only; HTML parsing and every text-format
+    conversion work in any Ractor.
+
+    == Parse Lanes
+
+    Every text format is defined by one `.parg` grammar in `ceradoc/grammar/`,
+    compiled into a checksum-sealed artifact, plus a typed per-element model.
+    What differs between formats is the lane that runs the artifact.
+
+    [%header,cols="2,2,3"]
+    |===
+    |Lane |Formats |What runs
+
+    |Native engine with declarative bindings
+    |AsciiDoc, Markdown
+    |`Ceradoc::Native::Engine` loads the artifact, and the `model_bindings` table embedded in it inflates raw-tree nodes straight into model classes. Each format declares a `NATIVE_LAYER_REGISTRATION` beside its `FORMAT_REGISTRATION`, so the native materializer is format-agnostic: adding a layer is adding a declaration, not editing the materializer.
+
+    |Native engine, hub transform and serializer
+    |LaTeX, Selagraph, reStructuredText
+    |Each artifact carries a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex`, `selagraph` and `rst`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector. Each lane's transform dispatches through the correspondence table the Ruby transformer reads, so the class-to-hook pairing is declared once.
+
+    |Native engine, parse and bindings only
+    |CHAM
+    |This parses through the Parsanol artifact and a Ruby tree builder. The `via:` hooks the declarative lane needs live in the `ceradoc-rs` crate; the CoreModel transform and serializer are engine work still to land.
+    |===
+
+    CHAM therefore keeps the shape LaTeX, reStructuredText and Selagraph had
+    before their hub lanes landed — a structural grammar, a typed model, one
+    `ToCoreModel` and one `FromCoreModel` — and conversion to any other format is
+    generic through CoreModel.
+
+    == Native-language Markup
+
+    Ceradoc accepts native-language markup through input normalization profiles.
+    Pass `markup_profile: :cjk` to parse/convert CHAM, AsciiDoc, or Markdown input
+    written with CJK punctuation, emphasis, quotation, and layout conventions; the
+    normalizer maps them to Ceradoc's canonical markup before parsing. Output stays
+    in Ceradoc's canonical form.
+
+    The profile is implemented per format: CHAM, AsciiDoc and Markdown take a
+    `markup_profile`, and the other text formats do not.
+
+    == Selagraph Modes
+
+    Selagraph is a model-authoring language with two modes. A document states the
+    mode in a preamble directive; absent the directive the document is `markup`,
+    so every existing document stays valid and inert.
+
+    [%header,cols="1,3"]
+    |===
+    |Mode |What the document is
+
+    |`markup` (default)
+    |A declarative document syntax. `{`, `(` and the tilde sigils are literal text; nothing evaluates and the document round-trips unchanged.
+
+    |`interpretive`
+    |Also a program: a vocabulary can be authored in the document, `{ … }` is an expression, `rule` blocks derive content and `assert` statements check the document against itself.
+    |===
+
+    `Ceradoc::Selagraph.evaluate(document_or_text, modules:, options:)` runs an
+    interpretive document and returns a result with the derived document, the
+    diagnostics raised on the way, and the outcome of every `assert`. A `markup`
+    document is returned untouched. Evaluation is a pure function of
+    `(document, modules, options)` — no clock, no filesystem, no randomness — so
+    it is repeatable and runs in any Ractor.
+
+    === Interpretive mode, implemented
+
+    * *Authored vocabulary* — `module <name> { type … extends … { requires: …,
+      allows: […], title: … }  meta … { field: primitive }  fn …(params) ->
+      result }`. A declared module is imported with the existing `use`, its types
+      qualify as `<module>.<type>`, and a declared type is the schema a typed
+      section is checked against (title, required slots, allowed content, along
+      the inheritance chain). Diagnostics report the violation.
+    * *Evaluation* — `{ … }` is an expression over a node | list | scalar result
+      algebra: path steps, the axes `this`, `parent`, `root`, `doc`, `types` and
+      `modules`, predicates (`sections[type ~= "*.clause"]`, with `*` and `?`
+      globs), comparisons, `and`/`or`/`not`, `for … in … where … { … }`
+      comprehensions and the built-ins `count`, `join`, `text`, `entry`,
+      `section` and `model.describe`. An unresolved path yields an empty value
+      plus a diagnostic, never silent data loss.
+    * *Contexts* — an explicit immutable stack, document → module → section →
+      block → annotation. `this` is the innermost frame, `parent` the node
+      outside it, and name resolution is lexical, innermost frame outward.
+    * *Introspection* — `types.available`, `modules.loaded`, `this.path`,
+      `this.type` and `model.describe(<type>)`.
+    * *Rules* — `rule name { for s in … where … { … } }` splices its product
+      after the rule as if authored, in declaration order, re-derived to a
+      fixpoint. Recursion is bounded: a rule's `depth: <n>` slot states its own
+      bound, the `max_depth` option (default `8`) bounds the whole evaluation,
+      and a bound that stopped further derivation is reported as a diagnostic.
+    * *Conformance* — `assert <expression>` is evaluated; a failure names the
+      assertion (`assertion failed: <expression>`).
+    * *Round trip* — the program is the document: a mode directive, a module,
+      a rule and an assert all serialize back to the source spelling and survive
+      CoreModel.
+
+    === Interpretive mode, not implemented
+
+    * *LML import* — importing an LML vocabulary into Selagraph is engine work
+      and is tracked in `ceradoc/ceradoc-rs#33`.
+    * *`rice.sel` modernization* — the corpus document still uses the
+      pre-module form and is tracked in `ceradoc-ruby#635`.
+    * *Function bodies* — `fn` declares a signature only; a call to a declared
+      function reports an unknown function rather than invoking a body.
+    * *Call arguments* — an argument on a method call (`from: this.foreword`) is
+      carried as written and is not evaluated; an interpolation `{ … }` is.
+    * *Driving `Validation` and `Lint` from a declared module* — the declared
+      type check runs in `Selagraph.evaluate`; the generic `Validation` and
+      `Lint` subsystems are not yet driven from a module.
+
+    == Document Structure Features
+
+    [%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+    |===
+    |Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+    |Document title |✓ |✓ |✓ |✓ |✓ |✓ |✓ |DOCX: first H1 extracted; LaTeX: `\title`; RST: the title is a section adornment used once
+    |Sections (1-5) |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: `chapter` to `paragraph`; RST: adornment levels; Selagraph: `~~` runs
+    |Author metadata |✓ |Partial |✓ |- |✓ |✓ |✓ |LaTeX: `\author`; RST: docinfo field list; Selagraph: metadata block
+    |Revision info |✓ |- |- |- |- |- |- |AsciiDoc only; `\date` and docinfo fields travel as metadata, not as a revision
+    |Document attributes |✓ |Partial |- |- |✓ |✓ |✓ |LaTeX: `\documentclass`, `\author`, `\date` as metadata entries
+    |Custom IDs |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: `\label`; RST: an internal target anchors the block after it; Selagraph: `[[id]]`
+    |Roles/classes |✓ |Partial |✓ |- |- |✓ |✓ |RST: an interpreted-text role travels as an element attribute; Selagraph: role spans and block attributes
+    |===
+
+    == Block Elements
+
+    [%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+    |===
+    |Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+    |Paragraphs |✓ |✓ |✓ |✓ |✓ |✓ |✓ |
+    |Code blocks (fenced) |✓ |✓ |✓ |✓ |✓ |✓ |✓ |DOCX: style detection; LaTeX: `verbatim`, `lstlisting`; RST: literal block; Selagraph: `[source]` with a fence
+    |Code blocks (indented) |✓ |✓ |✓ |- |- |- |- |An indented RST body is a block quote, not code
+    |Quote blocks |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: `quote`, `quotation`; Selagraph: `[quote]` with a fence
+    |Example blocks |✓ |- |- |- |- |- |- |AsciiDoc only
+    |Sidebar blocks |✓ |- |- |- |- |- |- |AsciiDoc only
+    |Pass blocks |✓ |- |- |- |✓ |✓ |✓ |LaTeX: an unmodelled environment is carried verbatim; RST: a raw directive, an external target, a substitution definition; Selagraph: an insertion or a frame statement
+    |Literal blocks |✓ |✓ |✓ |✓ |✓ |✓ |✓ |Preformatted
+    |Open blocks |✓ |- |- |- |- |✓ |✓ |RST: an unmodelled directive; Selagraph: a fence with a body
+    |Admonitions |✓ |Partial |✓ |- |- |✓ |✓ |NOTE, TIP, WARNING, etc.; RST admonition directives map onto the annotation block
+    |Thematic breaks |✓ |✓ |✓ |✓ |- |✓ |- |DOCX: section breaks; RST: transition
+    |Math (OMML) |- |- |- |✓ |✓ |- |✓ |DOCX reads OMML via Plurimath; LaTeX and Selagraph carry math natively as a stem block
+    |===
+
+    == List Features
+
+    [%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+    |===
+    |Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+    |Unordered lists |✓ |✓ |✓ |✓ |✓ |✓ |✓ |DOCX: bullet numbering
+    |Ordered lists |✓ |✓ |✓ |✓ |✓ |✓ |✓ |DOCX: decimal numbering
+    |Definition lists |✓ |✓ |✓ |- |✓ |✓ |✓ |LaTeX: a `description` environment
+    |Nested lists |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: a list nested inside an item is read into the canonical nested-list slot and written back as its own environment
+    |List continuation |✓ |- |- |- |- |- |- |Attach blocks to items
+    |Checklists |- |✓ |✓ |- |- |- |- |Task lists (GFM)
+    |Custom markers |✓ |- |- |- |✓ |✓ |✓ |LaTeX: the `\item` label becomes the item marker; RST: bullet and enumerated markers
+    |===
+
+    == Table Features
+
+    [%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+    |===
+    |Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+    |Basic tables |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: `tabular`, `longtable`; RST: grid and simple tables; Selagraph: PSV
+    |Header rows |✓ |✓ |✓ |✓ |- |✓ |✓ |Selagraph: the `h` cell style
+    |Cell alignment |✓ |Partial |✓ |✓ |Partial |- |✓ |LaTeX: the `tabular` preamble is kept as `cols`; Selagraph: the `^`, `<`, `>` cell specifiers
+    |Colspan |✓ |- |✓ |✓ |- |✓ |✓ |Selagraph: the `+` span
+    |Rowspan |✓ |- |✓ |✓ |- |- |✓ |Selagraph: the `.` span
+    |Cell styles |✓ |- |- |- |- |- |- |Strong, emphasis, monospace; a Selagraph cell format string is kept verbatim but not mapped
+    |Cell colors |✓ |- |✓ |- |- |- |- |Bgcolor, text color
+    |Variable delimiters |✓ |- |- |- |- |Partial |Partial |AsciiDoc: `\|===`, `!===`; RST reads both table syntaxes; Selagraph reads any `=` run
+    |Nested tables |Partial |- |✓ |- |- |- |- |Limited support
+    |Column specifications |✓ |- |- |- |✓ |- |Partial |Selagraph reads `cols=` but does not write it back
+    |===
+
+    == Inline Formatting
+
+    [%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+    |===
+    |Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+    |Bold |✓ |✓ |✓ |✓ |✓ |✓ |✓ |Strong text
+    |Italic |✓ |✓ |✓ |✓ |✓ |✓ |✓ |Emphasis
+    |Monospace |✓ |✓ |✓ |✓ |✓ |✓ |✓ |DOCX: code style
+    |Underline |✓ |- |✓ |✓ |✓ |- |- |LaTeX: `\underline`
+    |Strikethrough |- |✓ |✓ |✓ |✓ |- |- |GFM extension; LaTeX: `\sout`
+    |Highlight |✓ |- |- |✓ |- |- |- |Mark/highlight
+    |Subscript |✓ |- |✓ |✓ |- |Partial |✓ |RST: a `:sub:` role travels as an attribute, not a typed subscript
+    |Superscript |✓ |- |✓ |✓ |- |Partial |✓ |RST: a `:sup:` role travels as an attribute, not a typed superscript
+    |Inline images |✓ |- |✓ |✓ |- |- |- |DOCX: drawings
+    |Links |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: `\url`, `\href`; RST: a hyperlink reference
+    |Cross-references |✓ |- |- |✓ |✓ |✓ |✓ |DOCX: bookmark anchors; LaTeX: `\ref`; Selagraph: `<<target>>`
+    |Footnotes |✓ |✓ |- |✓ |✓ |✓ |✓ |Reference notes
+    |Citations |✓ |✓ |- |- |✓ |Partial |Partial |CoreModel has a typed inline citation node. LaTeX `\cite` and the AsciiDoc/Markdown `cite:[keys]` macro round-trip with keys, locator, prefix and suffix; RST and Selagraph carry a citation as a cross-reference with a citation argument
+    |===
+
+    == Image Features
+
+    [%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+    |===
+    |Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+    |Block images |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: a `figure` float; RST: the `image` and `figure` directives
+    |Inline images |✓ |✓ |✓ |✓ |- |- |- |
+    |Alt text |✓ |✓ |✓ |- |- |Partial |✓ |RST reads `:alt:` but does not write it back; Selagraph: the first positional attribute
+    |Image sizing |✓ |- |✓ |✓ |- |✓ |- |Width/height; RST: the `:width:` and `:height:` options
+    |Image links |✓ |- |✓ |- |- |- |- |Clickable images
+    |Image captions |✓ |- |✓ |- |✓ |✓ |✓ |LaTeX: `\caption` inside a float; Selagraph: a block title
+    |Data URIs |✓ |✓ |✓ |- |- |- |- |Embedded images
+    |===
+
+    == DOCX-Specific Pipeline
+
+    The DOCX format uses Uniword to parse OOXML into a typed model tree, then transforms to CoreModel:
+
+    ....
+    DOCX file
+      → Uniword::DocumentFactory.from_file
+      → OOXML model tree (Uniword::Wordprocessingml::*)
+      → Ceradoc::Docx::Transform::ToCoreModel
+      → CoreModel tree (canonical hub)
+      → FromCoreModel (AsciiDoc or Markdown)
+      → Format model tree → Serializer → .adoc or .md file
+    ....
+
+    === Supported OOXML Elements
+
+    [%header,cols="2,2,3"]
+    |===
+    |OOXML Element |Style/Condition |CoreModel Target
+
+    |`w:p` (Heading style) |pStyle=HeadingN |StructuralElement (section)
+    |`w:p` (numPr) |numbering reference |ListBlock + ListItem
+    |`w:p` (Quote style) |style detection |Block (quote)
+    |`w:p` (Code style) |style detection |Block (source/listing)
+    |`w:p` (default) |- |Block (paragraph)
+    |`w:r` (bold) |rPr/bold |InlineElement (bold)
+    |`w:r` (italic) |rPr/italic |InlineElement (italic)
+    |`w:r` (underline) |rPr/underline |InlineElement (underline)
+    |`w:r` (strike) |rPr/strike |InlineElement (strikethrough)
+    |`w:r` (sub/sup) |rPr/vertAlign |InlineElement (subscript/superscript)
+    |`w:hyperlink` |r:id or w:anchor |InlineElement (link)
+    |`w:tbl` |- |Table
+    |`w:drawing` / `w:pict` |inline or anchor |Image
+    |`m:oMathPara` / `m:oMath` |- |Block or InlineElement (stem)
+    |`w:footnoteReference` |- |FootnoteReference
+    |===
+
+    == Cross-Format Conversion
+
+    [%header,cols="2,1,3"]
+  note: 'a dangling [%header,...] attribute line at EOF loses its leading ''['' and becomes a paragraph (issue 719)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+'latex:model_changed:indentation:model:paragraph[1]':
+  case: 'latex:adversarial/verbatim-with-braces'
+  input: |
+    \documentclass{article}
+      \begin{document}
+
+    \begin{verbatim}
+    { a } \command
+    \end{verbatim}
+    \end{document}
+  note: 'leading whitespace before \end{document} adds an empty paragraph the serializer drops (issue 730)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/730'
+'latex:model_changed:indentation:model:paragraph[2]':
+  case: 'latex:edge/smallcaps'
+  input: |
+    \documentclass{article}
+    \begin{document}
+
+    Text \textsc{small caps} here.
+      \end{document}
+  note: 'leading whitespace before \end{document} adds an empty paragraph the serializer drops (issue 730)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/730'
+'latex:model_changed:indentation:model:paragraph[3]':
+  case: 'latex:edge/inline-markup'
+  input: |
+    | a | b | c |
+    \documentclass{article}
+      \begin{document}
+
+    Some \textbf{bold}, \emph{italic}, \texttt{mono}, \underline{under}.
+    \end{document}
+  note: 'leading whitespace before \begin{document} adds a paragraph and duplicates the preamble (issue 730)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/730'
+'rst:model_changed:block_attribute:model:definition_list[1]':
+  case: 'rst:adversarial/directive-options'
+  input: |
+    T
+    =
+
+    .. note:: Careful
+       :class: warn
+       :name: a
+
+    [quote]
+       Body.
+  note: 'the escaped \[quote] line changes the definition list attributes on re-parse (issue 731)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/731'
+'rst:model_changed:block_attribute:model:list_block[1]':
+  case: 'rst:edge/internal-target'
+  input: |
+    T
+    =
+
+    .. _anchor:
+
+    Text.
+    [cols="1,1"]
+  note: 'an escaped \[ at line start re-parses as an enumerated list (issue 731)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/731'
+'rst:model_changed:indentation:model:paragraph[1]':
+  case: 'rst:adversarial/grid-table-header'
+  input: |
+    T
+    =
+
+    +---+---+
+    | a | b |
+    +===+===+
+      | c | d |
+    +---+---+
+  note: 'an indented table row becomes a verse whose pipes are escaped on re-parse (issue 731)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/731'
+'rst:model_changed:table_row:model:verse[1]':
+  case: 'rst:adversarial/nested-inline'
+  input: |
+    | a | b |
+    T
+    =
+
+    **bold with *nested emphasis* inside**.
+  note: 'an inserted | row becomes verse text with escaped pipes on re-parse (issue 731)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/731'
+'rst:model_changed:unicode_punctuation:model:image[1]':
+  case: 'rst:edge/image-directive'
+  input: |
+    T
+    =
+
+    .. image:: a.png
+       :wi—dth: 200px
+  note: 'a unicode punctuation character inside a directive option is not written back (issue 731)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/731'
+'rst:serialize_error:indentation:canonical:line 10':
+  case: 'rst:edge/transition'
+  input: |
+    T
+    * =
+
+    a
+
+    ----
+    [source,ruby]
+
+    b
+      | a | b |
+  note: 'an escaped | gains one backslash on every serialize pass: the output is not a fixed point (issue 732)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/732'
+'selagraph:model_changed:duplicate_line:model:document':
+  case: 'selagraph:edge/hard-break'
+  input: |
+    = T
+    = T
+
+    one +
+    two
+  note: 'a duplicated = T title line serializes as ~ T, which re-parses as a paragraph (issue 733)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/733'
+'selagraph:model_changed:list_marker:model:paragraph[1]':
+  case: 'selagraph:edge/quote-block'
+  input: |
+    = T
+
+    [quote]
+    ____
+    Quoted.
+    - ____
+  note: 'a list marker before a closing ____ eats one underscore per pass (issue 733)'
+  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/733'

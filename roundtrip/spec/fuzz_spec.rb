@@ -124,6 +124,18 @@ RSpec.describe Ceradoc::Roundtrip::Fuzz do
       expect(described_class.exception(failure(:timeout, message: 'parse/serialize did not finish in time')))
         .to eq([nil, 'parse/serialize did not finish in time'])
     end
+
+    it 'recognises a grammar rejection of the mutant, and only on the first parse' do
+      native = failure(:parse, message: 'Parsanol::ParseFailed: Failed to match: expected one of [...]')
+      ruby_lane = failure(:parse, message: 'Ceradoc::Latex::ParseError: not a document')
+      reparse = failure(:reparse, message: 'Parsanol::ParseFailed: Failed to match')
+      defect = failure(:parse, message: 'NoMethodError: undefined method for nil')
+
+      expect(described_class.rejection?(native)).to be(true)
+      expect(described_class.rejection?(ruby_lane)).to be(true)
+      expect(described_class.rejection?(reparse)).to be(false)
+      expect(described_class.rejection?(defect)).to be(false)
+    end
   end
 
   describe 'a run' do
@@ -159,6 +171,28 @@ RSpec.describe Ceradoc::Roundtrip::Fuzz do
                                    seed: 1, mutations_per_seed: 3)
 
       expect(result).to have_attributes(checked: 0, findings: [], exhausted: true)
+    end
+  end
+
+  describe 'a rejected mutant' do
+    it 'counts the grammar rejection and records no finding' do
+      probe = Class.new do
+        def call(kase)
+          return nil unless kase.text.include?('alpha beta gamma')
+
+          Ceradoc::Roundtrip::Failure.new(kase.id, :parse, 'probe', 'snippet',
+                                          'Parsanol::ParseFailed: Failed to match')
+        end
+      end.new
+      seeds = [Ceradoc::Roundtrip::Case.new('asciidoc:probe', :asciidoc,
+                                            "alpha\nbeta\ngamma\ndelta\nepsilon\n", 'probe')]
+
+      result = described_class.run(format: :asciidoc, seeds: seeds, budget_seconds: nil,
+                                   seed: 7, mutations_per_seed: 4, checker: probe)
+
+      expect(result.findings).to eq([])
+      expect(result.rejected).to be_positive
+      expect(result.checked).to eq(4)
     end
   end
 

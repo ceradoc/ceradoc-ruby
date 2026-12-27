@@ -6,7 +6,28 @@ module Ceradoc
       # Turns a Checker Failure on a mutant into a Finding (#715): the
       # classification kind, the signature path and the exception fields.
       module Classifier
+        # What a format's grammar raises when input is not a document of that
+        # format any more. The native grammars raise Parsanol::ParseFailed;
+        # a Ruby lane raises its own <Format>::ParseError.
+        REJECTIONS = %w[Parsanol::ParseFailed].freeze
+        REJECTION_SUFFIX = 'ParseError'
+
         module_function
+
+        # Whether the grammar rejected the mutant itself: the FIRST parse
+        # raised the format's parse error, so the mutant is not a document of
+        # that format and carries no round-trip property. A rejection of the
+        # serialized output on re-parse is NOT a rejection — that is the
+        # property — and stays a crash.
+        #
+        # @param failure [Failure]
+        # @return [Boolean]
+        def rejection?(failure)
+          return false unless failure.stage == :parse
+
+          name = exception(failure).first.to_s
+          REJECTIONS.include?(name) || name.end_with?(REJECTION_SUFFIX)
+        end
 
         # @param failure [Failure]
         # @return [String] one of Finding::KINDS. An exception anywhere is a

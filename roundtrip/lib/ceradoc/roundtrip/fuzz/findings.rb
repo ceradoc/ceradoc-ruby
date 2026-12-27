@@ -21,6 +21,7 @@ module Ceradoc
         attribute :budget_seconds, :integer
         attribute :mutations_per_seed, :integer
         attribute :checked, :integer, default: -> { 0 }
+        attribute :rejected, :integer, default: -> { 0 }
         attribute :skipped_seeds, :integer, default: -> { 0 }
         attribute :exhausted, :boolean, default: -> { false }
         attribute :findings, Finding, collection: true, default: -> { [] }
@@ -33,6 +34,7 @@ module Ceradoc
           map :budget_seconds, to: :budget_seconds
           map :mutations_per_seed, to: :mutations_per_seed
           map :checked, to: :checked
+          map :rejected, to: :rejected
           map :skipped_seeds, to: :skipped_seeds
           map :exhausted, to: :exhausted
           map :findings, to: :findings, render_empty: :as_empty
@@ -61,6 +63,7 @@ module Ceradoc
                  "(#{crashes.size} crash, #{model_changed.size} model_changed, " \
                  "#{serialize_errors.size} serialize_error)"
           head += ", #{skipped_seeds} seed(s) skipped (they fail the harness already)"
+          head += ", #{rejected} mutant(s) rejected by the grammar" if rejected.positive?
           head += ', budget exhausted before every seed was fuzzed' if exhausted
           ([head] + findings.map { |finding| "  #{finding}" }).join("\n")
         end

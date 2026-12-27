@@ -107,6 +107,12 @@ The findings document is a lutaml model
 (`Ceradoc::Roundtrip::Fuzz::Findings`); `rake roundtrip:fuzz` writes it to
 `tmp/fuzz/findings.json` and prints one line per finding.
 
+A mutant the grammar rejects on the *first* parse (`Parsanol::ParseFailed`, or
+a Ruby lane's `ParseError`) is counted as `rejected` and is not a finding: it
+is no longer a document of that format, so it carries no round-trip property.
+A rejection of the serialized output on re-parse is not a rejection — that is
+exactly the property — and stays a `crash`.
+
 == Budget
 
 `BUDGET` is a wall-clock budget in seconds, checked before each mutation and
