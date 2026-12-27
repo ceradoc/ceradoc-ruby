@@ -402,6 +402,16 @@ module Ceradoc
       exit 1
     end
 
+    desc 'mcp', 'Run the Model Context Protocol server on stdio'
+    long_desc <<~LONGDESC
+      Serve Ceradoc's document operations as Model Context Protocol tools
+      (#709) over newline-delimited JSON-RPC 2.0: convert, parse, lint, fmt,
+      validate, query, info and formats, each taking the document text.
+    LONGDESC
+    def mcp
+      Ceradoc::Mcp::Server.new.run
+    end
+
     map '-v' => :version, '--version' => :version
 
     private

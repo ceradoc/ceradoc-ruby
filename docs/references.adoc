@@ -28,6 +28,7 @@ References are organized by topic:
 === Tools Reference
 
 * link:/ceradoc/references/cli-commands/[CLI Commands] - Command-line interface reference
+* link:/ceradoc/references/mcp/[MCP Server] - Model Context Protocol server (`ceradoc mcp`) tool reference
 * link:/ceradoc/references/error-codes/[Error Codes] - Error codes and recovery strategies
 * link:/ceradoc/references/feature-matrix/[Feature Matrix] - Feature support across formats
 * link:/ceradoc/references/performance/[Performance Ledger] - Measured throughput and regression budgets
