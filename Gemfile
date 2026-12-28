@@ -6,7 +6,7 @@ source 'https://rubygems.org'
 # spec suites only).
 gem 'ceradoc', path: './ceradoc'
 
-gem 'lutaml', '~> 0.12.20'
+gem 'lutaml', '~> 0.12.55'
 gem 'lutaml-xsd'
 
 # In-house parsing engines (roadmap: TODO.inhouseparsing/)

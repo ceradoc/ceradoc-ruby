@@ -6,15 +6,25 @@ module Ceradoc
   # +Warning.warn+ is where every +Kernel#warn+ notice lands, and a
   # dependency's notices are not Ceradoc diagnostics. A lane-fallback
   # notice — "falling back to the Ruby lane" — reports which of two equally
-  # correct paths produced a value, once per model instantiation. That is
-  # diagnostic-grade information about a dependency's internals: a document
-  # conversion that skipped a missing include and a parse that merely used
-  # the slower correct path must not share a channel, and a caller who asks
-  # for a silent run means silent about the second kind too.
+  # correct paths produced a value. That is diagnostic-grade information
+  # about a dependency's internals: a document conversion that skipped a
+  # missing include and a parse that merely used the slower correct path
+  # must not share a channel, and a caller who asks for a silent run means
+  # silent about the second kind too.
   #
   # So a stamped dependency notice is filed at a severity and admitted or
   # demoted by Ceradoc's configured logging level ({Configurable}), instead
   # of going straight to stderr.
+  #
+  # The policy was introduced while lutaml 0.12.52 emitted that notice once
+  # per model instantiation, which buried every other diagnostic. The rate
+  # is fixed upstream — lutaml 0.12.53 hydrates +render_default+ plans on
+  # the fused lane again and warns once per (model, format, reason), and the
+  # declared floor (0.12.55) carries that fix — but the routing stays: it is
+  # Ceradoc's warning policy, not a workaround for one release. A
+  # dependency's stamped notice belongs at the caller's configured severity
+  # at any rate, so a future release that changes how chatty a dependency is
+  # cannot change what a silent run means.
   #
   # Ceradoc's own notices are untouched: they carry no dependency badge, so
   # {Sink} hands them to Ruby's default writer exactly as before.
