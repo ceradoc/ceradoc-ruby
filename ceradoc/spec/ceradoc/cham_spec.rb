@@ -320,7 +320,8 @@ RSpec.describe Ceradoc::Cham do
     expect(File).to exist(described_class::Parser::ARTIFACT_PATH)
     artifact = Parsanol::PARG::Artifact.load(described_class::Parser::ARTIFACT_PATH)
     raw = artifact.parse('document', source)
-    expect(raw.map { |entry| entry.values.first.to_s }.join).to eq(source)
+    tokens = raw.is_a?(Hash) ? raw.values.first : raw
+    expect(tokens.map { |entry| entry.values.first.to_s }.join).to eq(source)
   end
 
   it 'keeps the sealed CHAM PARG artifact in sync with the grammar source' do
