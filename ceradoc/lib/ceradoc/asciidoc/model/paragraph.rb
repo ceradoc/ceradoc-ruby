@@ -40,7 +40,7 @@ module Ceradoc
           { field: :title, format: '.%s', render: :child, when: :present },
           { field: :anchor, render: :anchor, newline: false },
           { field: :attributes, render: :adoc, when: :present, unless_single_line: true },
-          { field: :content, render: :content }
+          { field: :content, render: :content, escape_leading: '=' }
         ], spacing: :paragraph, single_line: :tdsinglepara
 
         attribute :id, :string
