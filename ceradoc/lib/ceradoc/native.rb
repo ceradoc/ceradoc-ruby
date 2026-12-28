@@ -788,7 +788,7 @@ module Ceradoc
         extension!.oscal_from_core(core_json)
       end
 
-      def core_to_oscal(core_json, format = 'yaml', pretty = true, uuid = nil)
+      def core_to_oscal(core_json, format = 'yaml', pretty: true, uuid: nil)
         extension!.core_to_oscal(core_json, format.to_s, pretty ? true : false,
                                  uuid.to_s)
       end

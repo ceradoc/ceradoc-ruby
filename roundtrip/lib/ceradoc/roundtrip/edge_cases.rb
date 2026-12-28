@@ -131,11 +131,10 @@ module Ceradoc
         'footnote' => "= T\n\nText.footnote:[A note.]\n"
       }.freeze
 
-
       CHAM = {
-        'empty' => "",
+        'empty' => '',
         'blank-lines-only' => "\n\n\n",
-        'paragraph-no-trailing-newline' => "Just text",
+        'paragraph-no-trailing-newline' => 'Just text',
         'unicode' => "---\nid: '1'\ntitle: Ünïcødé\n---\n\nSnowman ☃ and 日本語 and emoji 🙂.\n",
         'frontmatter-only' => "---\nid: '7'\ntitle: 詩\n---\n",
         'text-sections' => "---\n--- {}\n---\n\n### 卷:一\n\n{1}abc{/1}",

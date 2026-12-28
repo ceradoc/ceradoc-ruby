@@ -101,16 +101,17 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
     end
   end
 
+  let(:artifact) do
+    File.read(Ceradoc::AsciiDoc::Parser::GrammarBackend::ARTIFACT_PATH)
+  end
+
   it 'refuses an unknown OSCAL format and an unprojectable CoreModel node natively' do
-    expect { Ceradoc::Native.core_to_oscal('{"type":"DocumentElement","children":[]}', 'toml', true, nil) }
+    expect { Ceradoc::Native.core_to_oscal('{"type":"DocumentElement","children":[]}', 'toml', pretty: true) }
       .to raise_error(RuntimeError, /Unsupported OSCAL output format/)
     expect { Ceradoc::Native.oscal_from_core('{"type":"BoldElement","children":[]}') }
       .to raise_error(RuntimeError, /Unsupported CoreModel node for OSCAL/)
   end
 
-  let(:artifact) do
-    File.read(Ceradoc::AsciiDoc::Parser::GrammarBackend::ARTIFACT_PATH)
-  end
 
   it 'compares exactly the (format, layer) lanes the manifest declares native' do
     capabilities = Ceradoc::Roundtrip::Vector::Capabilities
@@ -153,7 +154,7 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
         ]
       end
       expectations.each do |label, ((format, pretty, uuid), expected)|
-        actual = Ceradoc::Native.core_to_oscal(core_json, format, pretty, uuid)
+        actual = Ceradoc::Native.core_to_oscal(core_json, format, pretty: pretty, uuid: uuid)
         next if actual == expected
 
         failures << "#{name}: #{label} #{first_byte_difference(actual, expected)}"

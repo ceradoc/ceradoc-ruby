@@ -85,7 +85,6 @@ module Ceradoc
           'footnote-in-xref' => "= T\n\nText.footnote:[Note] and <<target>>.\n"
         }.freeze
 
-
         CHAM = {
           'cjk-text-section' => "---\nid: '3'\ntitle: 題\n---\n\n### 卷：二\n\n正文。",
           'headword-and-multiline' => "---\nid: '1'\n---\n\n{1}abc{/1}\n\n\n\n## 注釋\n\n{1} meaning [head word][multiline value]\n\n@verse:2:1 comment [\nline one\nline two\n]",
