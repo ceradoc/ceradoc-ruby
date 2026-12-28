@@ -12,6 +12,12 @@ module Ceradoc
           TagMapping.tag_for(format_type)
         end
 
+        # A plain text run (TextElement, HTML lane) renders as its text,
+        # not through the <div> TagMapping fallback.
+        def renders_text?
+          format_type == 'text'
+        end
+
         def href
           case format_type
           when 'link'

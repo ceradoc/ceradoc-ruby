@@ -54,7 +54,11 @@ module Ceradoc
           acc[name.to_s] = value unless value.nil? || value == []
         end
         hash.delete('content') if ECHO_UNDER_CHILDREN.include?(hash['@type']) && hash.key?('children')
-        hash
+        # A model whose every attribute is absent carries no meaning: the
+        # generated serializer omits it on the wire (an empty attrs object,
+        # e.g. Mirror's Document::Attrs when no attr is set) and the loader
+        # reads it back absent, so both sides project the same.
+        hash.size == 1 ? nil : hash
       end
 
       def merge_partitions(list)

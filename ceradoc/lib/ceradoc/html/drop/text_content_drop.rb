@@ -7,6 +7,10 @@ module Ceradoc
         def text
           Escape.escape_html(@model.text.to_s)
         end
+
+        def renders_text?
+          true
+        end
       end
 
       TextContentDrop.for_model CoreModel::TextContent

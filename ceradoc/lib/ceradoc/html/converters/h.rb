@@ -18,9 +18,13 @@ module Ceradoc
           level_int = node.name[/\d/].to_i
           content = treat_children_no_anchors(node, state)
 
+          # CoreModel section levels are 0-based on the markup heading
+          # number: h1 (the document title) is level 0, h2 the first body
+          # section is level 1 — the convention the CoreModel serializer
+          # emits (heading_level + 1).
           Ceradoc::CoreModel::SectionElement.new(
             title: extract_title_text(content),
-            level: level_int,
+            level: level_int - 1,
             id: id,
             children: []
           )

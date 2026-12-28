@@ -43,6 +43,13 @@ module Ceradoc
               .sub(/^_/, '')
         end
 
+        # True when the drop renders as plain text rather than through a
+        # template: the renderer returns #text directly so surrounding
+        # whitespace survives (a template render is stripped).
+        def renders_text?
+          false
+        end
+
         def id
           @model.id
         end

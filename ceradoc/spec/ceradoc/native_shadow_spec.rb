@@ -58,11 +58,12 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
     File.expand_path('../../../roundtrip/vectors/manifest.yml', __dir__)
   ).fetch('native_reach')
 
-  # `parse` names the format-model layer, `hub` the hub layer.
-  reach_key = { 'format-model' => 'parse', 'hub' => 'hub' }.freeze
+  # `parse` names the format-model layer, `hub` the hub layer, `mirror` the
+  # serializer-only Mirror layer.
+  reach_key = { 'format-model' => 'parse', 'hub' => 'hub', 'mirror' => 'mirror' }.freeze
 
   native_layer = lambda do |format, layer|
-    native_reach.fetch(format).fetch(reach_key.fetch(layer))
+    native_reach.fetch(format).fetch(reach_key.fetch(layer), false)
   end
 
   not_covered = lambda do |format, layer|
@@ -699,6 +700,95 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
             actual = lane_to_text.call(engine, File.read(json_path.sub(/\.json\z/, '.input')))
             expect(actual).not_to eq(expected), "#{rel} now agrees: retire it"
           end
+        end
+      end
+    end
+  end
+
+  # The HTML hub lane (ceradoc/ceradoc-rs#31): HTML has no PARG artifact —
+  # the engine parses through moxml-rs + leptris-rs straight to the CoreModel
+  # hub (`parse_html_to_core`), so there is a hub lane and no format-model
+  # layer. The sealed html hub vectors are compared against the native parse;
+  # the serializer side (`core_to_html`) is exercised over the sealed model.
+  describe 'the html hub lane' do
+    html_hub_root = File.expand_path('../../../roundtrip/vectors/html/hub', __dir__)
+
+    if native_layer.call('html', 'hub')
+      compared_lanes << 'hub/html'
+
+      it 'matches every sealed html hub vector' do
+        files = vector_files(html_hub_root)
+        expect(files.size).to be >= 1
+
+        with_engine(artifact) do |engine|
+          failures = files.filter_map do |json_path|
+            rel = vector_rel(json_path, html_hub_root)
+            input = File.read(json_path.sub(/\.json\z/, '.input'))
+            expected = JSON.parse(File.read(json_path))
+            actual = JSON.parse(engine.parse_html_to_core(input))
+            "#{rel} at #{first_json_difference(actual, expected)}" unless actual == expected
+          end
+
+          expect(failures).to be_empty, failures.first(5).join("\n")
+        end
+      end
+
+      it 'serializes the sealed html hub CoreModel to HTML through the moxml lane' do
+        files = vector_files(html_hub_root)
+
+        with_engine(artifact) do |engine|
+          files.each do |json_path|
+            html = engine.core_to_html(File.read(json_path))
+            expect(html).to include('<html').or include('<p>')
+          end
+        end
+      end
+    else
+      it 'reports the html hub layer as not covered' do
+        skip not_covered.call('html', 'hub')
+      end
+    end
+  end
+
+  # The Mirror serializer lane (ceradoc/ceradoc-rs#31): the engine projects
+  # the CoreModel hub to the ProseMirror-compatible Mirror node tree. Each
+  # sealed mirror vector pins CoreModel -> Mirror for a source-format corpus
+  # case; the lane parses the input to the hub with the native lane, then
+  # projects it with `core_to_mirror`.
+  describe 'the mirror lanes' do
+    %w[asciidoc markdown html].each do |format|
+      mirror_root = File.expand_path("../../../roundtrip/vectors/#{format}/mirror", __dir__)
+
+      unless native_layer.call(format, 'mirror')
+        it "reports the #{format} mirror layer as not covered" do
+          skip not_covered.call(format, 'mirror')
+        end
+
+        next
+      end
+
+      compared_lanes << "mirror/#{format}"
+
+      it "matches every sealed #{format} mirror vector" do
+        files = vector_files(mirror_root)
+        expect(files.size).to be >= 1
+
+        with_engine(artifact) do |engine|
+          failures = files.filter_map do |json_path|
+            rel = vector_rel(json_path, mirror_root)
+            input = File.read(json_path.sub(/\.json\z/, '.input'))
+            expected = JSON.parse(File.read(json_path))
+            core_json = case format
+                        when 'asciidoc' then engine.parse_to_core(input)
+                        when 'markdown'
+                          Ceradoc::Native.md_to_core(Ceradoc::Native.parse_markdown(input))
+                        when 'html' then engine.parse_html_to_core(input)
+                        end
+            actual = JSON.parse(engine.core_to_mirror(core_json))
+            "#{rel} at #{first_json_difference(actual, expected)}" unless actual == expected
+          end
+
+          expect(failures).to be_empty, failures.first(5).join("\n")
         end
       end
     end

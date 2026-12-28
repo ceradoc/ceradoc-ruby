@@ -868,6 +868,24 @@ module Ceradoc
         @extension.engine_serialize_core_to_rst(open_handle!, core_json)
       end
 
+      # The HTML lane (ceradoc/ceradoc-rs#31): HTML has no PARG artifact —
+      # the engine parses through moxml-rs + leptris-rs straight to the
+      # CoreModel hub. Compiled everywhere except Windows in the engine.
+      def parse_html_to_core(input)
+        @extension.engine_parse_html_to_core(open_handle!, input)
+      end
+
+      def core_to_html(core_json)
+        @extension.engine_core_to_html(open_handle!, core_json)
+      end
+
+      # The Mirror serializer lane (ceradoc/ceradoc-rs#31): the CoreModel
+      # hub projects to the ProseMirror-compatible Mirror node tree. There
+      # is no Mirror parse lane.
+      def core_to_mirror(core_json)
+        @extension.engine_core_to_mirror(open_handle!, core_json)
+      end
+
       def parse_shape(entry, input)
         @extension.engine_parse_shape(open_handle!, entry, input)
       end

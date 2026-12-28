@@ -10,6 +10,11 @@ module Ceradoc
           id = node['id']
           contents = treat_children_ceradoc(node, state)
 
+          # The Ceradoc HTML layout wraps the document body in
+          # <div class="document">; reading that wrapper back as an
+          # OpenBlock would double-nest a round-tripped document.
+          return contents if Array(node['class'].to_s.split).include?('document')
+
           Ceradoc::CoreModel::OpenBlock.new(
             children: contents,
             id: id

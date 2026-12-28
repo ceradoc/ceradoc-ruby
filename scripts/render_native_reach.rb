@@ -20,10 +20,18 @@ require 'yaml'
 
 module RenderNativeReach
   # The reach key that names each layer, in the order the table lists them.
-  LAYERS = { 'parse' => 'Parse (format model)', 'hub' => 'Hub (CoreModel)' }.freeze
+  LAYERS = {
+    'parse' => 'Parse (format model)',
+    'hub' => 'Hub (CoreModel)',
+    'mirror' => 'Mirror (serializer)'
+  }.freeze
+
+  # The layer name each reach key counts (`<layer>/<format>` in the manifest).
+  LAYER_NAMES = { 'parse' => 'format-model', 'hub' => 'hub', 'mirror' => 'mirror' }.freeze
 
   FORMAT_LABELS = {
     'asciidoc' => 'AsciiDoc',
+    'html' => 'HTML',
     'latex' => 'LaTeX',
     'markdown' => 'Markdown',
     'rst' => 'RST',
@@ -38,10 +46,13 @@ module RenderNativeReach
                     'CoreModel transform + serializer are compared with the Ruby lane, vector by vector.',
     [true, false] => 'Cross-runtime parity for the format model only. The hub vectors seal the Ruby ' \
                      'lane against itself until the hub lane is pinned (ceradoc/ceradoc-rs#31).',
-    [false, true] => 'Cross-runtime parity for the hub layer only; the format-model vectors seal ' \
-                     'the Ruby lane against itself.',
+    [false, true] => 'Cross-runtime parity for the hub layer only; there is no format-model lane ' \
+                     'for it.',
     [false, false] => 'A regression net only: every vector seals the Ruby lane against itself.'
   }.freeze
+
+  MIRROR_TEXT = ' The mirror layer compares the engine\'s CoreModel -> Mirror serializer with ' \
+                'the Ruby lane.'
 
   module_function
 
@@ -49,17 +60,22 @@ module RenderNativeReach
   # format, a ✓/— per layer, what a vector for it proves, and the same
   # per-layer coverage lines every conformance runner prints.
   def table(reach, counts)
-    lines = ['[cols="1,1,1,4",options="header"]', '|===',
-             '|Format |Parse (format model) |Hub (CoreModel) |What a vector for it proves', '']
+    lines = ['[cols="1,1,1,1,4",options="header"]', '|===',
+             '|Format |Parse (format model) |Hub (CoreModel) |Mirror (serializer) |What a vector for it proves', '']
     reach.sort.each do |format, layers|
       parse = layers.fetch('parse')
       hub = layers.fetch('hub')
-      proven = [WHAT_IT_PROVES.fetch([parse, hub]),
-                coverage_line(format, 'parse', parse, counts),
-                coverage_line(format, 'hub', hub, counts)].join(" +\n")
+      mirror = layers.fetch('mirror', false)
+      proven_parts = [WHAT_IT_PROVES.fetch([parse, hub])]
+      proven_parts[0] += MIRROR_TEXT if mirror
+      proven_parts << coverage_line(format, 'parse', parse, counts)
+      proven_parts << coverage_line(format, 'hub', hub, counts)
+      proven_parts << coverage_line(format, 'mirror', mirror, counts) if layers.key?('mirror') && counts.fetch("mirror/#{format}", 0).positive?
       lines << "|#{FORMAT_LABELS.fetch(format, format)}"
-      LAYERS.each_key { |layer| lines << "|#{layers.fetch(layer) ? '✓' : '—'}" }
-      lines << "|#{proven}"
+      LAYERS.each_key do |layer|
+        lines << "|#{layers.fetch(layer, false) ? '✓' : '—'}"
+      end
+      lines << "|#{proven_parts.join(" +\n")}"
       lines << ''
     end
     lines << '|==='
@@ -67,7 +83,7 @@ module RenderNativeReach
   end
 
   def coverage_line(format, layer, native, counts)
-    layer_name = layer == 'parse' ? 'format-model' : 'hub'
+    layer_name = LAYER_NAMES.fetch(layer)
     count = counts.fetch("#{layer_name}/#{format}", 0)
     state = native ? 'covered (native lane' : 'not covered (no native lane'
     "`#{format}/#{layer_name}`: #{state}; #{count} vectors)"

@@ -5,7 +5,10 @@ module Ceradoc
     module Drop
       class ListItemDrop < Base
         def content
-          content_to_liquid(@model.content)
+          text = @model.content
+          return content_to_liquid(text) if text && !text.to_s.empty?
+
+          children_to_liquid(@model.children)
         end
 
         def nested_list

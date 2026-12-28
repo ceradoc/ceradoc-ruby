@@ -31,8 +31,8 @@ env:
   # the engine pin it tracks; the gate is only meaningful when every runtime
   # is a known revision.
   CERADOC_RS_REV: 07c02cb9b68ff4f5b783b809141c0ff895f6c9b8
-  CERADOC_PY_REV: 828bd64594218c118464021280564bfa20ca4eea
-  CERADOC_TS_REV: 831a042be2981cc5d443453d98f4f69aa9b9e403
+  CERADOC_PY_REV: 210096b591764fdbeb2a8c7dd76b001fa92a1f39
+  CERADOC_TS_REV: a4e415e534ff6a5691d495ffa97a2d3e0e78aa3f
   VECTORS: roundtrip/vectors
   CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
 
