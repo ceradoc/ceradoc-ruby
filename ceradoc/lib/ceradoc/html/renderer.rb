@@ -47,6 +47,7 @@ module Ceradoc
       def render_drop(drop)
         return '' if drop.nil?
         return drop.to_s unless drop.is_a?(Drop::Base)
+        return drop.text if drop.renders_text?
 
         annotate_section_number(drop)
 
@@ -61,11 +62,16 @@ module Ceradoc
       def render_html5(document, **)
         opts = RenderOptions.new(**)
         builder = TocBuilder.from_options(opts)
-        @toc, @section_numbers = if document.is_a?(CoreModel::StructuralElement)
-                                   builder.build_with_numbers(document)
-                                 else
-                                   [nil, {}]
-                                 end
+        toc, numbers = if document.is_a?(CoreModel::StructuralElement)
+                         builder.build_with_numbers(document)
+                       else
+                         [nil, {}]
+                       end
+        @toc = toc
+        # The number map is always built (build_with_numbers assigns tree
+        # positions); headings carry the prefix only when section numbering
+        # was asked for.
+        @section_numbers = opts.section_numbers == true ? numbers : {}
 
         body_html = render(document)
 

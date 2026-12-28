@@ -122,6 +122,7 @@ name = "ceradoc_cdylib"
 version = "0.1.0"
 dependencies = [
  "ceradoc",
+ "serde_json",
 ]
 
 [[package]]

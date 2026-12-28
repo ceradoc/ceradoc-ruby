@@ -17,12 +17,16 @@ module Ceradoc
         end
 
         # HTML001 — a heading may be at most one level deeper than the
-        # previous heading.
+        # previous heading. CoreModel levels are 0-based (h1 is level 0),
+        # so the message reports the HTML heading numbers (level + 1).
         HEADING_LEVELS = Ceradoc::Lint::Template.bind(
           :monotonic, id: 'HTML001', format: :html, order: :sequence,
                       roots: ->(document) { headings(document) },
                       level: :level.to_proc,
-                      label: :title.to_proc
+                      label: :title.to_proc,
+                      message: lambda do |from, to, label|
+                        "heading level skips from #{from + 1} to #{to + 1}: #{label}"
+                      end
         )
 
         # HTML002 — images must carry alt text.

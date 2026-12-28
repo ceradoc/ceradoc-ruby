@@ -292,6 +292,43 @@ sections:
             The grammar's own output model, before the transform to CoreModel —
             `Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,
             `Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`
+            (HTML has no format-model layer)
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      header: false
+    - model: TableRow
+      columns:
+      - model: TableCell
+        source_line: 34
+        content:
+        - model: TextElement
+          content:
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - mirror
+              line_break: ''
+            unconstrained: false
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 35
+        content:
+        - model: TextElement
+          content:
+          - |-
+            The serializer-side projection of the CoreModel hub —
+            `Ceradoc::Mirror.transform(Ceradoc.parse(text, format:))`, the
+            ProseMirror-compatible Mirror node tree. There is no Mirror parse lane; the
+            layer is sealed for the formats whose Mirror vectors are listed in
+            `Ceradoc::Roundtrip::Vector::Capabilities::LAYERS`
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -309,55 +346,55 @@ sections:
       rejected_positional: []
       rejected_named: []
   - model: LineBreak
-    source_line: 33
+    source_line: 41
     line_break: "\n"
   - model: Paragraph
-    source_line: 34
+    source_line: 42
     content:
     - model: TextElement
-      source_line: 34
+      source_line: 42
       content:
       - model: TextElement
-        source_line: 34
+        source_line: 42
         content:
         - Each vector is sealed in two serialization formats (
         line_break: ''
       - model: Inline::Monospace
-        source_line: 34
+        source_line: 42
         content:
         - model: TextElement
-          source_line: 34
+          source_line: 42
           content:
           - json
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 34
+        source_line: 42
         content:
         - ", "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 34
+        source_line: 42
         content:
         - model: TextElement
-          source_line: 34
+          source_line: 42
           content:
           - yaml
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 34
+        source_line: 42
         content:
         - "), produced"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 35
+      source_line: 43
       content:
       - only by lutaml-generated serialization and reloaded only by the
       line_break: "\n"
     - model: TextElement
-      source_line: 36
+      source_line: 44
       content:
       - lutaml-generated loader. No hand-rolled data shaping enters a vector.
       line_break: "\n"
@@ -365,59 +402,59 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Paragraph
-    source_line: 38
+    source_line: 46
     content:
     - model: TextElement
-      source_line: 38
+      source_line: 46
       content:
       - model: TextElement
-        source_line: 38
+        source_line: 46
         content:
         - 'A vector id is '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 38
+        source_line: 46
         content:
         - model: TextElement
-          source_line: 38
+          source_line: 46
           content:
           - "<case-id>@<layer>"
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 38
+        source_line: 46
         content:
         - ", where "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 38
+        source_line: 46
         content:
         - model: TextElement
-          source_line: 38
+          source_line: 46
           content:
           - "<case-id>"
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 38
+        source_line: 46
         content:
         - " is"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 39
+      source_line: 47
       content:
       - model: Inline::Monospace
-        source_line: 39
+        source_line: 47
         content:
         - model: TextElement
-          source_line: 39
+          source_line: 47
           content:
           - "<format>:<path relative to the format>"
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 39
+        source_line: 47
         content:
         - "."
         line_break: ''
@@ -428,21 +465,21 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 41
+  source_line: 49
   title:
     model: Title
-    source_line: 41
+    source_line: 49
     content: Layout
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Block::SourceCode
-    source_line: 43
+    source_line: 51
     title:
     attributes:
       model: AttributeList
-      source_line: 43
+      source_line: 51
       positional:
       - model: AttributeListAttribute
         value: source
@@ -451,226 +488,337 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 45
+      source_line: 53
       content:
       - roundtrip/vectors/
       line_break: "\n"
     - model: TextElement
-      source_line: 46
+      source_line: 54
       content:
       - "  manifest.yml                     checksum manifest (generated)"
       line_break: "\n"
     - model: TextElement
-      source_line: 47
+      source_line: 55
       content:
       - "  loader_gaps.yml                  generated-loader ratchet (generated)"
       line_break: "\n"
     - model: TextElement
-      source_line: 48
+      source_line: 56
       content:
       - "  producer_gaps.yml                generated-serializer ratchet (generated)"
       line_break: "\n"
     - model: TextElement
-      source_line: 49
+      source_line: 57
       content:
       - "  expected_downgrades.yml          documented-loss ledger (hand-maintained)"
       line_break: "\n"
     - model: TextElement
-      source_line: 50
+      source_line: 58
       content:
       - "  <format>/<layer>/<case>.input    the input text"
       line_break: "\n"
     - model: TextElement
-      source_line: 51
+      source_line: 59
       content:
       - "  <format>/<layer>/<case>.json     sealed serialization"
       line_break: "\n"
     - model: TextElement
-      source_line: 52
+      source_line: 60
       content:
       - "  <format>/<layer>/<case>.yaml     sealed serialization"
       line_break: "\n"
     delimiter_char: "-"
     delimiter_len: 4
   - model: Paragraph
-    source_line: 55
+    source_line: 63
     content:
     - model: TextElement
-      source_line: 55
+      source_line: 63
       content:
       - model: TextElement
-        source_line: 55
+        source_line: 63
         content:
-        - 'Five format trees, one per sealed format: '
+        - 'Six format trees, one per sealed format: '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 55
+        source_line: 63
         content:
         - model: TextElement
-          source_line: 55
+          source_line: 63
           content:
           - asciidoc/
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 55
+        source_line: 63
         content:
         - ", "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 55
+        source_line: 63
         content:
         - model: TextElement
-          source_line: 55
+          source_line: 63
+          content:
+          - html/
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 63
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 63
+        content:
+        - model: TextElement
+          source_line: 63
           content:
           - latex/
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 55
-        content:
-        - ", "
-        line_break: ''
-      - model: Inline::Monospace
-        source_line: 55
-        content:
-        - model: TextElement
-          source_line: 55
-          content:
-          - markdown/
-          line_break: ''
-        unconstrained: false
-      - model: TextElement
-        source_line: 55
+        source_line: 63
         content:
         - ","
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 56
+      source_line: 64
       content:
       - model: Inline::Monospace
-        source_line: 56
+        source_line: 64
         content:
         - model: TextElement
-          source_line: 56
+          source_line: 64
+          content:
+          - markdown/
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 64
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 64
+        content:
+        - model: TextElement
+          source_line: 64
           content:
           - rst/
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 56
+        source_line: 64
         content:
         - " and "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 56
+        source_line: 64
         content:
         - model: TextElement
-          source_line: 56
+          source_line: 64
           content:
           - selagraph/
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 56
+        source_line: 64
         content:
-        - ", each with a "
+        - ". The five carrier syntaxes carry a "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 56
+        source_line: 64
         content:
         - model: TextElement
-          source_line: 56
+          source_line: 64
           content:
           - hub/
           line_break: ''
         unconstrained: false
+      line_break: "\n"
+    - model: TextElement
+      source_line: 65
+      content:
       - model: TextElement
-        source_line: 56
+        source_line: 65
         content:
-        - " and a "
+        - 'and a '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 56
+        source_line: 65
         content:
         - model: TextElement
-          source_line: 56
+          source_line: 65
           content:
           - format-model/
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 56
+        source_line: 65
         content:
-        - " sub-tree."
+        - " sub-tree; "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 65
+        content:
+        - model: TextElement
+          source_line: 65
+          content:
+          - html/
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 65
+        content:
+        - " carries a "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 65
+        content:
+        - model: TextElement
+          source_line: 65
+          content:
+          - hub/
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 65
+        content:
+        - " sub-tree only (HTML"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 57
+      source_line: 66
       content:
-      - model: TextElement
-        source_line: 57
-        content:
-        - 'The corpus each tree is sealed from is '
-        line_break: ''
+      - has no PARG artifact lane). The formats that seal Mirror vectors —
+      line_break: "\n"
+    - model: TextElement
+      source_line: 67
+      content:
       - model: Inline::Monospace
-        source_line: 57
+        source_line: 67
         content:
         - model: TextElement
-          source_line: 57
+          source_line: 67
+          content:
+          - asciidoc/
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 67
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 67
+        content:
+        - model: TextElement
+          source_line: 67
+          content:
+          - markdown/
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 67
+        content:
+        - " and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 67
+        content:
+        - model: TextElement
+          source_line: 67
+          content:
+          - html/
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 67
+        content:
+        - " — also carry a "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 67
+        content:
+        - model: TextElement
+          source_line: 67
+          content:
+          - mirror/
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 67
+        content:
+        - " sub-tree. The"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 68
+      content:
+      - model: TextElement
+        source_line: 68
+        content:
+        - 'corpus each tree is sealed from is '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 68
+        content:
+        - model: TextElement
+          source_line: 68
           content:
           - roundtrip/corpus.yml
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 57
+        source_line: 68
         content:
         - " (fixture files)"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 58
+      source_line: 69
       content:
       - model: TextElement
-        source_line: 58
+        source_line: 69
         content:
         - plus the generated edge cases (
         line_break: ''
       - model: Inline::Monospace
-        source_line: 58
+        source_line: 69
         content:
         - model: TextElement
-          source_line: 58
+          source_line: 69
           content:
           - Ceradoc::Roundtrip::EdgeCases
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 58
+        source_line: 69
         content:
         - ") and the"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 59
+      source_line: 70
       content:
       - model: TextElement
-        source_line: 59
+        source_line: 70
         content:
         - adversarial cases (
         line_break: ''
       - model: Inline::Monospace
-        source_line: 59
+        source_line: 70
         content:
         - model: TextElement
-          source_line: 59
+          source_line: 70
           content:
           - Ceradoc::Roundtrip::Vector::Adversarial
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 59
+        source_line: 70
         content:
         - ")."
         line_break: ''
@@ -679,55 +827,55 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Paragraph
-    source_line: 61
+    source_line: 72
     content:
     - model: TextElement
-      source_line: 61
+      source_line: 72
       content:
       - Everything in the directory is written by the sealer and checksummed by the
       line_break: "\n"
     - model: TextElement
-      source_line: 62
+      source_line: 73
       content:
       - model: TextElement
-        source_line: 62
+        source_line: 73
         content:
         - 'manifest, except '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 62
+        source_line: 73
         content:
         - model: TextElement
-          source_line: 62
+          source_line: 73
           content:
           - expected_downgrades.yml
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 62
+        source_line: 73
         content:
         - ". Hand edits anywhere else are"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 63
+      source_line: 74
       content:
       - model: TextElement
-        source_line: 63
+        source_line: 74
         content:
         - 'caught by '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 63
+        source_line: 74
         content:
         - model: TextElement
-          source_line: 63
+          source_line: 74
           content:
           - rake roundtrip:vectors:verify
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 63
+        source_line: 74
         content:
         - "."
         line_break: ''
@@ -738,97 +886,125 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 65
+  source_line: 76
   title:
     model: Title
-    source_line: 65
+    source_line: 76
     content: Native reach, per (format, layer)
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 67
+    source_line: 78
     content:
     - model: TextElement
-      source_line: 67
+      source_line: 78
       content:
       - model: TextElement
-        source_line: 67
+        source_line: 78
         content:
         - 'Reach is recorded per '
         line_break: ''
       - model: Inline::Bold
-        source_line: 67
+        source_line: 78
         content:
         - model: TextElement
-          source_line: 67
+          source_line: 78
           content:
           - layer
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 67
+        source_line: 78
         content:
         - ", not per format: a format whose artifact"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 68
+      source_line: 79
       content:
       - model: TextElement
-        source_line: 68
+        source_line: 79
         content:
         - 'carries a '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 68
+        source_line: 79
         content:
         - model: TextElement
-          source_line: 68
+          source_line: 79
           content:
           - model_bindings
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 68
+        source_line: 79
         content:
         - " table has a native parse (format-model) lane"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 69
+      source_line: 80
       content:
       - long before its hub (CoreModel transform + serializer) lane is pinned, and
       line_break: "\n"
     - model: TextElement
-      source_line: 70
+      source_line: 81
       content:
       - a per-format switch would either over-claim the hub lane or understate the
       line_break: "\n"
     - model: TextElement
-      source_line: 71
+      source_line: 82
       content:
-      - parse lane.
+      - model: TextElement
+        source_line: 82
+        content:
+        - 'parse lane. A third, serializer-only layer — '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 82
+        content:
+        - model: TextElement
+          source_line: 82
+          content:
+          - mirror
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 82
+        content:
+        - " — records the"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 83
+      content:
+      - 'engine''s CoreModel → Mirror projection: there is no Mirror parse lane, and'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 84
+      content:
+      - the key is stated only for the formats that seal Mirror vectors.
       line_break: "\n"
     attributes:
     tdsinglepara: false
     trailing_newlines:
   - model: CommentLine
-    source_line: 73
+    source_line: 86
     text: BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake
       roundtrip:vectors:reach` — do not edit)
     line_break: "\n"
   - model: LineBreak
-    source_line: 74
+    source_line: 87
     line_break: "\n"
   - model: Table
-    source_line: 75
+    source_line: 88
     rows:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 77
+        source_line: 90
         content:
         - model: TextElement
           content:
@@ -838,7 +1014,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 77
+        source_line: 90
         content:
         - model: TextElement
           content:
@@ -848,7 +1024,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 77
+        source_line: 90
         content:
         - model: TextElement
           content:
@@ -858,7 +1034,17 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 77
+        source_line: 90
+        content:
+        - model: TextElement
+          content:
+          - Mirror (serializer)
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 90
         content:
         - model: TextElement
           content:
@@ -871,7 +1057,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 79
+        source_line: 92
         content:
         - model: TextElement
           content:
@@ -881,7 +1067,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 80
+        source_line: 93
         content:
         - model: TextElement
           content:
@@ -891,7 +1077,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 81
+        source_line: 94
         content:
         - model: TextElement
           content:
@@ -901,7 +1087,17 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 82
+        source_line: 95
+        content:
+        - model: TextElement
+          content:
+          - "✓"
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 96
         content:
         - model: TextElement
           content:
@@ -909,7 +1105,9 @@ sections:
             source_line: 1
             content:
             - 'Cross-runtime parity at both layers: the engine''s parse and its CoreModel
-              transform + serializer are compared with the Ruby lane, vector by vector.'
+              transform + serializer are compared with the Ruby lane, vector by vector.
+              The mirror layer compares the engine''s CoreModel -> Mirror serializer
+              with the Ruby lane.'
             line_break: ''
           - model: Inline::HardLineBreak
             source_line: 1
@@ -943,6 +1141,22 @@ sections:
             content:
             - ": covered (native lane; 124 vectors)"
             line_break: ''
+          - model: Inline::HardLineBreak
+            source_line: 3
+          - model: Inline::Monospace
+            source_line: 4
+            content:
+            - model: TextElement
+              source_line: 4
+              content:
+              - asciidoc/mirror
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 4
+            content:
+            - ": covered (native lane; 12 vectors)"
+            line_break: ''
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -951,7 +1165,114 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 86
+        source_line: 101
+        content:
+        - model: TextElement
+          content:
+          - HTML
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 102
+        content:
+        - model: TextElement
+          content:
+          - "—"
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 103
+        content:
+        - model: TextElement
+          content:
+          - "✓"
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 104
+        content:
+        - model: TextElement
+          content:
+          - "✓"
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 105
+        content:
+        - model: TextElement
+          content:
+          - model: TextElement
+            source_line: 1
+            content:
+            - Cross-runtime parity for the hub layer only; there is no format-model
+              lane for it. The mirror layer compares the engine's CoreModel -> Mirror
+              serializer with the Ruby lane.
+            line_break: ''
+          - model: Inline::HardLineBreak
+            source_line: 1
+          - model: Inline::Monospace
+            source_line: 2
+            content:
+            - model: TextElement
+              source_line: 2
+              content:
+              - html/format-model
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 2
+            content:
+            - ": not covered (no native lane; 0 vectors)"
+            line_break: ''
+          - model: Inline::HardLineBreak
+            source_line: 2
+          - model: Inline::Monospace
+            source_line: 3
+            content:
+            - model: TextElement
+              source_line: 3
+              content:
+              - html/hub
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 3
+            content:
+            - ": covered (native lane; 6 vectors)"
+            line_break: ''
+          - model: Inline::HardLineBreak
+            source_line: 3
+          - model: Inline::Monospace
+            source_line: 4
+            content:
+            - model: TextElement
+              source_line: 4
+              content:
+              - html/mirror
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 4
+            content:
+            - ": covered (native lane; 5 vectors)"
+            line_break: ''
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      header: false
+    - model: TableRow
+      columns:
+      - model: TableCell
+        source_line: 110
         content:
         - model: TextElement
           content:
@@ -961,7 +1282,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 87
+        source_line: 111
         content:
         - model: TextElement
           content:
@@ -971,7 +1292,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 88
+        source_line: 112
         content:
         - model: TextElement
           content:
@@ -981,7 +1302,17 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 89
+        source_line: 113
+        content:
+        - model: TextElement
+          content:
+          - "—"
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 114
         content:
         - model: TextElement
           content:
@@ -1031,7 +1362,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 93
+        source_line: 118
         content:
         - model: TextElement
           content:
@@ -1041,7 +1372,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 94
+        source_line: 119
         content:
         - model: TextElement
           content:
@@ -1051,7 +1382,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 95
+        source_line: 120
         content:
         - model: TextElement
           content:
@@ -1061,7 +1392,17 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 96
+        source_line: 121
+        content:
+        - model: TextElement
+          content:
+          - "✓"
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 122
         content:
         - model: TextElement
           content:
@@ -1069,7 +1410,9 @@ sections:
             source_line: 1
             content:
             - 'Cross-runtime parity at both layers: the engine''s parse and its CoreModel
-              transform + serializer are compared with the Ruby lane, vector by vector.'
+              transform + serializer are compared with the Ruby lane, vector by vector.
+              The mirror layer compares the engine''s CoreModel -> Mirror serializer
+              with the Ruby lane.'
             line_break: ''
           - model: Inline::HardLineBreak
             source_line: 1
@@ -1103,6 +1446,22 @@ sections:
             content:
             - ": covered (native lane; 250 vectors)"
             line_break: ''
+          - model: Inline::HardLineBreak
+            source_line: 3
+          - model: Inline::Monospace
+            source_line: 4
+            content:
+            - model: TextElement
+              source_line: 4
+              content:
+              - markdown/mirror
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 4
+            content:
+            - ": covered (native lane; 13 vectors)"
+            line_break: ''
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -1111,7 +1470,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 100
+        source_line: 127
         content:
         - model: TextElement
           content:
@@ -1121,7 +1480,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 101
+        source_line: 128
         content:
         - model: TextElement
           content:
@@ -1131,7 +1490,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 102
+        source_line: 129
         content:
         - model: TextElement
           content:
@@ -1141,7 +1500,17 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 103
+        source_line: 130
+        content:
+        - model: TextElement
+          content:
+          - "—"
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 131
         content:
         - model: TextElement
           content:
@@ -1191,7 +1560,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 107
+        source_line: 135
         content:
         - model: TextElement
           content:
@@ -1201,7 +1570,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 108
+        source_line: 136
         content:
         - model: TextElement
           content:
@@ -1211,7 +1580,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 109
+        source_line: 137
         content:
         - model: TextElement
           content:
@@ -1221,7 +1590,17 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 110
+        source_line: 138
+        content:
+        - model: TextElement
+          content:
+          - "—"
+          line_break: ''
+        repeat: false
+        colrowattr: ''
+        alignattr: ''
+      - model: TableCell
+        source_line: 139
         content:
         - model: TextElement
           content:
@@ -1270,13 +1649,13 @@ sections:
       header: false
     attrs:
       model: AttributeList
-      source_line: 75
+      source_line: 88
       positional: []
       named:
       - model: NamedAttribute
         name: cols
         value:
-        - '"1,1,1,4"'
+        - '"1,1,1,1,4"'
       - model: NamedAttribute
         name: options
         value:
@@ -1284,257 +1663,296 @@ sections:
       rejected_positional: []
       rejected_named: []
   - model: CommentLine
-    source_line: 115
+    source_line: 144
     text: END native reach
     line_break: "\n"
   - model: LineBreak
-    source_line: 116
+    source_line: 145
     line_break: "\n"
   - model: Paragraph
-    source_line: 117
+    source_line: 146
     content:
     - model: TextElement
-      source_line: 117
+      source_line: 146
       content:
-      - model: TextElement
-        source_line: 117
-        content:
-        - 'Today every layer is ✓: all five carrier syntaxes carry a '
-        line_break: ''
+      - 'Every carrier syntax reaches its layers: the five carrier syntaxes carry
+        a'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 147
+      content:
       - model: Inline::Monospace
-        source_line: 117
+        source_line: 147
         content:
         - model: TextElement
-          source_line: 117
+          source_line: 147
           content:
           - model_bindings
           line_break: ''
         unconstrained: false
+      - model: TextElement
+        source_line: 147
+        content:
+        - " table and the engine carries their CoreModel transform and"
+        line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 118
+      source_line: 148
       content:
-      - table and the engine carries their CoreModel transform and serializer
+      - 'serializer (ceradoc-rs#40/#675 for the parse lanes, #41/#42 for the hub'
       line_break: "\n"
     - model: TextElement
-      source_line: 119
+      source_line: 149
       content:
-      - "(ceradoc-rs#40/#675 for the parse lanes, #41/#42 for the hub lanes). A layer"
+      - lanes); HTML has a hub lane only — it parses through moxml-rs + leptris-rs
       line_break: "\n"
     - model: TextElement
-      source_line: 120
+      source_line: 150
+      content:
+      - rather than a PARG artifact, so it has no format-model layer — and the
+      line_break: "\n"
+    - model: TextElement
+      source_line: 151
+      content:
+      - engine carries the CoreModel → Mirror serializer for the three formats that
+      line_break: "\n"
+    - model: TextElement
+      source_line: 152
       content:
       - model: TextElement
-        source_line: 120
+        source_line: 152
         content:
-        - 'marked — would have '
+        - 'seal Mirror vectors (ceradoc-rs#31). A layer marked — would have '
         line_break: ''
       - model: Inline::Bold
-        source_line: 120
+        source_line: 152
         content:
         - model: TextElement
-          source_line: 120
+          source_line: 152
           content:
           - one
           line_break: ''
         unconstrained: true
-      - model: TextElement
-        source_line: 120
-        content:
-        - " implementation, so there would be no second"
-        line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 121
+      source_line: 153
       content:
-      - 'runtime to agree with: its vectors would be a regression net — "the Ruby'
+      - 'implementation, so there would be no second runtime to agree with: its'
       line_break: "\n"
     - model: TextElement
-      source_line: 122
+      source_line: 154
       content:
-      - lane still produces these bytes" — and must never be read as "native agrees
+      - vectors would be a regression net — "the Ruby lane still produces these
       line_break: "\n"
     - model: TextElement
-      source_line: 123
+      source_line: 155
       content:
-      - with Ruby". A mark is a statement about this repository's engine pin, not
+      - bytes" — and must never be read as "native agrees with Ruby". A mark is a
       line_break: "\n"
     - model: TextElement
-      source_line: 124
+      source_line: 156
       content:
-      - 'about the engine''s source tree: a lane the engine carries but the pin'
+      - statement about this repository's engine pin, not about the engine's source
       line_break: "\n"
     - model: TextElement
-      source_line: 125
+      source_line: 157
       content:
-      - predates is reported as not covered until the pin and the Ruby shadow lane
+      - 'tree: a lane the engine carries but the pin predates is reported as not'
       line_break: "\n"
     - model: TextElement
-      source_line: 126
+      source_line: 158
       content:
-      - land (as RST's hub lane was between ceradoc-rs#42 and ceradoc-ruby#695).
+      - covered until the pin and the Ruby shadow lane land (as RST's hub lane was
+      line_break: "\n"
+    - model: TextElement
+      source_line: 159
+      content:
+      - between ceradoc-rs#42 and ceradoc-ruby#695).
       line_break: "\n"
     attributes:
     tdsinglepara: false
     trailing_newlines:
   - model: Paragraph
-    source_line: 128
+    source_line: 161
     content:
     - model: TextElement
-      source_line: 128
+      source_line: 161
       content:
       - model: TextElement
-        source_line: 128
+        source_line: 161
         content:
         - 'The manifest records reach as '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 128
+        source_line: 161
         content:
         - model: TextElement
-          source_line: 128
+          source_line: 161
           content:
           - native_reach
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 128
+        source_line: 161
         content:
         - " (a "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 128
+        source_line: 161
         content:
         - model: TextElement
-          source_line: 128
+          source_line: 161
           content:
           - parse
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 128
+        source_line: 161
         content:
         - " and a "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 128
+        source_line: 161
         content:
         - model: TextElement
-          source_line: 128
+          source_line: 161
           content:
           - hub
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 128
+        source_line: 161
         content:
         - " flag"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 129
-      content:
-      - per format), so the statement travels with the sealed data. The table
-      line_break: "\n"
-    - model: TextElement
-      source_line: 130
+      source_line: 162
       content:
       - model: TextElement
-        source_line: 130
+        source_line: 162
+        content:
+        - 'per format, plus a '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 162
+        content:
+        - model: TextElement
+          source_line: 162
+          content:
+          - mirror
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 162
+        content:
+        - " flag for the formats that seal Mirror vectors),"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 163
+      content:
+      - so the statement travels with the sealed data. The table
+      line_break: "\n"
+    - model: TextElement
+      source_line: 164
+      content:
+      - model: TextElement
+        source_line: 164
         content:
         - 'above is generated from it — '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 130
+        source_line: 164
         content:
         - model: TextElement
-          source_line: 130
+          source_line: 164
           content:
           - rake roundtrip:vectors:reach
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 130
+        source_line: 164
         content:
         - " rewrites the"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 131
+      source_line: 165
       content:
       - model: TextElement
-        source_line: 131
+        source_line: 165
         content:
         - 'block, '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 131
+        source_line: 165
         content:
         - model: TextElement
-          source_line: 131
+          source_line: 165
           content:
           - rake roundtrip:vectors:reach:check
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 131
+        source_line: 165
         content:
         - " fails when the page has"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 132
+      source_line: 166
       content:
       - drifted — and the vector spec fails if the manifest drifts from
       line_break: "\n"
     - model: TextElement
-      source_line: 133
+      source_line: 167
       content:
       - model: Inline::Monospace
-        source_line: 133
+        source_line: 167
         content:
         - model: TextElement
-          source_line: 133
+          source_line: 167
           content:
           - Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_REACH
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 133
+        source_line: 167
         content:
         - ". The manifest"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 134
+      source_line: 168
       content:
       - model: TextElement
-        source_line: 134
+        source_line: 168
         content:
         - 'also carries '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 134
+        source_line: 168
         content:
         - model: TextElement
-          source_line: 134
+          source_line: 168
           content:
           - native_lane_formats
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 134
+        source_line: 168
         content:
         - ", a derived one-release view listing the"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 135
+      source_line: 169
       content:
       - formats whose every layer is native, for runners that predate the
       line_break: "\n"
     - model: TextElement
-      source_line: 136
+      source_line: 170
       content:
       - per-layer statement.
       line_break: "\n"
@@ -1544,21 +1962,21 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 138
+  source_line: 172
   title:
     model: Title
-    source_line: 138
+    source_line: 172
     content: Sealing is deliberate
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Block::SourceCode
-    source_line: 140
+    source_line: 174
     title:
     attributes:
       model: AttributeList
-      source_line: 140
+      source_line: 174
       positional:
       - model: AttributeListAttribute
         value: source
@@ -1567,37 +1985,37 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 142
+      source_line: 176
       content:
       - 'bundle exec rake roundtrip:vectors:seal     # rewrite the sealed set'
       line_break: "\n"
     - model: TextElement
-      source_line: 143
+      source_line: 177
       content:
       - 'bundle exec rake roundtrip:vectors:verify   # roundtrip/spec/vector_spec.rb'
       line_break: "\n"
     delimiter_char: "-"
     delimiter_len: 4
   - model: Paragraph
-    source_line: 146
+    source_line: 180
     content:
     - model: TextElement
-      source_line: 146
+      source_line: 180
       content:
       - Nothing seals automatically. A change to a parser, a transform or a serializer
       line_break: "\n"
     - model: TextElement
-      source_line: 147
+      source_line: 181
       content:
       - changes the bytes, the suite fails on the sealed baseline, and a person
       line_break: "\n"
     - model: TextElement
-      source_line: 148
+      source_line: 182
       content:
       - decides whether the new bytes are correct — then re-seals and commits them
       line_break: "\n"
     - model: TextElement
-      source_line: 149
+      source_line: 183
       content:
       - with the reason.
       line_break: "\n"
@@ -1605,55 +2023,55 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Paragraph
-    source_line: 151
+    source_line: 185
     content:
     - model: TextElement
-      source_line: 151
+      source_line: 185
       content:
       - The sealer refuses to seal a corpus that does not round-trip
       line_break: "\n"
     - model: TextElement
-      source_line: 152
+      source_line: 186
       content:
       - model: TextElement
-        source_line: 152
+        source_line: 186
         content:
         - "("
         line_break: ''
       - model: Inline::Monospace
-        source_line: 152
+        source_line: 186
         content:
         - model: TextElement
-          source_line: 152
+          source_line: 186
           content:
           - 'vector corpus must round-trip; unstable cases: …'
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 152
+        source_line: 186
         content:
         - "), with one deliberate"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 153
+      source_line: 187
       content:
       - model: TextElement
-        source_line: 153
+        source_line: 187
         content:
         - 'exception: a case listed in '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 153
+        source_line: 187
         content:
         - model: TextElement
-          source_line: 153
+          source_line: 187
           content:
           - expected_downgrades.yml
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 153
+        source_line: 187
         content:
         - "."
         line_break: ''
@@ -1664,22 +2082,22 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 155
+  source_line: 189
   title:
     model: Title
-    source_line: 155
+    source_line: 189
     content: The three ledgers
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Table
-    source_line: 157
+    source_line: 191
     rows:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 159
+        source_line: 193
         content:
         - model: TextElement
           content:
@@ -1689,7 +2107,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 159
+        source_line: 193
         content:
         - model: TextElement
           content:
@@ -1699,7 +2117,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 159
+        source_line: 193
         content:
         - model: TextElement
           content:
@@ -1712,7 +2130,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 161
+        source_line: 195
         content:
         - model: TextElement
           content:
@@ -1730,7 +2148,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 162
+        source_line: 196
         content:
         - model: TextElement
           content:
@@ -1740,7 +2158,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 163
+        source_line: 197
         content:
         - model: TextElement
           content:
@@ -1756,7 +2174,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 167
+        source_line: 201
         content:
         - model: TextElement
           content:
@@ -1774,7 +2192,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 168
+        source_line: 202
         content:
         - model: TextElement
           content:
@@ -1784,7 +2202,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 169
+        source_line: 203
         content:
         - model: TextElement
           content:
@@ -1799,7 +2217,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 172
+        source_line: 206
         content:
         - model: TextElement
           content:
@@ -1817,7 +2235,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 173
+        source_line: 207
         content:
         - model: TextElement
           content:
@@ -1827,7 +2245,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 174
+        source_line: 208
         content:
         - model: TextElement
           content:
@@ -1842,7 +2260,7 @@ sections:
       header: false
     attrs:
       model: AttributeList
-      source_line: 157
+      source_line: 191
       positional: []
       named:
       - model: NamedAttribute
@@ -1852,78 +2270,78 @@ sections:
       rejected_positional: []
       rejected_named: []
   - model: LineBreak
-    source_line: 178
+    source_line: 212
     line_break: "\n"
   - model: Paragraph
-    source_line: 179
+    source_line: 213
     content:
     - model: TextElement
-      source_line: 179
+      source_line: 213
       content:
       - 'An expected-downgrade entry names a corpus case, not a vector: the sealer'
       line_break: "\n"
     - model: TextElement
-      source_line: 180
+      source_line: 214
       content:
       - model: TextElement
-        source_line: 180
+        source_line: 214
         content:
         - 'records its reason next to '
         line_break: ''
       - model: Inline::Bold
-        source_line: 180
+        source_line: 214
         content:
         - model: TextElement
-          source_line: 180
+          source_line: 214
           content:
           - every
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 180
+        source_line: 214
         content:
         - " vector it seals for that case"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 181
+      source_line: 215
       content:
       - model: TextElement
-        source_line: 181
+        source_line: 215
         content:
         - "("
         line_break: ''
       - model: Inline::Monospace
-        source_line: 181
+        source_line: 215
         content:
         - model: TextElement
-          source_line: 181
+          source_line: 215
           content:
           - expected_downgrade
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 181
+        source_line: 215
         content:
         - " in "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 181
+        source_line: 215
         content:
         - model: TextElement
-          source_line: 181
+          source_line: 215
           content:
           - manifest.yml
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 181
+        source_line: 215
         content:
         - "), so a reader of the sealed tree never"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 182
+      source_line: 216
       content:
       - has to guess whether a shape is intended.
       line_break: "\n"
@@ -1931,37 +2349,37 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Paragraph
-    source_line: 184
+    source_line: 218
     content:
     - model: TextElement
-      source_line: 184
+      source_line: 218
       content:
       - 'Two rules keep that ledger truthful, both enforced by the vector spec: every'
       line_break: "\n"
     - model: TextElement
-      source_line: 185
+      source_line: 219
       content:
       - entry names a corpus case and has a sealed vector, and every entry whose case
       line_break: "\n"
     - model: TextElement
-      source_line: 186
+      source_line: 220
       content:
       - the round-trip harness still fails is also listed in
       line_break: "\n"
     - model: TextElement
-      source_line: 187
+      source_line: 221
       content:
       - model: Inline::Monospace
-        source_line: 187
+        source_line: 221
         content:
         - model: TextElement
-          source_line: 187
+          source_line: 221
           content:
           - roundtrip/known_failures.yml
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 187
+        source_line: 221
         content:
         - " — that is where the harness pends it."
         line_break: ''
@@ -1970,16 +2388,16 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Paragraph
-    source_line: 189
+    source_line: 223
     content:
     - model: TextElement
-      source_line: 189
+      source_line: 223
       content:
       - 'Retiring an entry is how a fix is recorded: the case must then round-trip
         like'
       line_break: "\n"
     - model: TextElement
-      source_line: 190
+      source_line: 224
       content:
       - any other, and the vectors are re-sealed.
       line_break: "\n"
@@ -1989,22 +2407,22 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 192
+  source_line: 226
   title:
     model: Title
-    source_line: 192
+    source_line: 226
     content: Expected downgrades sealed today
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Table
-    source_line: 194
+    source_line: 228
     rows:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 196
+        source_line: 230
         content:
         - model: TextElement
           content:
@@ -2014,7 +2432,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 196
+        source_line: 230
         content:
         - model: TextElement
           content:
@@ -2027,7 +2445,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 198
+        source_line: 232
         content:
         - model: TextElement
           content:
@@ -2045,7 +2463,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 199
+        source_line: 233
         content:
         - model: TextElement
           content:
@@ -2061,7 +2479,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 203
+        source_line: 237
         content:
         - model: TextElement
           content:
@@ -2093,7 +2511,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 204
+        source_line: 238
         content:
         - model: TextElement
           content:
@@ -2108,7 +2526,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 207
+        source_line: 241
         content:
         - model: TextElement
           content:
@@ -2140,7 +2558,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 208
+        source_line: 242
         content:
         - model: TextElement
           content:
@@ -2155,7 +2573,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 211
+        source_line: 245
         content:
         - model: TextElement
           content:
@@ -2187,7 +2605,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 212
+        source_line: 246
         content:
         - model: TextElement
           content:
@@ -2201,7 +2619,7 @@ sections:
       header: false
     attrs:
       model: AttributeList
-      source_line: 194
+      source_line: 228
       positional: []
       named:
       - model: NamedAttribute
@@ -2211,41 +2629,41 @@ sections:
       rejected_positional: []
       rejected_named: []
   - model: LineBreak
-    source_line: 216
+    source_line: 250
     line_break: "\n"
   - model: Paragraph
-    source_line: 217
+    source_line: 251
     content:
     - model: TextElement
-      source_line: 217
+      source_line: 251
       content:
       - model: TextElement
-        source_line: 217
+        source_line: 251
         content:
         - '"Documented" means '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 217
+        source_line: 251
         content:
         - model: TextElement
-          source_line: 217
+          source_line: 251
           content:
           - docs/_references/feature-matrix.adoc
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 217
+        source_line: 251
         content:
         - " already records the"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 218
+      source_line: 252
       content:
       - loss under that format's limitations; the other entries reference a filed
       line_break: "\n"
     - model: TextElement
-      source_line: 219
+      source_line: 253
       content:
       - issue.
       line_break: "\n"
@@ -2255,21 +2673,21 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 221
+  source_line: 255
   title:
     model: Title
-    source_line: 221
+    source_line: 255
     content: Running one format
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Block::SourceCode
-    source_line: 223
+    source_line: 257
     title:
     attributes:
       model: AttributeList
-      source_line: 223
+      source_line: 257
       positional:
       - model: AttributeListAttribute
         value: source
@@ -2278,12 +2696,12 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 225
+      source_line: 259
       content:
       - ROUNDTRIP_FORMAT=rst bundle exec rspec roundtrip/spec/vector_spec.rb
       line_break: "\n"
     - model: TextElement
-      source_line: 226
+      source_line: 260
       content:
       - bundle exec rake roundtrip:vectors:verify
       line_break: "\n"
@@ -2292,245 +2710,296 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 229
+  source_line: 263
   title:
     model: Title
-    source_line: 229
+    source_line: 263
     content: Running the conformance runners
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 231
+    source_line: 265
     content:
     - model: TextElement
-      source_line: 231
+      source_line: 265
       content:
       - model: TextElement
-        source_line: 231
+        source_line: 265
         content:
         - 'The same corpus is replayed outside Ruby by the '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 231
+        source_line: 265
         content:
         - model: TextElement
-          source_line: 231
+          source_line: 265
           content:
           - conformance
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 231
+        source_line: 265
         content:
         - " runners of"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 232
+      source_line: 266
       content:
       - model: TextElement
-        source_line: 232
+        source_line: 266
         content:
         - ceradoc-rs (
         line_break: ''
       - model: Inline::Monospace
-        source_line: 232
+        source_line: 266
         content:
         - model: TextElement
-          source_line: 232
+          source_line: 266
           content:
           - cargo run -p conformance -- --vectors roundtrip/vectors
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 232
+        source_line: 266
         content:
         - "),"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 233
+      source_line: 267
       content:
       - model: TextElement
-        source_line: 233
+        source_line: 267
         content:
         - ceradoc-py (
         line_break: ''
       - model: Inline::Monospace
-        source_line: 233
+        source_line: 267
         content:
         - model: TextElement
-          source_line: 233
+          source_line: 267
           content:
           - python tests/conformance.py --vectors roundtrip/vectors
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 233
+        source_line: 267
         content:
         - ") and"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 234
+      source_line: 268
       content:
       - ceradoc-ts (`node examples/conformance-node.mjs --vectors
       line_break: "\n"
     - model: TextElement
-      source_line: 235
+      source_line: 269
       content:
-      - roundtrip/vectors`). Each runner parses every vector at both layers,
+      - roundtrip/vectors`). Each runner parses every vector at its layer,
       line_break: "\n"
     - model: TextElement
-      source_line: 236
+      source_line: 270
       content:
       - model: TextElement
-        source_line: 236
+        source_line: 270
         content:
         - 'compares the materialized model with the sealed '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 236
+        source_line: 270
         content:
         - model: TextElement
-          source_line: 236
+          source_line: 270
           content:
           - ".json"
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 236
+        source_line: 270
         content:
         - " (a failure names"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 237
+      source_line: 271
       content:
       - the vector id and the diverging node path), checks the canonical
       line_break: "\n"
     - model: TextElement
-      source_line: 238
+      source_line: 272
       content:
-      - serialization, and verifies the manifest checksums.
+      - model: TextElement
+        source_line: 272
+        content:
+        - 'serialization, and verifies the manifest checksums. A '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 272
+        content:
+        - model: TextElement
+          source_line: 272
+          content:
+          - mirror
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 272
+        content:
+        - " vector is"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 273
+      content:
+      - replayed by parsing the source format to the hub and projecting the
+      line_break: "\n"
+    - model: TextElement
+      source_line: 274
+      content:
+      - model: TextElement
+        source_line: 274
+        content:
+        - 'CoreModel through the engine''s Mirror serializer; an HTML '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 274
+        content:
+        - model: TextElement
+          source_line: 274
+          content:
+          - hub
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 274
+        content:
+        - " vector runs"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 275
+      content:
+      - the engine's moxml/leptris lane.
       line_break: "\n"
     attributes:
     tdsinglepara: false
     trailing_newlines:
   - model: Paragraph
-    source_line: 240
+    source_line: 277
     content:
     - model: TextElement
-      source_line: 240
+      source_line: 277
       content:
       - 'Coverage is not declared by the runners: it comes from the manifest''s'
       line_break: "\n"
     - model: TextElement
-      source_line: 241
+      source_line: 278
       content:
       - model: Inline::Monospace
-        source_line: 241
+        source_line: 278
         content:
         - model: TextElement
-          source_line: 241
+          source_line: 278
           content:
           - native_reach
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 241
+        source_line: 278
         content:
         - ", decided per (format, layer), so the reach table above and"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 242
+      source_line: 279
       content:
       - every runner's "covered / not covered" statement are generated from the same
       line_break: "\n"
     - model: TextElement
-      source_line: 243
+      source_line: 280
       content:
       - model: TextElement
-        source_line: 243
+        source_line: 280
         content:
         - 'sealed data. A layer without a native lane is reported as '
         line_break: ''
       - model: Inline::Bold
-        source_line: 243
+        source_line: 280
         content:
         - model: TextElement
-          source_line: 243
+          source_line: 280
           content:
           - not covered
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 243
+        source_line: 280
         content:
         - ","
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 244
+      source_line: 281
       content:
       - never as a pass — a vector for a parse-only format runs its format-model
       line_break: "\n"
     - model: TextElement
-      source_line: 245
+      source_line: 282
       content:
       - comparison and the runner reports the hub layer as not covered. The
       line_break: "\n"
     - model: TextElement
-      source_line: 246
+      source_line: 283
       content:
       - model: Inline::Monospace
-        source_line: 246
+        source_line: 283
         content:
         - model: TextElement
-          source_line: 246
+          source_line: 283
           content:
           - conformance-runtimes
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 246
+        source_line: 283
         content:
         - " workflow replays this repository's corpus through the"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 247
+      source_line: 284
       content:
       - model: TextElement
-        source_line: 247
+        source_line: 284
         content:
         - 'three runtimes on every pull request that touches '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 247
+        source_line: 284
         content:
         - model: TextElement
-          source_line: 247
+          source_line: 284
           content:
           - roundtrip/vectors/
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 247
+        source_line: 284
         content:
         - "; each"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 248
+      source_line: 285
       content:
       - binding's nightly workflow pulls the corpus at a pinned ref and uploads its
       line_break: "\n"
     - model: TextElement
-      source_line: 249
+      source_line: 286
       content:
       - JSON report as a drift artifact.
       line_break: "\n"
@@ -2540,41 +3009,41 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 251
+  source_line: 288
   title:
     model: Title
-    source_line: 251
+    source_line: 288
     content: Related Documentation
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: List::Unordered
-    source_line: 253
+    source_line: 290
     prefix: "*"
     items:
     - model: List::Item
-      source_line: 253
+      source_line: 290
       content:
       - model: TextElement
-        source_line: 253
+        source_line: 290
         content:
         - model: Inline::Link
-          source_line: 253
+          source_line: 290
           path: "/ceradoc/references/feature-matrix/"
           name: Feature Matrix
           right_constrain: false
         - model: TextElement
-          source_line: 253
+          source_line: 290
           content:
           - " — the per-format"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 254
+        source_line: 291
         content:
         - model: TextElement
-          source_line: 254
+          source_line: 291
           content:
           - limitations the "documented" entries point at
           line_break: ''
@@ -2584,27 +3053,27 @@ sections:
       attached: []
       nested:
     - model: List::Item
-      source_line: 255
+      source_line: 292
       content:
       - model: TextElement
-        source_line: 255
+        source_line: 292
         content:
         - model: Inline::Link
-          source_line: 255
+          source_line: 292
           path: "/ceradoc/references/limitations/"
           name: Limitations
           right_constrain: false
         - model: TextElement
-          source_line: 255
+          source_line: 292
           content:
           - " — format limitations in"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 256
+        source_line: 293
         content:
         - model: TextElement
-          source_line: 256
+          source_line: 293
           content:
           - prose
           line_break: ''

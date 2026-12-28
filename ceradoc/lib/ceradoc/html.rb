@@ -127,15 +127,22 @@ module Ceradoc
 
       return elements if elements.is_a?(Ceradoc::CoreModel::Base)
 
+      # The <head> converter renders the document metadata as a
+      # DocumentElement; the body's leading h1 is the title source (as in
+      # the engine's HTML lane), so drop the head header instead of nesting
+      # it inside the document CoreModel.
+      children = Array(elements).reject do |element|
+        element.is_a?(Ceradoc::CoreModel::DocumentElement)
+      end
+
       # Extract document title from the first heading element
       title = nil
-      children = elements
-      if elements.is_a?(Array) && !elements.empty?
-        first = elements.first
+      unless children.empty?
+        first = children.first
         if first.is_a?(Ceradoc::CoreModel::StructuralElement) &&
-           first.section? && first.level == 1
+           first.section? && first.level.zero?
           title = first.title
-          children = first.children + elements[1..]
+          children = first.children + children[1..]
         end
       end
 

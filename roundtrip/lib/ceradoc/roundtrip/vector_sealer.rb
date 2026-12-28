@@ -99,7 +99,7 @@ module Ceradoc
         producer_gaps = []
         loader_gaps = []
         cases.each do |kase|
-          Vector::Capabilities.layers_for(kase.format).each do |layer|
+          Vector::Capabilities.layers_for(kase.format, kase.id).each do |layer|
             vector = seal_vector(kase, layer, producer_gaps, loader_gaps)
             vectors << vector if vector
           end

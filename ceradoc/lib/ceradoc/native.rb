@@ -226,6 +226,25 @@ module Ceradoc
           [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
            Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
         )
+        # The HTML lane surfaces (ceradoc/ceradoc-rs#31) compile out on
+        # Windows in the engine, so the cdylib exports are absent there.
+        unless /mswin|mingw/.match?(RbConfig::CONFIG['host_os'])
+          @engine_parse_html_to_core = ffi(
+            library, 'ceradoc_engine_parse_html_to_core',
+            [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+             Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+          )
+          @engine_core_to_html = ffi(
+            library, 'ceradoc_engine_core_to_html',
+            [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+             Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+          )
+        end
+        @engine_core_to_mirror = ffi(
+          library, 'ceradoc_engine_core_to_mirror',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
       end
 
       def register_engine(artifact_json)
@@ -320,6 +339,21 @@ module Ceradoc
 
       def engine_serialize_core_to_rst(handle, core_json)
         output(@engine_serialize_core_to_rst,
+               [handle, core_json, bytesize(core_json), out_len])
+      end
+
+      def engine_parse_html_to_core(handle, input)
+        output(@engine_parse_html_to_core,
+               [handle, input, bytesize(input), out_len])
+      end
+
+      def engine_core_to_html(handle, core_json)
+        output(@engine_core_to_html,
+               [handle, core_json, bytesize(core_json), out_len])
+      end
+
+      def engine_core_to_mirror(handle, core_json)
+        output(@engine_core_to_mirror,
                [handle, core_json, bytesize(core_json), out_len])
       end
 
@@ -866,6 +900,24 @@ module Ceradoc
 
       def serialize_core_to_rst(core_json)
         @extension.engine_serialize_core_to_rst(open_handle!, core_json)
+      end
+
+      # The HTML lane (ceradoc/ceradoc-rs#31): HTML has no PARG artifact —
+      # the engine parses through moxml-rs + leptris-rs straight to the
+      # CoreModel hub. Compiled everywhere except Windows in the engine.
+      def parse_html_to_core(input)
+        @extension.engine_parse_html_to_core(open_handle!, input)
+      end
+
+      def core_to_html(core_json)
+        @extension.engine_core_to_html(open_handle!, core_json)
+      end
+
+      # The Mirror serializer lane (ceradoc/ceradoc-rs#31): the CoreModel
+      # hub projects to the ProseMirror-compatible Mirror node tree. There
+      # is no Mirror parse lane.
+      def core_to_mirror(core_json)
+        @extension.engine_core_to_mirror(open_handle!, core_json)
       end
 
       def parse_shape(entry, input)

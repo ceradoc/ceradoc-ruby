@@ -98,6 +98,14 @@ What differs between formats is the lane that runs the artifact.
 |LaTeX, Selagraph, reStructuredText
 |Each artifact carries a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex`, `selagraph` and `rst`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector. Each lane's transform dispatches through the correspondence table the Ruby transformer reads, so the class-to-hook pairing is declared once.
 
+|Native engine, HTML lane (moxml/leptris)
+|HTML
+|HTML has no PARG artifact or format-model layer: the engine parses it straight to the CoreModel hub through moxml-rs + leptris-rs (`Ceradoc::Native::Engine#parse_html_to_core`) and serializes the hub back (`#core_to_html`). Both directions are pinned against the sealed hub vectors in `native_shadow_spec.rb`; the TS and Python bindings expose the same entry points.
+
+|Native engine, Mirror serializer
+|Mirror (CoreModel → Mirror JSON/YAML)
+|`Ceradoc::Native::Engine#core_to_mirror` projects the CoreModel hub to the ProseMirror-compatible Mirror node tree; there is no Mirror parse lane. Pinned against the sealed Mirror vectors in `native_shadow_spec.rb` for the formats that seal them (AsciiDoc, Markdown, HTML).
+
 |Native engine, parse and bindings only
 |CHAM
 |This parses through the Parsanol artifact and a Ruby tree builder. The `via:` hooks the declarative lane needs live in the `ceradoc-rs` crate; the CoreModel transform and serializer are engine work still to land.
@@ -356,13 +364,16 @@ Every format in the matrix has a sealed round-trip vector corpus
 (link:/ceradoc/references/parity-vectors/[Parity Vectors]): the same input is
 pinned to the bytes its generated serialization produced at seal time, so a
 drift is a failure rather than a silent change. Native parity is recorded per
-*layer*: all five carrier syntaxes have a native *parse* (format-model) leg —
-a ceradoc-rs engine parse to compare the Ruby parse against — and all five
-also have a native *hub* leg (the engine's CoreModel transform and
-serializer). A layer without a native leg would seal the Ruby lane against
-itself — a regression net, not a cross-runtime claim. The generated table
-lives in link:/ceradoc/references/parity-vectors/[Parity Vectors], written
-from the sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
+*layer*: the five carrier syntaxes have a native *parse* (format-model) leg —
+a ceradoc-rs engine parse to compare the Ruby parse against — and a native
+*hub* leg (the engine's CoreModel transform and serializer). HTML has a
+native *hub* leg (the engine's moxml/leptris lane) and no format-model layer,
+and the engine carries the CoreModel → Mirror serializer, pinned against the
+sealed Mirror vectors for the formats that seal them. A layer without a
+native leg would seal the Ruby lane against itself — a regression net, not a
+cross-runtime claim. The generated table lives in
+link:/ceradoc/references/parity-vectors/[Parity Vectors], written from the
+sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
 
 == Known Limitations
 

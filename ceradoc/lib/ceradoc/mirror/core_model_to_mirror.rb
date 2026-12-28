@@ -225,8 +225,8 @@ module Ceradoc
 
       def build_document_attrs(document)
         attrs = {}
-        attrs[:title] = document.title if document.title
-        attrs[:id] = document.id if document.id
+        attrs[:title] = document.title if document.title && !document.title.to_s.empty?
+        attrs[:id] = document.id if document.id && !document.id.to_s.empty?
 
         if document.is_a?(CoreModel::DocumentElement) &&
            document.attributes.is_a?(CoreModel::Metadata)

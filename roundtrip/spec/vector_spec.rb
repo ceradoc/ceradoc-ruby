@@ -46,11 +46,15 @@ RSpec.describe 'Parity vectors' do
       capabilities = Ceradoc::Roundtrip::Vector::Capabilities
       expect(vectors.native_reach).to eq(Ceradoc::Roundtrip::Vector::Store.native_reach)
 
-      # every format that seals a vector states both layers, and nothing else
+      # every format that seals a vector states its layers, and nothing else:
+      # parse and hub always, mirror only for the formats that seal Mirror
+      # vectors (the lane is serializer-side and exists for those only)
       sealed_formats = vectors.vectors.map { |v| v.format.to_s }.uniq
       expect(vectors.native_reach.keys).to match_array(sealed_formats)
-      vectors.native_reach.each_value do |reach|
-        expect(reach.keys).to match_array(capabilities::LAYER_REACH.values.map(&:to_s))
+      vectors.native_reach.each do |format, reach|
+        expected = %w[parse hub]
+        expected << 'mirror' if capabilities::LAYERS.fetch('mirror').key?(format.to_sym)
+        expect(reach.keys).to match_array(expected)
         expect(reach.values).to all(be(true).or(be(false)))
       end
     end
@@ -166,7 +170,7 @@ RSpec.describe 'Parity vectors' do
       Ceradoc::Roundtrip::VectorSealer.curated_cases.each do |kase|
         next unless in_wanted_format.call(kase.id)
 
-        Ceradoc::Roundtrip::Vector::Capabilities.layers_for(kase.format).each do |layer|
+        Ceradoc::Roundtrip::Vector::Capabilities.layers_for(kase.format, kase.id).each do |layer|
           lane = Ceradoc::Roundtrip::Vector::Capabilities.ruby_lane(layer, kase.format)
           Ceradoc::Roundtrip::Vector::Capabilities::SEALED_FORMATS.each do |fmt|
             # the sealer seals only DETERMINISTIC generations (two fresh

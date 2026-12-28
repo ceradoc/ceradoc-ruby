@@ -131,11 +131,18 @@ module Ceradoc
         'footnote' => "= T\n\nText.footnote:[A note.]\n"
       }.freeze
 
+      # HTML has no sealed PARG grammar; its constructs are covered by the
+      # committed corpus fixtures (roundtrip/corpus/html/). The generated
+      # edge set contributes the empty document for format symmetry.
+      HTML = {
+        'empty' => ''
+      }.freeze
+
       module_function
 
       # @return [Array<Case>]
       def all
-        { asciidoc: ASCIIDOC, markdown: MARKDOWN, latex: LATEX, rst: RST,
+        { asciidoc: ASCIIDOC, markdown: MARKDOWN, html: HTML, latex: LATEX, rst: RST,
           selagraph: SELAGRAPH }.flat_map do |format, table|
           table.map { |name, text| Case.new("#{format}:edge/#{name}", format, text, 'edge case') }
         end
