@@ -70,6 +70,21 @@ module Ceradoc
         end
       end
 
+      # The plain-text projection of a capture that also carries inline
+      # markup. The block rules read their line verbatim, backslash escapes
+      # included, but the inline entry reads `\|` as `|` — so `text`, which
+      # the serializers that escape inline markup write back, must carry the
+      # text the escapes spell. Keeping the backslashes there makes every
+      # serialize pass escape them again and the output stops being a fixed
+      # point (ceradoc/ceradoc-ruby#731, #732).
+      #
+      # Only the nodes whose serializer re-escapes `children` unescape: a
+      # section title, a field value or a table cell is written back the way
+      # it was read, so there the source spelling IS the model.
+      def plain_text(raw)
+        raw.gsub(/\\(.)/m, '\1')
+      end
+
       # Flattens a captured line array into plain lines. Blank lines are
       # kept: they are significant inside literal and directive bodies.
       def lines_of(value)
@@ -192,8 +207,13 @@ module Ceradoc
       end
 
       def build_paragraph(payload)
-        text = lines_of(payload).join("\n").strip
-        Model::Paragraph.new(text: text, children: parse_inline(text))
+        raw = lines_of(payload).join("\n").strip
+        # `text` is the paragraph's plain-text projection, so it folds the
+        # line endings exactly as the inline entry does: the serializer
+        # writes the folded run, and a `content` that still held the source's
+        # line breaks would differ from it on every re-parse
+        # (ceradoc/ceradoc-ruby#731).
+        Model::Paragraph.new(text: plain_text(fold_lines(raw)), children: parse_inline(raw))
       end
 
       # ---- lists ----
@@ -242,7 +262,7 @@ module Ceradoc
         text = text_of(payload[:text]).strip
         Model::ListItem.new(
           marker: present(text_of(payload[:marker])),
-          text: text,
+          text: plain_text(text),
           children: parse_inline(text),
           blocks: parse_body(payload[:body])
         )
@@ -253,7 +273,7 @@ module Ceradoc
           items: unwrap(payload, :definition_item).map do |item|
             term = text_of(item[:term]).strip
             Model::DefinitionTerm.new(
-              text: term,
+              text: plain_text(term),
               children: parse_inline(term),
               definitions: [Model::Definition.new(blocks: parse_body(item[:definition]))]
             )
@@ -283,7 +303,7 @@ module Ceradoc
             text = text_of(line[:text])
             Model::LineBlockLine.new(
               indent: text_of(line[:indent]).length,
-              text: text,
+              text: plain_text(text),
               children: parse_inline(text)
             )
           end

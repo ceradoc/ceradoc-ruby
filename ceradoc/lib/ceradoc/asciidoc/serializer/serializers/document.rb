@@ -23,8 +23,17 @@ module Ceradoc
             parts = []
             # Frontmatter prefix, if present. The raw YAML text is
             # already canonical (single source of truth is Codec), so we
-            # only wrap it with `---` delimiters.
-            parts << "---\n#{@model.frontmatter.chomp}\n---\n\n" if @model.frontmatter && !@model.frontmatter.strip.empty?
+            # only wrap it with `---` delimiters. A block that carries no
+            # mapping (a bare YAML sequence, or empty) still writes its
+            # delimiters, otherwise the re-parse loses the block
+            # (ceradoc-ruby#723).
+            if @model.frontmatter
+              parts << if @model.frontmatter.strip.empty?
+                         "---\n---\n\n"
+                       else
+                         "---\n#{@model.frontmatter.chomp}\n---\n\n"
+                       end
+            end
 
             # Only add leading newline if we have sections but no header
             parts << "\n" if @model.sections && !@model.sections.empty? && !@model.header

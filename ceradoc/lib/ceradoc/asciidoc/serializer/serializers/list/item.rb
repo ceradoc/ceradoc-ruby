@@ -27,7 +27,11 @@ module Ceradoc
               _content.each_with_index do |subitem, idx|
                 subcontent = case subitem
                              when String
-                               subitem
+                               # A bare String is plain text: its markup
+                               # characters are literal, so they take the same
+                               # delimiter escaping a TextElement's plain
+                               # content gets (ceradoc-ruby#721).
+                               Ceradoc::Util::AsciiDoc.escape_text_delimiters(subitem)
                              when Ceradoc::AsciiDoc::Model::Base, Lutaml::Model::Serializable
                                subitem.to_adoc
                              else

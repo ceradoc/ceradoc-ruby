@@ -326,7 +326,12 @@ RSpec.describe Ceradoc::Selagraph::Transform do
     it 'converts Markdown to Selagraph' do
       out = Ceradoc.convert("# Title\n\nHello world.\n\n* one\n* two\n", from: :markdown,
                                                                          to: :selagraph)
-      expect(out.scan('Title').size).to eq(1)
+      # The Markdown heading lands in the CoreModel twice — as the document
+      # title and as a level-1 section — and both are written (#733 no longer
+      # drops the document title when a section carries the same title).
+      expect(out).to include('= Title')
+      expect(out).to include('~ Title')
+      expect(out.scan('Title').size).to eq(2)
       expect(out).to include('Hello world.')
       expect(out).to include('* one')
       expect(out).to include('* two')

@@ -153,8 +153,23 @@ RSpec.describe Ceradoc::Roundtrip::Fuzz do
     end
 
     it 'reproduces the identical findings JSON for the same seed' do
-      first = described_class.run(**options)
-      second = described_class.run(**options)
+      # The real edge/table seed no longer produces a finding (the #719-#723
+      # fixes closed what its mutations hit), so a probe supplies the finding
+      # the determinism check compares.
+      probe = Class.new do
+        def call(kase)
+          return nil unless kase.text.include?('alpha beta gamma')
+
+          Ceradoc::Roundtrip::Failure.new(kase.id, :parse, 'probe', 'snippet', 'probe failure')
+        end
+      end.new
+      seeds = [Ceradoc::Roundtrip::Case.new('asciidoc:probe', :asciidoc,
+                                            "alpha\nbeta\ngamma\ndelta\nepsilon\n", 'probe')]
+      probe_options = { format: :asciidoc, seeds: seeds, budget_seconds: nil,
+                        seed: 7, mutations_per_seed: 4, checker: probe }
+
+      first = described_class.run(**probe_options)
+      second = described_class.run(**probe_options)
 
       expect(first.to_json).to eq(second.to_json)
       expect(first.findings).not_to be_empty
@@ -293,6 +308,14 @@ RSpec.describe Ceradoc::Roundtrip::Fuzz do
 
     it 'reports rot for a fixed-in entry that reproduces again' do
       signature = 'asciidoc:model_changed:list_marker:model:list_block[1]/list_item[1]'
+      # The recorded input no longer reproduces (#721 fixed it), so a probe
+      # supplies the failure that contradicts the fixed-in state.
+      probe = Class.new do
+        def call(kase)
+          Ceradoc::Roundtrip::Failure.new(kase.id, :model, 'list_block[1]/list_item[1]',
+                                          'probe', 'probe failure')
+        end
+      end.new
       sample = described_class.new(
         signature => {
           'case' => 'asciidoc:adversarial/inline-escapes',
@@ -301,7 +324,7 @@ RSpec.describe Ceradoc::Roundtrip::Fuzz do
         }
       )
 
-      expect(sample.rot).to eq([signature])
+      expect(sample.rot(checker: probe)).to eq([signature])
     end
   end
 end

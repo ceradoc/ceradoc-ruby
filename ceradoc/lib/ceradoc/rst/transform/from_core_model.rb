@@ -16,6 +16,7 @@ module Ceradoc
         SPAN_ATTRIBUTE_ROLE = 'role'
         SPAN_ATTRIBUTE_SUBSTITUTION = 'substitution'
         OPTION_ATTRIBUTE_NAMES = %w[directive argument].freeze
+        IMAGE_TYPED_OPTION_NAMES = %w[width height alt caption].freeze
 
         def self.transform(core)
           new.transform(core)
@@ -340,6 +341,7 @@ module Ceradoc
             value = node.public_send(name)
             options.push(Model::DirectiveOption.new(name: name, value: value)) if value
           end
+          options.concat(unmodelled_options(node))
           caption = node.caption.to_s
           Model::Directive.new(
             name: caption.empty? ? 'image' : 'figure',
@@ -347,6 +349,22 @@ module Ceradoc
             options: options,
             blocks: caption.empty? ? [] : [paragraph_text(caption)]
           )
+        end
+
+        # The directive options the parse lifted into `element_attributes`
+        # because no typed slot of their own exists (`:align:`, a misspelt
+        # `:wi—dth:`). Dropped here, the option silently leaves the document:
+        # the image re-parses with fewer attributes than it was read with
+        # (ceradoc/ceradoc-ruby#731). The options a typed slot carries are
+        # written by that slot instead — `:alt:` is the documented downgrade
+        # (docs/_references/feature-matrix.adoc, RST limitations 7).
+        def unmodelled_options(node)
+          unmodelled = Array(node.element_attributes).reject do |attribute|
+            IMAGE_TYPED_OPTION_NAMES.include?(attribute.name.to_s)
+          end
+          unmodelled.map do |attribute|
+            Model::DirectiveOption.new(name: attribute.name, value: attribute.value)
+          end
         end
 
         def table(node)
