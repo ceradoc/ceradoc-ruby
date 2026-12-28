@@ -36,8 +36,15 @@ module Ceradoc
       private
 
       def fixture_cases
+        seen = {}
         YAML.safe_load_file(CONFIG).flat_map do |format, globs|
-          globs.flat_map { |glob| Dir[File.join(@root, glob)] }.uniq.map do |path|
+          globs.flat_map { |glob| Dir[File.join(@root, glob)] }.uniq.filter_map do |path|
+            # A path matched by more than one format's glob belongs to the
+            # first format listed (cham claims .cham.adoc before asciidoc's
+            # *.adoc glob).
+            next if seen[path]
+
+            seen[path] = true
             file_case(path, format.to_sym, @root)
           end
         end
