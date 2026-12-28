@@ -36,7 +36,9 @@ module Ceradoc
       #           (ceradoc-rs#40 for RST, #675 for LaTeX and Selagraph)
       #   hub     the hub layer: the engine carries the format's
       #           CoreModel transform and serializer (ceradoc-rs#41 for
-      #           LaTeX and Selagraph, ceradoc-rs#42 for RST)
+      #           LaTeX and Selagraph, ceradoc-rs#42 for RST, ceradoc-rs#58
+      #           for CHAM; OSCAL's is serializer-only — CoreModel -> OSCAL
+      #           catalog, with no parse lane)
       #
       # A +false+ would be a statement about the pin, not about the
       # engine's source tree: a lane the engine carries elsewhere but
@@ -65,6 +67,10 @@ module Ceradoc
             selagraph: {
               parse: ->(text) { Ceradoc.parse(text, format: :selagraph) },
               root: 'Ceradoc::CoreModel::DocumentElement'
+            },
+            cham: {
+              parse: ->(text) { Ceradoc.parse(text, format: :cham) },
+              root: 'Ceradoc::CoreModel::DocumentElement'
             }
           },
           'format-model' => {
@@ -87,6 +93,10 @@ module Ceradoc
             selagraph: {
               parse: ->(text) { Ceradoc::Selagraph.parse(text) },
               root: 'Ceradoc::Selagraph::Model::Document'
+            },
+            cham: {
+              parse: ->(text) { Ceradoc::Cham.parse(text) },
+              root: 'Ceradoc::Cham::Model::Document'
             }
           }
         }.freeze
@@ -96,10 +106,18 @@ module Ceradoc
         # The reach of the native engine per (format, layer), in the order
         # the manifest states it (sorted by format). See the module
         # comment for what a +false+ means.
+        # The serializer-only formats: no parse lane, only a CoreModel ->
+        # output serializer in the engine. OSCAL's lane is recorded as
+        # parse=false, hub=true and carries no corpus vectors — the shared
+        # OSCAL fixture in native_shadow_spec.rb proves it.
+        SERIALIZER_ONLY_FORMATS = %i[oscal].freeze
+
         NATIVE_REACH = {
           asciidoc: { parse: true, hub: true },
+          cham: { parse: true, hub: true },
           latex: { parse: true, hub: true },
           markdown: { parse: true, hub: true },
+          oscal: { parse: false, hub: true },
           rst: { parse: true, hub: true },
           selagraph: { parse: true, hub: true }
         }.freeze
@@ -129,7 +147,7 @@ module Ceradoc
         def native_lane_formats
           NATIVE_REACH.keys.select do |format|
             LAYERS.keys.all? { |layer| native_lane?(layer, format) }
-          end
+          end.sort
         end
 
         # @return [Array<String>] the reach statement, one line per

@@ -34,7 +34,8 @@ serialization produced at seal time.
 |`format-model`
 |The grammar's own output model, before the transform to CoreModel —
 `Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,
-`Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`
+`Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`,
+`Ceradoc::Cham.parse`
 |===
 
 Each vector is sealed in two serialization formats (`json`, `yaml`), produced
@@ -58,8 +59,9 @@ roundtrip/vectors/
   <format>/<layer>/<case>.yaml     sealed serialization
 ----
 
-Five format trees, one per sealed format: `asciidoc/`, `latex/`, `markdown/`,
-`rst/` and `selagraph/`, each with a `hub/` and a `format-model/` sub-tree.
+Six format trees, one per sealed format: `asciidoc/`, `cham/`, `latex/`,
+`markdown/`, `rst/` and `selagraph/`, each with a `hub/` and a
+`format-model/` sub-tree.
 The corpus each tree is sealed from is `roundtrip/corpus.yml` (fixture files)
 plus the generated edge cases (`Ceradoc::Roundtrip::EdgeCases`) and the
 adversarial cases (`Ceradoc::Roundtrip::Vector::Adversarial`).
@@ -76,6 +78,11 @@ long before its hub (CoreModel transform + serializer) lane is pinned, and
 a per-format switch would either over-claim the hub lane or understate the
 parse lane.
 
+OSCAL is serializer-only: it has no parse lane and seals no corpus vectors.
+The manifest still records its reach honestly as `oscal: { parse: false, hub:
+true }`, and the shared OSCAL fixture in `native_shadow_spec.rb` proves the
+engine's CoreModel to OSCAL serializer.
+
 // BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake roundtrip:vectors:reach` — do not edit)
 
 [cols="1,1,1,4",options="header"]
@@ -88,6 +95,13 @@ parse lane.
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
 `asciidoc/format-model`: covered (native lane; 124 vectors) +
 `asciidoc/hub`: covered (native lane; 124 vectors)
+
+|CHAM
+|✓
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`cham/format-model`: covered (native lane; 19 vectors) +
+`cham/hub`: covered (native lane; 19 vectors)
 
 |LaTeX
 |✓
@@ -102,6 +116,13 @@ parse lane.
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
 `markdown/format-model`: covered (native lane; 250 vectors) +
 `markdown/hub`: covered (native lane; 250 vectors)
+
+|OSCAL
+|—
+|✓
+|Serializer-only lane: the engine serializes the CoreModel hub to OSCAL catalog output (no parse lane). Proven by the shared OSCAL fixture in the shadow lane, not by corpus vectors. +
+`oscal/format-model`: not covered (no native lane; 0 vectors) +
+`oscal/hub`: covered (native lane; 0 vectors)
 
 |RST
 |✓
@@ -120,13 +141,15 @@ parse lane.
 |===
 // END native reach
 
-Today every layer is ✓: all five carrier syntaxes carry a `model_bindings`
+Today every layer is ✓: all six carrier syntaxes carry a `model_bindings`
 table and the engine carries their CoreModel transform and serializer
-(ceradoc-rs#40/#675 for the parse lanes, #41/#42 for the hub lanes). A layer
-marked — would have **one** implementation, so there would be no second
-runtime to agree with: its vectors would be a regression net — "the Ruby
-lane still produces these bytes" — and must never be read as "native agrees
-with Ruby". A mark is a statement about this repository's engine pin, not
+(ceradoc-rs#40/#675 for the parse lanes, #41/#42/#58 for the hub lanes).
+OSCAL is serializer-only — it has no parse lane and seals no vectors, so its
+reach is stated as `parse: false`, `hub: true` and proved by the shared
+OSCAL fixture in `native_shadow_spec.rb`. A layer marked — would have
+**one** implementation, so there would be no second runtime to agree with:
+its vectors would be a regression net — "the Ruby lane still produces these
+bytes" — and must never be read as "native agrees with Ruby". A mark is a statement about this repository's engine pin, not
 about the engine's source tree: a lane the engine carries but the pin
 predates is reported as not covered until the pin and the Ruby shadow lane
 land (as RST's hub lane was between ceradoc-rs#42 and ceradoc-ruby#695).

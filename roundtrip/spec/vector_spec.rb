@@ -46,12 +46,23 @@ RSpec.describe 'Parity vectors' do
       capabilities = Ceradoc::Roundtrip::Vector::Capabilities
       expect(vectors.native_reach).to eq(Ceradoc::Roundtrip::Vector::Store.native_reach)
 
-      # every format that seals a vector states both layers, and nothing else
+      # every format that seals a vector states both layers, plus the
+      # serializer-only formats (OSCAL: no parse lane, no corpus vectors)
       sealed_formats = vectors.vectors.map { |v| v.format.to_s }.uniq
-      expect(vectors.native_reach.keys).to match_array(sealed_formats)
+      serializer_only = capabilities::SERIALIZER_ONLY_FORMATS.map(&:to_s)
+      expect(vectors.native_reach.keys).to match_array(sealed_formats + serializer_only)
       vectors.native_reach.each_value do |reach|
         expect(reach.keys).to match_array(capabilities::LAYER_REACH.values.map(&:to_s))
         expect(reach.values).to all(be(true).or(be(false)))
+      end
+    end
+
+    it 'records serializer-only formats without a parse lane or corpus vectors' do
+      capabilities = Ceradoc::Roundtrip::Vector::Capabilities
+      capabilities::SERIALIZER_ONLY_FORMATS.each do |format|
+        key = format.to_s
+        expect(vectors.native_reach.fetch(key)).to eq('parse' => false, 'hub' => true)
+        expect(vectors.vectors.select { |v| v.format == format }).to eq([])
       end
     end
 

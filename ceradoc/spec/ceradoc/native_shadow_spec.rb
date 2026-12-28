@@ -45,6 +45,13 @@ HUB_LANES = {
     parse_to_core: ->(engine, input) { engine.parse_rst_to_core(input) },
     serialize_core: ->(engine, core_json) { engine.serialize_core_to_rst(core_json) },
     to_text: ->(engine, input) { engine.to_rst(input) }
+  },
+  'cham' => {
+    vectors: 19,
+    serializer: 'Ceradoc::Cham',
+    parse_to_core: ->(engine, input) { engine.parse_cham_to_core(input) },
+    serialize_core: ->(engine, core_json) { engine.serialize_core_to_cham(core_json) },
+    to_text: ->(engine, input) { engine.to_cham(input) }
   }
 }.freeze
 
@@ -94,15 +101,66 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
     end
   end
 
+  it 'refuses an unknown OSCAL format and an unprojectable CoreModel node natively' do
+    expect { Ceradoc::Native.core_to_oscal('{"type":"DocumentElement","children":[]}', 'toml', true, nil) }
+      .to raise_error(RuntimeError, /Unsupported OSCAL output format/)
+    expect { Ceradoc::Native.oscal_from_core('{"type":"BoldElement","children":[]}') }
+      .to raise_error(RuntimeError, /Unsupported CoreModel node for OSCAL/)
+  end
+
   let(:artifact) do
     File.read(Ceradoc::AsciiDoc::Parser::GrammarBackend::ARTIFACT_PATH)
   end
 
   it 'compares exactly the (format, layer) lanes the manifest declares native' do
+    capabilities = Ceradoc::Roundtrip::Vector::Capabilities
     declared = native_reach.flat_map do |format, reach|
+      next [] unless capabilities::LAYERS.values.any? { |formats| formats.key?(format.to_sym) }
+
       reach.filter_map { |key, native| "#{reach_key.key(key)}/#{format}" if native }
     end
     expect(compared_lanes.sort).to eq(declared.sort)
+  end
+
+  # OSCAL is serializer-only (no parse lane): the manifest records it as
+  # parse=false, hub=true, and the engine's CoreModel -> OSCAL serializer
+  # is proven against the shared fixture instead of corpus vectors.
+  it 'records OSCAL as a serializer-only lane in the manifest' do
+    expect(native_reach.fetch('oscal')).to eq('parse' => false, 'hub' => true)
+  end
+
+  it 'matches the Ruby OSCAL serializer for the shared fixture' do
+    fixture_path = File.expand_path('../fixtures/oscal_expected.json', __dir__)
+    fixture = JSON.parse(File.read(fixture_path))
+    failures = []
+
+    fixture.each do |name, entry|
+      core_json = JSON.generate(entry.fetch('core'))
+      actual_uuid = JSON.parse(Ceradoc::Native.oscal_from_core(core_json)).fetch('uuid')
+      failures << "#{name}: uuid native=#{actual_uuid} ruby=#{entry.fetch('uuid')}" unless
+        actual_uuid == entry.fetch('uuid')
+
+      expectations = {
+        'json_compact' => [['json', false, nil], entry.fetch('json_compact')],
+        'json_pretty' => [['json', true, nil], entry.fetch('json_pretty')],
+        'yaml' => [['yaml', true, nil], entry.fetch('yaml')],
+        'xml' => [['xml', true, nil], entry.fetch('xml')]
+      }
+      if entry.key?('json_pretty_explicit_uuid')
+        expectations['json_pretty_explicit_uuid'] = [
+          ['json', true, '11111111-1111-5111-8111-111111111111'],
+          entry.fetch('json_pretty_explicit_uuid')
+        ]
+      end
+      expectations.each do |label, ((format, pretty, uuid), expected)|
+        actual = Ceradoc::Native.core_to_oscal(core_json, format, pretty, uuid)
+        next if actual == expected
+
+        failures << "#{name}: #{label} #{first_byte_difference(actual, expected)}"
+      end
+    end
+
+    expect(failures).to be_empty, failures.first(5).join("\n")
   end
 
   def with_engine(artifact_json)
@@ -499,9 +557,10 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
     end
   end
 
-  # The LaTeX, Selagraph and reStructuredText bindings lanes
-  # (ceradoc/ceradoc-rs#30, ceradoc/ceradoc-rs#31): each artifact carries a
-  # `model_bindings` table, so `Ceradoc::Native::Engine` accepts it and
+  # The LaTeX, Selagraph, reStructuredText and CHAM bindings lanes
+  # (ceradoc/ceradoc-rs#30, ceradoc/ceradoc-rs#31, ceradoc/ceradoc-rs#58): each
+  # artifact carries a `model_bindings` table, so `Ceradoc::Native::Engine`
+  # accepts it and
   # produces the same wire JSON the Ruby `Ceradoc::Latex.parse` /
   # `Ceradoc::Selagraph.parse` / `Ceradoc::Rst.parse` lanes seal into the
   # vectors.
@@ -520,6 +579,11 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
       Ceradoc::Rst::Parser::ARTIFACT_PATH,
       Ceradoc::Rst::Model::Document,
       38
+    ],
+    'cham' => [
+      Ceradoc::Cham::Parser::ARTIFACT_PATH,
+      Ceradoc::Cham::Model::Document,
+      19
     ]
   }.each do |label, (artifact_path, model_class, vector_count)|
     describe "the #{label} bindings lane" do

@@ -71,7 +71,8 @@ module Ceradoc
         return '' if source.empty?
 
         raw = artifact.parse('document', source)
-        Array(raw).map { |entry| entry.is_a?(Hash) ? entry.values.first.to_s : entry.to_s }.join
+        tokens = raw.is_a?(Hash) ? raw.values.first : raw
+        Array(tokens).map { |entry| entry.is_a?(Hash) ? entry.values.first.to_s : entry.to_s }.join
       rescue StandardError
         source
       end

@@ -24,10 +24,21 @@ module RenderNativeReach
 
   FORMAT_LABELS = {
     'asciidoc' => 'AsciiDoc',
+    'cham' => 'CHAM',
     'latex' => 'LaTeX',
     'markdown' => 'Markdown',
+    'oscal' => 'OSCAL',
     'rst' => 'RST',
     'selagraph' => 'Selagraph'
+  }.freeze
+
+  # Formats with no parse lane at all: their row is not a (parse, hub)
+  # pair of parse lanes, so the generic "what it proves" sentence would
+  # misdescribe them.
+  SERIALIZER_ONLY = {
+    'oscal' => 'Serializer-only lane: the engine serializes the CoreModel hub to OSCAL ' \
+               'catalog output (no parse lane). Proven by the shared OSCAL fixture in the ' \
+               'shadow lane, not by corpus vectors.'
   }.freeze
 
   BEGIN_MARK = '// BEGIN native reach (generated from roundtrip/vectors/manifest.yml'
@@ -54,7 +65,8 @@ module RenderNativeReach
     reach.sort.each do |format, layers|
       parse = layers.fetch('parse')
       hub = layers.fetch('hub')
-      proven = [WHAT_IT_PROVES.fetch([parse, hub]),
+      statement = SERIALIZER_ONLY.fetch(format, WHAT_IT_PROVES.fetch([parse, hub]))
+      proven = [statement,
                 coverage_line(format, 'parse', parse, counts),
                 coverage_line(format, 'hub', hub, counts)].join(" +\n")
       lines << "|#{FORMAT_LABELS.fetch(format, format)}"

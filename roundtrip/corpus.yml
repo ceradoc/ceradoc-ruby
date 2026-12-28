@@ -19,3 +19,6 @@ rst:
   - 'ceradoc/spec/fixtures/rst/**/*.rst'
 selagraph:
   - 'ceradoc/spec/fixtures/selagraph/**/*.sel'
+cham:
+  - 'ceradoc/spec/fixtures/cham/**/*.cham'
+  - 'ceradoc/spec/fixtures/cham/**/*.cham.adoc'

@@ -87,3 +87,17 @@ module Ceradoc
     }.freeze
   end
 end
+
+# Declarative registration read by Ceradoc::Native::Materializer (see
+# Ceradoc::Native::LayerCatalog). Constants are named so the table stays
+# pure data and each one loads on the Ractor that resolves the layer.
+# CHAM has no wire discriminator: every payload loads as the Document root.
+module Ceradoc
+  module Cham
+    NATIVE_LAYER_REGISTRATION = {
+      name: :cham,
+      root: 'Ceradoc::Cham::Model::Document',
+      discriminator: 'type'
+    }.freeze
+  end
+end

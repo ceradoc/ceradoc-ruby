@@ -26,7 +26,8 @@ namespace :grammar do
   grammars = {
     'rst' => 'Ceradoc::Rst::Parser',
     'latex' => 'Ceradoc::Latex::Parser',
-    'selagraph' => 'Ceradoc::Selagraph::Parser'
+    'selagraph' => 'Ceradoc::Selagraph::Parser',
+    'cham' => 'Ceradoc::Cham::Parser'
   }.freeze
 
   grammar_names = -> { ENV['GRAMMAR'] ? [ENV['GRAMMAR']] : grammars.keys }
@@ -44,6 +45,7 @@ namespace :grammar do
     require 'ceradoc/rst'
     require 'ceradoc/latex'
     require 'ceradoc/selagraph'
+    require 'ceradoc/cham'
     require 'json'
     require 'yaml'
 
@@ -61,6 +63,7 @@ namespace :grammar do
     require 'ceradoc/rst'
     require 'ceradoc/latex'
     require 'ceradoc/selagraph'
+    require 'ceradoc/cham'
 
     grammar_names.call.each do |name|
       parser, = load_grammar.call(name)

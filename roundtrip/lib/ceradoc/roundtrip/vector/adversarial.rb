@@ -85,12 +85,20 @@ module Ceradoc
           'footnote-in-xref' => "= T\n\nText.footnote:[Note] and <<target>>.\n"
         }.freeze
 
+
+        CHAM = {
+          'cjk-text-section' => "---\nid: '3'\ntitle: 題\n---\n\n### 卷：二\n\n正文。",
+          'headword-and-multiline' => "---\nid: '1'\n---\n\n{1}abc{/1}\n\n\n\n## 注釋\n\n{1} meaning [head word][multiline value]\n\n@verse:2:1 comment [\nline one\nline two\n]",
+          'multiple-blocks' => "---\nid: '1'\n---\n\nFirst block.\n\nSecond block.\n\nThird block.",
+          'annotation-kinds' => "---\nid: '1'\n---\n\n{1}abc{/1}\n\n\n\n## 注釋\n\n@full commentary [full]\n\n@title commentary [title]\n\n@[abc] commentary [quote]"
+        }.freeze
+
         module_function
 
         # @return [Array<Case>]
         def all
           { asciidoc: ASCIIDOC, markdown: MARKDOWN, latex: LATEX, rst: RST,
-            selagraph: SELAGRAPH }.flat_map do |format, table|
+            selagraph: SELAGRAPH, cham: CHAM }.flat_map do |format, table|
             table.map do |name, text|
               Case.new("#{format}:adversarial/#{name}", format, text, 'adversarial vector corpus')
             end
