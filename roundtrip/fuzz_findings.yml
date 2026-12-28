@@ -17,13 +17,13 @@
         - https://github.com/ronaldtse
     ---
   note: 'a frontmatter block that is a bare YAML sequence parses empty and is dropped on serialize (issue 723)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/723'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:list_marker:model:list_block[1]/list_item[1]':
   case: 'asciidoc:adversarial/inline-escapes'
   input: |
     - Not bold: \*text\* and \_underline\_ stay literal.
   note: 'literal inline markup inside a list item is not escaped on serialize (issue 721)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/721'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:list_marker:model:section[1]':
   case: 'asciidoc:edge/table'
   input: |
@@ -33,7 +33,7 @@
     |1 |2
     * |===
   note: 'an unterminated |=== table leaves a paragraph whose text starts with =, serialised unescaped and re-parsed as a section (issues 719, 720)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:reorder_lines:model:list_block[1]/list_item[3]':
   case: 'asciidoc:edge/nested-unordered'
   input: |
@@ -42,7 +42,7 @@
     *** c
     * d
   note: 'a nested list whose first item is deeper than the next loses its nesting (issue 722)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/722'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:table_row:model:section[1]':
   case: 'asciidoc:adversarial/nested-content-blocks'
   input: |
@@ -50,7 +50,7 @@
     | a | b |
     [source]
   note: 'an unterminated ==== block leaves corrupted paragraph text that serialises as a section heading (issues 719, 720)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:truncate_block:model:section[1]':
   case: 'asciidoc:adversarial/dlist-attached-admonition'
   input: |
@@ -59,7 +59,7 @@
     ====
     note
   note: 'an unterminated ==== block after a dlist leaves paragraph text === note that serialises as a section heading (issues 719, 720)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:truncate_block:model:section[3]/section[1]/paragraph[1]':
   case: 'asciidoc:ceradoc-docx/README.adoc'
   input: |
@@ -106,7 +106,7 @@
 
     adoc = Ceradoc.convert("input.docx", from: :docx, to: :asciidoc)
   note: 'truncating the document leaves an unterminated [source,ruby] ---- listing; its attribute line loses the ''['' and the block text is re-parsed as sections (issue 719)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:indentation:model:section[3]/section[2]/list_block[1]/list_item[6]':
   case: 'asciidoc:docs/_references/api-reference.adoc'
   input: |
@@ -645,7 +645,7 @@
     ----
     doc = Ceradoc.parse_file("document.adoc")
   note: 'the page is truncated inside a [source,ruby] listing: the attribute line loses its leading ''['' and the block text re-parses as paragraphs and sections (issue 719)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:truncate_block:model:section[6]/section[2]/paragraph[2]':
   case: 'asciidoc:docs/_guides/ruby-api.adoc'
   input: |
@@ -1259,7 +1259,7 @@
       end
     end
   note: 'the guide is truncated inside a [source,ruby] listing, the same unterminated-block corruption (issue 719)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:block_attribute:model:section[2]/definition_list[1]':
   case: 'asciidoc:docs/_references/cli-commands.adoc'
   input: |
@@ -2522,7 +2522,7 @@
     end
     ----
   note: 'a dangling attribute line merges a paragraph title into the source block at re-parse (issue 719)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:delete_line:model:section[4]/paragraph[21]':
   case: 'asciidoc:docs/_references/extension-points.adoc'
   input: |
@@ -3636,7 +3636,7 @@
     Ti+1  = mutate(Ti, Random(derive(s, S.id, i)))    # i = 0 .. MUTATIONS-1
     Checker.call(Case[S.id, S.format, Ti+1])
   note: 'truncating inside the [source] listing leaves the block unterminated (issue 719)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+  fixed-in: 'ceradoc-ruby#744'
 'asciidoc:model_changed:truncate_block:model:section[4]/paragraph[2]':
   case: 'asciidoc:docs/_references/fidelity-report.adoc'
   input: |
@@ -4891,4 +4891,4 @@
     ====
     [source,markdown]
   note: 'truncation leaves an unterminated ==== block and a dangling [source,markdown] attribute line (issue 719)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/719'
+  fixed-in: 'ceradoc-ruby#744'
