@@ -172,7 +172,7 @@ module Ceradoc
         when Model::Entity then "&#{node.name};"
         when Model::Escape then "\\#{node.text}"
         when Model::Bold then wrap(node, '*')
-        when Model::Italic then wrap(node, '_')
+        when Model::Italic then italic(node)
         when Model::Monospace then wrap(node, '`')
         when Model::Superscript then wrap(node, '^')
         when Model::Subscript then wrap(node, '~')
@@ -184,6 +184,24 @@ module Ceradoc
 
       def wrap(node, marker)
         "#{marker}#{serialize_inlines(node.children)}#{marker}"
+      end
+
+      # Italic has two spellings and the grammar reads both, but only
+      # `__text__` (unconstrained) reads back regardless of what it wraps:
+      # `_text_` refuses a run that starts with an underscore or a space, or
+      # that holds an underscore or a blank line. Writing the constrained form
+      # where it does not apply shifts the pairing of an adjacent underscore
+      # run, so the delimiters lose a character on every serialize pass and
+      # the output is never a fixed point (ceradoc/ceradoc-ruby#733).
+      def italic(node)
+        text = serialize_inlines(node.children)
+        wrap(node, constrained_italic?(text) ? '_' : '__')
+      end
+
+      def constrained_italic?(text)
+        !text.empty? &&
+          !text.start_with?('_') && !text.start_with?(' ') &&
+          !text.include?('_') && !text.include?("\n\n")
       end
 
       def serialize_term(term)

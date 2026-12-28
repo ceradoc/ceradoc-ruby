@@ -37,24 +37,13 @@ module Ceradoc
         def frame_and_children(document_element)
           nodes = []
           nodes.concat(frame_nodes(document_element))
-          nodes << title_section(document_element) if document_title?(document_element)
+          nodes << title_section(document_element) unless document_element.title.to_s.empty?
           nodes.concat(convert_all(Array(document_element.children)))
           nodes
         end
 
         def title_section(document_element)
           Model::Section.new(level: 0, blocks: []).tap { |section| section.title = document_element.title }
-        end
-
-        # Several formats record the document title on the document element AND
-        # as a level-1 section; emitting both would duplicate it.
-        def document_title?(document_element)
-          title = document_element.title
-          return false if title.to_s.empty?
-
-          Array(document_element.children).none? do |child|
-            child.is_a?(CoreModel::SectionElement) && child.title == title
-          end
         end
 
         # The document frame {ToCoreModel} flattened into CoreModel metadata
