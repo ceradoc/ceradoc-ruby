@@ -2827,7 +2827,7 @@ entries:
     sha256:
       input: 15cf4103aba9fae9ec8409de03f1f8d40103eef99082a60ed210749c358745ce
       json: 23a23e99d83da02538ec731df0e5f184ecc2f04b24403c64b4876f148abf4aa1
-      yaml: 11e8593887f6581edb6994e038df92870c877bbd0ab6877feb1cfc1b9d50a7e5
+      yaml: 46de459e793bef132aeafb537bf562db65a4f34c352ae9ae9f01c82bdfd64df8
   cham:adversarial/headword-and-multiline@hub:
     layer: hub
     format: cham
@@ -2838,7 +2838,7 @@ entries:
     sha256:
       input: 15cf4103aba9fae9ec8409de03f1f8d40103eef99082a60ed210749c358745ce
       json: 1db9a34b6e9f081351e50d38a78ca56bbebcb5e9b89e3c4ffc6972ce792d1fd0
-      yaml: f7a2284c4b0e28e3552420df98de2191c04f0692a910e2f6212fdc7305bbb7eb
+      yaml: ad592787a48feba341e1ed0533bbb0412cb44bf578d352efb069ff239dc88732
   cham:adversarial/multiple-blocks@format-model:
     layer: format-model
     format: cham
@@ -2937,7 +2937,7 @@ entries:
     sha256:
       input: e812b6836a9892cdd5dfe1c502c992955763c2d15c98c13f5a1b2368a24588de
       json: 68102d017df146a250fab19733ee10b330f7be64f9ba8502d5cc18d7b9a05f3a
-      yaml: 15affae58a18646571560c52dcc9baa6edc684bdfac37de28e27d02969f23ac0
+      yaml: 5ede1c2103e7b4f2d5590bfd077463d67bf1f832705ee4a6bbe96373ce28242f
   cham:ceradoc/spec/fixtures/cham/poem.cham@hub:
     layer: hub
     format: cham
@@ -2948,7 +2948,7 @@ entries:
     sha256:
       input: e812b6836a9892cdd5dfe1c502c992955763c2d15c98c13f5a1b2368a24588de
       json: 78fd592ba1625edc75e2da125cc49c17bd6acd91174a882818e0485625d9dcf3
-      yaml: 4031cec3a8f7c4615ff65b69bd774e7c19284135d9653c5afc58bc0d3adf7d0a
+      yaml: 865e529182043505438e3013df1eb50ccc57bac349bd80eb2fd6a520d3f991f8
   cham:ceradoc/spec/fixtures/cham/text-sections.cham@format-model:
     layer: format-model
     format: cham
@@ -3179,7 +3179,7 @@ entries:
     sha256:
       input: 4bf40ca494b486de6ae40944252c94ba92be3315630e3441aabb038658366b2b
       json: a43db057e0fb8aadacd4ecf512141e1fee9023ba4a8bfefdcec2edaf0b78a1ae
-      yaml: d8ba397d6b0985e9485a532eb71c7223e6f7828f7d270cdf2f1edb99f9730d5f
+      yaml: 071f1e051f857c767b1a078a3e87e9085d6c0cbe44e9020908184c46ceb8386e
   cham:edge/unicode@hub:
     layer: hub
     format: cham
@@ -3190,7 +3190,7 @@ entries:
     sha256:
       input: 4bf40ca494b486de6ae40944252c94ba92be3315630e3441aabb038658366b2b
       json: 6e5098c5b8bcb5d555149e1a52cd5a771ba06b90ab80b1a09f7f5f7d242df95d
-      yaml: 48ba501efe8f606281d9d371eca09b913048b695723c34168a0cf564b4aded22
+      yaml: f55944bd45ca8d1865d618892e9ae9766eb097846950ebfb9fc4b09e70df4a9a
   latex:adversarial/escaped-braces@format-model:
     layer: format-model
     format: latex
