@@ -114,9 +114,9 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
 
 
   it 'compares exactly the (format, layer) lanes the manifest declares native' do
-    capabilities = Ceradoc::Roundtrip::Vector::Capabilities
     declared = native_reach.flat_map do |format, reach|
-      next [] unless capabilities::LAYERS.values.any? { |formats| formats.key?(format.to_sym) }
+      # OSCAL is serializer-only: recorded in reach but it seals no vectors.
+      next [] if format == 'oscal'
 
       reach.filter_map { |key, native| "#{reach_key.key(key)}/#{format}" if native }
     end
