@@ -110,7 +110,7 @@ RSpec.describe Ceradoc::Native::LayerCatalog do
     it 'names every built-in layer a format declares' do
       declared = %w[
         Ceradoc::AsciiDoc Ceradoc::Markdown Ceradoc::CoreModel
-        Ceradoc::Latex Ceradoc::Selagraph Ceradoc::Rst
+        Ceradoc::Latex Ceradoc::Selagraph Ceradoc::Rst Ceradoc::Cham
       ]
       loaders = described_class::LAYER_LOADERS.values.map { |chain| "Ceradoc::#{chain.join('::')}" }
 
