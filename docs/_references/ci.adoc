@@ -60,9 +60,8 @@ leg that loads the cross-built arm64-darwin 4.1 bundle — the one a broken dock
 cross link escaped through in 3.0.36 (#679). See the
 Ruby Version Support table and the "Ruby 4.1 in CI" and "Ruby 4.1 on macOS"
 sections in the Feature Matrix (`feature-matrix.adoc`) for what each platform
-loads, and the workarounds the daily `ruby-41-readiness` check still watches
-(`rake-compiler-dock#222` for the cross-build image and `ruby/setup-ruby`'s
-Windows manifest).
+loads, and the workaround the daily `ruby-41-readiness` check still watches
+(`rake-compiler-dock#222` for the cross-build image).
 
 == Dependency resolution
 
