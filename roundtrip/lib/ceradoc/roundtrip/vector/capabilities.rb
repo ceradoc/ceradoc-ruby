@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'stringio'
+
 module Ceradoc
   module Roundtrip
     class Vector
@@ -38,7 +40,12 @@ module Ceradoc
       #           CoreModel transform and serializer (ceradoc-rs#41 for
       #           LaTeX and Selagraph, ceradoc-rs#42 for RST; HTML's lane
       #           is moxml/leptris rather than a PARG artifact, so HTML has
-      #           a hub lane and no format-model lane)
+      #           a hub lane and no format-model lane). The container
+      #           formats sit here only (ceradoc-rs#57): ODT is input-only,
+      #           so its hub lane is parse-to-CoreModel (the Ruby lane has
+      #           no writer either); DOCX's hub lane is parse + package
+      #           serializer. Neither has a +.parg+ format-model grammar,
+      #           so both state +parse: false+ and seal hub vectors only.
       #   mirror  the serializer-only lane: the engine projects the
       #           CoreModel hub to the ProseMirror-compatible Mirror node
       #           tree (ceradoc-rs#31). There is no Mirror parse lane, so
@@ -57,12 +64,20 @@ module Ceradoc
               parse: ->(text) { Ceradoc.parse(text, format: :asciidoc) },
               root: 'Ceradoc::CoreModel::DocumentElement'
             },
-            markdown: {
-              parse: ->(text) { Ceradoc.parse(text, format: :markdown) },
+            docx: {
+              parse: ->(bytes) { Ceradoc::Docx.parse_to_core(StringIO.new(bytes.b)) },
               root: 'Ceradoc::CoreModel::DocumentElement'
             },
             latex: {
               parse: ->(text) { Ceradoc.parse(text, format: :latex) },
+              root: 'Ceradoc::CoreModel::DocumentElement'
+            },
+            markdown: {
+              parse: ->(text) { Ceradoc.parse(text, format: :markdown) },
+              root: 'Ceradoc::CoreModel::DocumentElement'
+            },
+            odt: {
+              parse: ->(bytes) { Ceradoc.parse(bytes, format: :odt) },
               root: 'Ceradoc::CoreModel::DocumentElement'
             },
             rst: {
@@ -164,9 +179,11 @@ module Ceradoc
         # comment for what a +false+ means.
         NATIVE_REACH = {
           asciidoc: { parse: true, hub: true, mirror: true },
+          docx: { parse: false, hub: true },
           html: { parse: false, hub: true, mirror: true },
           latex: { parse: true, hub: true },
           markdown: { parse: true, hub: true, mirror: true },
+          odt: { parse: false, hub: true },
           rst: { parse: true, hub: true },
           selagraph: { parse: true, hub: true }
         }.freeze

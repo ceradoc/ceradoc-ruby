@@ -31,9 +31,11 @@ module RenderNativeReach
 
   FORMAT_LABELS = {
     'asciidoc' => 'AsciiDoc',
+    'docx' => 'DOCX',
     'html' => 'HTML',
     'latex' => 'LaTeX',
     'markdown' => 'Markdown',
+    'odt' => 'ODT',
     'rst' => 'RST',
     'selagraph' => 'Selagraph'
   }.freeze
@@ -54,6 +56,17 @@ module RenderNativeReach
   MIRROR_TEXT = ' The mirror layer compares the engine\'s CoreModel -> Mirror serializer with ' \
                 'the Ruby lane.'
 
+  # Per-format wording for the hub-only container lanes (both have no
+  # format-model grammar, but only DOCX carries a serializer).
+  FORMAT_PROVES = {
+    'docx' => 'Cross-runtime parity for the hub layer only (a container format with no ' \
+              'format-model grammar: the engine reads the package bytes to CoreModel and ' \
+              'serializes CoreModel back to a package).',
+    'odt' => 'Cross-runtime parity for the hub layer only (a container format with no ' \
+             'format-model grammar: the engine reads the package bytes to CoreModel; ODT is ' \
+             'input-only).'
+  }.freeze
+
   module_function
 
   # The AsciiDoc table for the manifest's `native_reach`: one row per
@@ -66,7 +79,7 @@ module RenderNativeReach
       parse = layers.fetch('parse')
       hub = layers.fetch('hub')
       mirror = layers.fetch('mirror', false)
-      proven_parts = [WHAT_IT_PROVES.fetch([parse, hub])]
+      proven_parts = [FORMAT_PROVES.fetch(format, WHAT_IT_PROVES.fetch([parse, hub]))]
       proven_parts[0] += MIRROR_TEXT if mirror
       proven_parts << coverage_line(format, 'parse', parse, counts)
       proven_parts << coverage_line(format, 'hub', hub, counts)
