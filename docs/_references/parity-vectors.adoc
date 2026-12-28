@@ -91,20 +91,32 @@ the key is stated only for the formats that seal Mirror vectors.
 
 // BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake roundtrip:vectors:reach` — do not edit)
 
-[cols="1,1,1,4",options="header"]
+[cols="1,1,1,1,4",options="header"]
 |===
-|Format |Parse (format model) |Hub (CoreModel) |What a vector for it proves
+|Format |Parse (format model) |Hub (CoreModel) |Mirror (serializer) |What a vector for it proves
 
 |AsciiDoc
 |✓
 |✓
-|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +
 `asciidoc/format-model`: covered (native lane; 124 vectors) +
-`asciidoc/hub`: covered (native lane; 124 vectors)
+`asciidoc/hub`: covered (native lane; 124 vectors) +
+`asciidoc/mirror`: covered (native lane; 12 vectors)
+
+|HTML
+|—
+|✓
+|✓
+|Cross-runtime parity for the hub layer only; there is no format-model lane for it. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +
+`html/format-model`: not covered (no native lane; 0 vectors) +
+`html/hub`: covered (native lane; 5 vectors) +
+`html/mirror`: covered (native lane; 5 vectors)
 
 |LaTeX
 |✓
 |✓
+|—
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
 `latex/format-model`: covered (native lane; 27 vectors) +
 `latex/hub`: covered (native lane; 27 vectors)
@@ -112,13 +124,16 @@ the key is stated only for the formats that seal Mirror vectors.
 |Markdown
 |✓
 |✓
-|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +
 `markdown/format-model`: covered (native lane; 250 vectors) +
-`markdown/hub`: covered (native lane; 250 vectors)
+`markdown/hub`: covered (native lane; 250 vectors) +
+`markdown/mirror`: covered (native lane; 13 vectors)
 
 |RST
 |✓
 |✓
+|—
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
 `rst/format-model`: covered (native lane; 38 vectors) +
 `rst/hub`: covered (native lane; 38 vectors)
@@ -126,6 +141,7 @@ the key is stated only for the formats that seal Mirror vectors.
 |Selagraph
 |✓
 |✓
+|—
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
 `selagraph/format-model`: covered (native lane; 28 vectors) +
 `selagraph/hub`: covered (native lane; 28 vectors)

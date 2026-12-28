@@ -6,13 +6,20 @@ module Ceradoc
       class Head < Base
         INSTANCE = new
 
-        # The document's `<head>` is metadata, not a body element: its
-        # `<title>` mirrors the CoreModel document title (the layout writes
-        # it back on serialization, with a placeholder when the model has no
-        # title), so reading it as a child DocumentElement would double the
-        # document on a round trip. The body's leading h1 is the title source.
-        def to_ceradoc(_node, _state = {})
-          nil
+        def to_ceradoc(node, _state = {})
+          title = extract_title(node)
+          # Use DocumentElement for document header
+          Ceradoc::CoreModel::DocumentElement.new(
+            title: title,
+            level: 0
+          )
+        end
+
+        def extract_title(node)
+          title = node.at('./title')
+          return '(???)' if title.nil?
+
+          title.text
         end
       end
 

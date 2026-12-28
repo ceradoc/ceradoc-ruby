@@ -52,7 +52,7 @@ module RenderNativeReach
   }.freeze
 
   MIRROR_TEXT = ' The mirror layer compares the engine\'s CoreModel -> Mirror serializer with ' \
-                'the Ruby lane.'.freeze
+                'the Ruby lane.'
 
   module_function
 
@@ -70,9 +70,7 @@ module RenderNativeReach
       proven_parts[0] += MIRROR_TEXT if mirror
       proven_parts << coverage_line(format, 'parse', parse, counts)
       proven_parts << coverage_line(format, 'hub', hub, counts)
-      if layers.key?('mirror') && counts.fetch("mirror/#{format}", 0).positive?
-        proven_parts << coverage_line(format, 'mirror', mirror, counts)
-      end
+      proven_parts << coverage_line(format, 'mirror', mirror, counts) if layers.key?('mirror') && counts.fetch("mirror/#{format}", 0).positive?
       lines << "|#{FORMAT_LABELS.fetch(format, format)}"
       LAYERS.each_key do |layer|
         lines << "|#{layers.fetch(layer, false) ? '✓' : '—'}"

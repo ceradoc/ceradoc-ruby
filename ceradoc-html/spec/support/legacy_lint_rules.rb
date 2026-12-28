@@ -18,10 +18,12 @@ module LegacyLint
       headings.each_cons(2) do |prev, heading|
         next unless heading.level > prev.level + 1
 
+        # CoreModel heading levels are 0-based (h1 is level 0), so the
+        # message reports the HTML heading numbers (level + 1).
         violations << build_diagnostic(
           path: path,
-          message: "heading level skips from #{prev.level} to " \
-                   "#{heading.level}: #{heading.title}"
+          message: "heading level skips from #{prev.level + 1} to " \
+                   "#{heading.level + 1}: #{heading.title}"
         )
       end
       violations
