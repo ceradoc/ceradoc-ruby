@@ -98,7 +98,18 @@ module Ceradoc
             end
 
             def render_content(model, line, _context)
-              serialize_content(model.public_send(line[:field]))
+              text = serialize_content(model.public_send(line[:field]))
+              escape_leading(text, line[:escape_leading])
+            end
+
+            # A content line whose text starts with a block-starting
+            # character (a paragraph starting with `=`) would re-read as
+            # something else — apply AsciiDoc's one-character escape
+            # (ceradoc-ruby#720).
+            def escape_leading(text, char)
+              return text if char.nil? || text.nil? || !text.start_with?(char)
+
+              "\\#{text}"
             end
 
             # The Anchorable anchor-line contract the Paragraph
