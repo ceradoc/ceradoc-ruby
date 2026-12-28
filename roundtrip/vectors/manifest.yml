@@ -990,9 +990,9 @@ entries:
       json: asciidoc/format-model/docs/_references/parity-vectors.adoc.json
       yaml: asciidoc/format-model/docs/_references/parity-vectors.adoc.yaml
     sha256:
-      input: c7189347f8522db5f7b979effea7d330e529fc2b82f1b5a9c715c79ac0835211
-      json: 7aaa6e31d85e8684d5488e7f9f3879e9abf14ca70c7380ec1c3ca6c44dd3ce40
-      yaml: 0d9f72c03bd64c317d963993c051e55a186ac895c60b150b7d77c067ac67bbfb
+      input: 247d86b667910c406079766da62a286b323080f7a1dd2a2b24a77c05edef5e8d
+      json: d9894baa4beb3719a1e886b863f3b4b018a4e7c769d041059b65b9c6e11184f4
+      yaml: 2d44164b247316d7bcaa402c076b6d1a48ad7b6439239db90c545d49265a2d0b
   asciidoc:docs/_references/parity-vectors.adoc@hub:
     layer: hub
     format: asciidoc
@@ -1001,9 +1001,9 @@ entries:
       json: asciidoc/hub/docs/_references/parity-vectors.adoc.json
       yaml: asciidoc/hub/docs/_references/parity-vectors.adoc.yaml
     sha256:
-      input: c7189347f8522db5f7b979effea7d330e529fc2b82f1b5a9c715c79ac0835211
-      json: b6e68e867d5b7c74f554bbc174a032d8874db62d7f839f75c7a23d5a52662fe1
-      yaml: 07e474a77c7aa49cd8e05dabb501b7346d31ff32052f87cd251dba34faff3d39
+      input: 247d86b667910c406079766da62a286b323080f7a1dd2a2b24a77c05edef5e8d
+      json: 0bab79131506f93d241a33066f34e24d6f499ded0f13b5de7cc1b9ed34511537
+      yaml: 1b197db16ae886dd4be816ebaa519e4b63a9fe009bd0b778ffbca2c503e55223
   asciidoc:docs/_references/performance.adoc@format-model:
     layer: format-model
     format: asciidoc
@@ -9007,8 +9007,8 @@ entries:
       yaml: rst/format-model/ceradoc/spec/fixtures/rst/directives.rst.yaml
     sha256:
       input: 13890c3ac64f17eb5deddf43dc2bcd286cf8cc9d9580a604cb3a631c0ea23dcc
-      json: 525dd12e6f885c0483751afbcd63af2a1ae08d604ac1e5787681c9c6cc49930a
-      yaml: a9d37534c2b66c3b2984a921be7d61a2e60a6b7ffef747670f3faf9e43c57be9
+      json: f6461d8c7640dbe80853a45dc17201739fce990d9839d451dec5d5af8a1a2c35
+      yaml: 649c704ebfdef188b9d16a3a19974468824336e0082d4178d28e57b5fe4a283e
     expected_downgrade: 'the figure directive''s :alt: option is read but not written
       back (docs/_references/feature-matrix.adoc, RST limitations 7)'
   rst:ceradoc/spec/fixtures/rst/directives.rst@hub:
@@ -9020,8 +9020,8 @@ entries:
       yaml: rst/hub/ceradoc/spec/fixtures/rst/directives.rst.yaml
     sha256:
       input: 13890c3ac64f17eb5deddf43dc2bcd286cf8cc9d9580a604cb3a631c0ea23dcc
-      json: 65ab6beb34ffaa74afbbe3cccae4a6d26a87ab2205e14babd305af8ee7a40c6e
-      yaml: 5766f2d65541182fd5d6684cd816a6a0a5f9905923ccb0e6a2a702f63ed63fdc
+      json: 72c1720b59fc6fa4d3b57eda16ae7f74072db487f80cfcde8cd64feb8193a184
+      yaml: 8272c01f81222d3b2d01929747573ef931aa11721360e2fc4a3953468f408410
     expected_downgrade: 'the figure directive''s :alt: option is read but not written
       back (docs/_references/feature-matrix.adoc, RST limitations 7)'
   rst:ceradoc/spec/fixtures/rst/document.rst@format-model:
@@ -9033,8 +9033,8 @@ entries:
       yaml: rst/format-model/ceradoc/spec/fixtures/rst/document.rst.yaml
     sha256:
       input: a3ea74889dae479b90b2d50587702d71a0238be6004f1f25513c1f22ca2d6055
-      json: dfe65ae3fd3d29f49f5d66d90c224f19f07b088874edf70fb7253df65a75ad7d
-      yaml: d6399f6f82a8f59c3e1adea218dbd7f79b41cbfcbc72b035fa19b821fd105421
+      json: 57b5e2268876e6c3cd9c4f0958e5beccb8cbab7a8f9f06d52ec1becf74c290a9
+      yaml: 58f275f1b6139d4d30717f90d70156b5a148de06d90654ba40c0c9e06ca92a95
     expected_downgrade: 'a simple table comes back as a grid table, a non-docinfo
       field list as a definition list, and the figure directive''s :alt: option is
       not written back (docs/_references/feature-matrix.adoc, RST limitations 2, 3
@@ -9048,8 +9048,8 @@ entries:
       yaml: rst/hub/ceradoc/spec/fixtures/rst/document.rst.yaml
     sha256:
       input: a3ea74889dae479b90b2d50587702d71a0238be6004f1f25513c1f22ca2d6055
-      json: e45086007377f9dc2331621cd14f953f9aa0503b87a1c0509b186ae9c986b7a2
-      yaml: 94339d0f792e1410adbe9750fe9e3c903c657a4fb76f41a0d7ccbf5c1449f585
+      json: 31ed0dc3736255032a89e3d0396ab184042f8555f6b534c627692bcf2e988b4b
+      yaml: c810e8ed6e64a1b2701f761a82b895e11ebb07c3218e81c903c21a3439734651
     expected_downgrade: 'a simple table comes back as a grid table, a non-docinfo
       field list as a definition list, and the figure directive''s :alt: option is
       not written back (docs/_references/feature-matrix.adoc, RST limitations 2, 3
@@ -9063,8 +9063,8 @@ entries:
       yaml: rst/format-model/ceradoc/spec/fixtures/rst/references.rst.yaml
     sha256:
       input: d72b9d34dff4d7344d55e931a461ae6857cbb635cf0f1fe152c9caa02efb0c2e
-      json: 76ed4158cf38c1e3c9930181ff8001a789f05a383dc026fbedd6b30ea49daa97
-      yaml: 141c18c29766469bca28668702799e39f45818f353d1a95296a38c50ecaf8eb5
+      json: a2a3de3848436ec68577d2ff502e42c93ff107307f5cce35cb95e8574e566e0b
+      yaml: b8f4347f922d66547dd079a0c6c84bd4bbcd28b23dd41f6b20e586fa20362288
   rst:ceradoc/spec/fixtures/rst/references.rst@hub:
     layer: hub
     format: rst
@@ -9074,8 +9074,8 @@ entries:
       yaml: rst/hub/ceradoc/spec/fixtures/rst/references.rst.yaml
     sha256:
       input: d72b9d34dff4d7344d55e931a461ae6857cbb635cf0f1fe152c9caa02efb0c2e
-      json: 9ca78a3ef1b7a1f7339033cbf9658f42457f02490970cfc56484ac4021cf7c45
-      yaml: 2ccc6dd108ece5df4077a4ffb4f590aba2d78104e66321b443cbda522b40a040
+      json: 5d3484d6d60abe10684e1fb7a425e0a3b6ecca90ca5273d77be1949998e456a1
+      yaml: b1a48ed99fd3c975b1494653080b80fc6c1414787eca9dd932f6957cf174efca
   rst:ceradoc/spec/fixtures/rst/roles.rst@format-model:
     layer: format-model
     format: rst
@@ -9085,8 +9085,8 @@ entries:
       yaml: rst/format-model/ceradoc/spec/fixtures/rst/roles.rst.yaml
     sha256:
       input: d9e30977ce0135ab6b5fde7aeedf16df5578eca1ae6987b53fc0a10f868eb655
-      json: 7a1427509e97b11fa8e8863c33fcbf3b9a7cd6f9f1dd1f9c5080e1cdffa8b4d8
-      yaml: 0b49f512b69e799974a10b62109de03e5aae7df02f8a51d85294f6ecc2fc1336
+      json: 3f4a700c20d4d654a4c22ae154b8536597f9f8e058bb8a60d48cf22555db0e6d
+      yaml: 9ead96196c42683fc5eae7c11d685f2067f89df43c31f2dc635ab4e414127a69
   rst:ceradoc/spec/fixtures/rst/roles.rst@hub:
     layer: hub
     format: rst
@@ -9096,8 +9096,8 @@ entries:
       yaml: rst/hub/ceradoc/spec/fixtures/rst/roles.rst.yaml
     sha256:
       input: d9e30977ce0135ab6b5fde7aeedf16df5578eca1ae6987b53fc0a10f868eb655
-      json: e52cccf2177ea2fe0957cda1462f8a05bd32208fe154209bea8e0713c025356a
-      yaml: b89eab376107b4fea632db4dd40134467b5e24d594f469e5409fa613c3c81608
+      json: a1df53cec8a76e8fa4a60ec3067c54fabb8b05664acef27a2fd7c80520199240
+      yaml: 649198a4c385d7ee88f4d1c9704d658e51d6a65f8908f35dc1f78bd591221415
   rst:edge/anonymous-reference@format-model:
     layer: format-model
     format: rst
@@ -9397,8 +9397,8 @@ entries:
       yaml: rst/format-model/edge/inline-escapes.yaml
     sha256:
       input: b354d01634174f6a6e24e8f7171af7bed329dd7e04b31eb6a7befd15d6cf5d6b
-      json: 22b06fa9a104af7073cc3af9d4c44602c0a0de1605347eedb3a33b11e2e4ee3f
-      yaml: '078292a0ba3c5b373ee2b38e17817abc96c4d94c2d2f835f7a8c3d7d5a7c36f8'
+      json: 44948fc42797eab4ee9882bb8d744e6786c3faf608d41624d5bac666e3d6fd58
+      yaml: 205247537eb651cf2221430a76b4bbe57b2da3f21f9fcd69da40d3e42af9c7d2
   rst:edge/inline-escapes@hub:
     layer: hub
     format: rst
@@ -9408,8 +9408,8 @@ entries:
       yaml: rst/hub/edge/inline-escapes.yaml
     sha256:
       input: b354d01634174f6a6e24e8f7171af7bed329dd7e04b31eb6a7befd15d6cf5d6b
-      json: a5aff76f50acdc515a2741b56fab899df5c24f40b3660a4e223ea5137e8b9096
-      yaml: 0c983878c32a9c4caf96762f40cb08e9c3325a21e82564b545739804cc5df847
+      json: e00abfc6d48842bc99dd1f19bacc2f5c12fc2b03d6a6da544b4a6102f42ff4c9
+      yaml: 98512ad65dd42b35e413abcb1b67f510423bb9d7a38d2087937099c27c6baaac
   rst:edge/inline-markup@format-model:
     layer: format-model
     format: rst

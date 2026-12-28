@@ -3391,7 +3391,7 @@
     \end{verbatim}
     \end{document}
   note: 'leading whitespace before \end{document} adds an empty paragraph the serializer drops (issue 730)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/730'
+  fixed-in: 'a3ba334'
 'latex:model_changed:indentation:model:paragraph[2]':
   case: 'latex:edge/smallcaps'
   input: |
@@ -3401,7 +3401,7 @@
     Text \textsc{small caps} here.
       \end{document}
   note: 'leading whitespace before \end{document} adds an empty paragraph the serializer drops (issue 730)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/730'
+  fixed-in: 'a3ba334'
 'latex:model_changed:indentation:model:paragraph[3]':
   case: 'latex:edge/inline-markup'
   input: |
@@ -3412,7 +3412,7 @@
     Some \textbf{bold}, \emph{italic}, \texttt{mono}, \underline{under}.
     \end{document}
   note: 'leading whitespace before \begin{document} adds a paragraph and duplicates the preamble (issue 730)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/730'
+  fixed-in: 'a3ba334'
 'rst:model_changed:block_attribute:model:definition_list[1]':
   case: 'rst:adversarial/directive-options'
   input: |
@@ -3426,7 +3426,7 @@
     [quote]
        Body.
   note: 'the escaped \[quote] line changes the definition list attributes on re-parse (issue 731)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/731'
+  fixed-in: 'a3ba334'
 'rst:model_changed:block_attribute:model:list_block[1]':
   case: 'rst:edge/internal-target'
   input: |
@@ -3438,7 +3438,7 @@
     Text.
     [cols="1,1"]
   note: 'an escaped \[ at line start re-parses as an enumerated list (issue 731)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/731'
+  fixed-in: 'a3ba334'
 'rst:model_changed:indentation:model:paragraph[1]':
   case: 'rst:adversarial/grid-table-header'
   input: |
@@ -3451,7 +3451,7 @@
       | c | d |
     +---+---+
   note: 'an indented table row becomes a verse whose pipes are escaped on re-parse (issue 731)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/731'
+  fixed-in: 'a3ba334'
 'rst:model_changed:table_row:model:verse[1]':
   case: 'rst:adversarial/nested-inline'
   input: |
@@ -3461,7 +3461,7 @@
 
     **bold with *nested emphasis* inside**.
   note: 'an inserted | row becomes verse text with escaped pipes on re-parse (issue 731)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/731'
+  fixed-in: 'a3ba334'
 'rst:model_changed:unicode_punctuation:model:image[1]':
   case: 'rst:edge/image-directive'
   input: |
@@ -3471,7 +3471,7 @@
     .. image:: a.png
        :wi—dth: 200px
   note: 'a unicode punctuation character inside a directive option is not written back (issue 731)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/731'
+  fixed-in: 'a3ba334'
 'rst:serialize_error:indentation:canonical:line 10':
   case: 'rst:edge/transition'
   input: |
@@ -3486,7 +3486,7 @@
     b
       | a | b |
   note: 'an escaped | gains one backslash on every serialize pass: the output is not a fixed point (issue 732)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/732'
+  fixed-in: 'a3ba334'
 'selagraph:model_changed:duplicate_line:model:document':
   case: 'selagraph:edge/hard-break'
   input: |
@@ -3496,7 +3496,7 @@
     one +
     two
   note: 'a duplicated = T title line serializes as ~ T, which re-parses as a paragraph (issue 733)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/733'
+  fixed-in: 'a3ba334'
 'selagraph:model_changed:list_marker:model:paragraph[1]':
   case: 'selagraph:edge/quote-block'
   input: |
@@ -3507,7 +3507,7 @@
     Quoted.
     - ____
   note: 'a list marker before a closing ____ eats one underscore per pass (issue 733)'
-  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/733'
+  fixed-in: 'a3ba334'
 'asciidoc:model_changed:truncate_block:model:section[1]/paragraph[1]':
   case: 'asciidoc:docs/_references/mcp.adoc'
   input: |
