@@ -21,9 +21,19 @@
 # Retired workarounds — the fact is dropped here once the workaround is gone,
 # so the check never re-opens an issue for it:
 #
-#   rake.yml / ceradoc-native.yml Windows 4.1 exclusions
+#   ceradoc-native.yml Windows 4.1 exclusion
 #     Dropped in #714: ruby/setup-ruby's windows-versions.json lists 4.1.0,
-#     so the Windows legs run on 4.1 like the Linux and macOS ones.
+#     and that job builds the extension through the gem's extconf (rb-sys
+#     stable-API compiled fallback), so its Windows 4.1 leg is green.
+#
+# Not checked here — no upstream fact to poll for it:
+#
+#   rake.yml Windows 4.1 exclusion
+#     `rake native:build` builds the extension with plain cargo, and
+#     rb-sys 0.9.130's generated Ruby 4.1 bindings do not compile on
+#     Windows. It goes once rb-sys compiles against Ruby 4.1 there, or
+#     once that task takes the stable-API compiled fallback path the
+#     gem's extconf already takes.
 
 require 'json'
 require 'net/http'
