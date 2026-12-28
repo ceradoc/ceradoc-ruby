@@ -32,6 +32,16 @@
 
 ### Fixed
 
+- The AsciiDoc model built from a CoreModel serializes again. A plain table
+  cell run travels as a bare string on the from-Core wire, but
+  `TableCell.content` was declared as a collection of models only, so
+  `FromCoreModel.transform(core).to_json` raised
+  `Lutaml::Model::IncorrectModelError` for the 23 sealed vectors that hold a
+  table. The scalar is a declared polymorphic member of that collection now —
+  the same shape `Paragraph`/`TextElement` content and the block `lines`
+  collections already have — so every sealed vector serializes and loads back
+  equal (#736).
+
 - A Selagraph document opened with `= Title` no longer loses its body: the
   blocks the parser nests under the title are lifted to the document body, so a
   titled document reaches CoreModel — and every other format — intact (#626).

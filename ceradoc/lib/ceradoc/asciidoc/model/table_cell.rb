@@ -40,12 +40,19 @@ module Ceradoc
         # Core attributes
         attribute :id, :string
         # AsciiDoc-style (`a`) cells may hold blocks/lists alongside text;
-        # dispatch through the shared model-class map on the data lanes.
+        # dispatch through the shared model-class map on the data lanes. A
+        # plain cell run is a scalar member of the same collection — the
+        # wire carries it as a bare string, exactly as Paragraph/TextElement
+        # content and the block `lines` collections do (#736).
         attribute :content,
                   Ceradoc::AsciiDoc::Model::Base,
                   collection: true,
                   initialize_empty: true,
-                  polymorphic_class: true
+                  polymorphic_class: true,
+                  polymorphic: [
+                    Lutaml::Model::Type::String,
+                    Ceradoc::AsciiDoc::Model::Base
+                  ]
 
         # Cell format specification attributes
         attribute :colspan, :integer

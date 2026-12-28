@@ -11085,7 +11085,7 @@
           },
           {
             "name": "content",
-            "kind": "poly",
+            "kind": "poly_scalar",
             "scalar": null,
             "model_wire": null,
             "collection": true,
