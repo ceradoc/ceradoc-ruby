@@ -32,9 +32,8 @@ RSpec.describe 'AsciiDoc round-trip fuzz fixes (#719-#723, #727)' do
     expect(ruby).to eq(engine) if engine
     [ruby, engine].compact.uniq.each do |serialized|
       reparsed = parse(serialized)
-      expect(Ceradoc::Diff.compare(core, reparsed))
-        .not_to be_changed,
-                           "model changed across #{serialized.inspect}"
+      diff = Ceradoc::Diff.compare(core, reparsed)
+      expect(diff).not_to be_changed, "model changed across #{serialized.inspect}"
     end
     [core, ruby]
   end
@@ -226,7 +225,7 @@ RSpec.describe 'AsciiDoc round-trip fuzz fixes (#719-#723, #727)' do
       core, = expect_round_trip("|===\n.2+^.^h| Description 4+h| Échantillon\n|===\n")
 
       cells = core.children.first.rows.flat_map(&:cells)
-      expect(cells.map(&:content)).to eq(['Description', 'Échantillon'])
+      expect(cells.map(&:content)).to eq(%w[Description Échantillon])
       expect(cells.last.colspan).to eq(4)
       expect(cells.first.rowspan).to eq(2)
       expect(cells.first.vertical_alignment).to eq('middle')

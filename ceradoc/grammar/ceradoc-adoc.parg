@@ -382,10 +382,16 @@ grammar CeradocAdoc version "0.2.0" {
   # The reference text continues onto the following lines until a block
   # starts or the next entry (`* [[[`) begins (ceradoc-ruby#727: the PDFA
   # bibliography writes `* [[[anchor,id]]],` then the reference text on the
-  # following lines). Each captured line keeps its newline so the joined
-  # ref_text reads back identically.
-  bibliography_entry_cont = (line_not_text !(ulist_marker_1 [space] "[[[") [*literal_space] ((1*(!"\n" any_char)) (newline_single)))
-  bibliography_entry = ((&(ulist_marker_1) ((ulist_marker_1 as marker) [space] "[[[" ((1*(! ("," / "[" / "]" / "\n") any_char)) as anchor_name) [("," ((1*(! ("]" / "\n") any_char)) as document_id))] "]]]" [*literal_space] [((1*(!"\n" any_char)) (newline_single) (*(bibliography_entry_cont))) as ref_text] [(newline_single) as line_break])) as bibliography_entry)
+  # following lines). Each line is inline-aware (text_any's shape, so the
+  # hook flattens emphasis etc. to rendered text as before) and keeps its
+  # newline as a `text` capture so the joined ref_text reads back
+  # identically. The 1*1 wrapper keeps a plain-text run an array item: a bare
+  # string next to the newline capture would be dropped by the sequence
+  # merge.
+  bibliography_entry_text = ((2*((text_formatted / (text_unformatted) as text))) / (1*1(text_formatted)) / ((text_unformatted) as text))
+  bibliography_entry_line = ((1*1(bibliography_entry_text)) [(newline_single as text)])
+  bibliography_entry_cont = (line_not_text !(ulist_marker_1 [space] "[[[") [*literal_space] (bibliography_entry_line))
+  bibliography_entry = ((&(ulist_marker_1) ((ulist_marker_1 as marker) [space] "[[[" ((1*(! ("," / "[" / "]" / "\n") any_char)) as anchor_name) [("," ((1*(! ("]" / "\n") any_char)) as document_id))] "]]]" [*literal_space] [(bibliography_entry_line (*(bibliography_entry_cont))) as ref_text] [(newline_single) as line_break])) as bibliography_entry)
   bibliography = (([(element_id)] &(("[bibliography]" line_ending)) (attribute_list line_ending) (section_title_2 as title) ((1*(list_item_separator bibliography_entry)) as entries)) as bibliography)
 
   # ---- text.rb block_image ----
