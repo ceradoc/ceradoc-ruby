@@ -18,8 +18,22 @@
 #     whose 4.1 cross ruby is 4.1.0-preview1).
 #     Upstream tracker: rake-compiler/rake-compiler-dock#222 (release v1.13.0).
 #
-#   rake.yml / ceradoc-native.yml Windows 4.1 exclusions
-#     They go once ruby/setup-ruby's windows-versions.json lists a 4.1 build.
+# Retired workarounds — the fact is dropped here once the workaround is gone,
+# so the check never re-opens an issue for it:
+#
+#   ceradoc-native.yml Windows 4.1 exclusion
+#     Dropped in #714: ruby/setup-ruby's windows-versions.json lists 4.1.0,
+#     and that job builds the extension through the gem's extconf (rb-sys
+#     stable-API compiled fallback), so its Windows 4.1 leg is green.
+#
+# Not checked here — no upstream fact to poll for it:
+#
+#   rake.yml Windows 4.1 exclusion
+#     `rake native:build` builds the extension with plain cargo, and
+#     rb-sys 0.9.130's generated Ruby 4.1 bindings do not compile on
+#     Windows. It goes once rb-sys compiles against Ruby 4.1 there, or
+#     once that task takes the stable-API compiled fallback path the
+#     gem's extconf already takes.
 
 require 'json'
 require 'net/http'
@@ -30,8 +44,6 @@ require 'uri'
 DOCK_VERSIONS = URI('https://rubygems.org/api/v1/versions/rake-compiler-dock.json')
 RB_SYS_VERSIONS = URI('https://rubygems.org/api/v1/versions/rb_sys.json')
 RB_SYS_DEPS = 'https://rubygems.org/api/v2/rubygems/rb_sys/versions/%<version>s.json'
-SETUP_RUBY_WINDOWS =
-  URI('https://raw.githubusercontent.com/ruby/setup-ruby/master/windows-versions.json')
 DOCK_WITH_RUBY_41 = Gem::Version.new('1.13.0')
 LABEL = 'ruby-41-readiness'
 USER_AGENT = 'ceradoc-ruby build-workflow readiness check'
@@ -82,22 +94,7 @@ def dock_fact
   )
 end
 
-def windows_fact
-  listed = get_json(SETUP_RUBY_WINDOWS).keys.grep(/\A4\.1/)
-  Fact.new(
-    name: 'Windows 4.1 exclusions (rake.yml, ceradoc-native.yml)',
-    ready: !listed.empty?,
-    state: if listed.empty?
-             'ruby/setup-ruby v1.350.0 ships ruby-4.1.0, but ' \
-               'windows-versions.json lists no 4.1 build'
-           else
-             "ruby/setup-ruby windows-versions.json lists #{listed.first}"
-           end,
-    action: 'Remove the Windows 4.1 exclusions and run the Windows legs on 4.1.'
-  )
-end
-
-facts = [dock_fact, windows_fact]
+facts = [dock_fact]
 ready = facts.select(&:ready)
 
 report = +<<~HEADER

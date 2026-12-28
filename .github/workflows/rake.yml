@@ -17,11 +17,15 @@ jobs:
         ruby: ['3.3', '3.4', '4.0', '4.1']
         os: [ubuntu-latest, macos-latest, windows-latest]
         exclude:
-          # Ruby 4.1 has no Windows build in ruby/setup-ruby yet
-          # ("Unknown version 4.1 for ruby on windows-2025"). Re-check
-          # https://github.com/ruby/setup-ruby/blob/master/windows-versions.json
-          # (newest entry is 4.0.10 as of 2026-12-25); add 4.1 and drop
-          # this exclusion once a 4.1.x entry appears there.
+          # `rake native:build` builds the extension with plain cargo, and
+          # rb-sys 0.9.130's generated Ruby 4.1 bindings do not compile
+          # there on Windows ("expected `i64`, found `i32`" and 37 more in
+          # magnus, bindings-...-mri-x64-mingw-ucrt-4.1.0.rs). The
+          # ceradoc-native.yml Windows leg is on 4.1 already: it builds
+          # through the gem's extconf, which enables the stable-API
+          # compiled fallback. Drop this exclusion once rb-sys compiles
+          # against Ruby 4.1 on Windows, or once native:build takes that
+          # same path.
           - ruby: '4.1'
             os: windows-latest
     runs-on: ${{ matrix.os }}
