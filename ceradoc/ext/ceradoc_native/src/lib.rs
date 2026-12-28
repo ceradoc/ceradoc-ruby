@@ -11,7 +11,7 @@ use std::ffi::c_void;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use magnus::{function, Error, Ruby};
+use magnus::{function, Error, RString, Ruby};
 use serde_json::Value;
 
 type Engine = ceradoc::Engine;
@@ -508,6 +508,51 @@ fn ruby_engine_core_to_mirror(handle: u64, core_json: String) -> Result<String, 
     .map_err(runtime_error)
 }
 
+/// Take a copy of a Ruby string's bytes, whatever its encoding.
+fn binary_input(input: RString) -> Vec<u8> {
+    // SAFETY: copy the bytes out before returning to Ruby; the copy does not
+    // outlive the Ruby string's backing memory.
+    unsafe { input.as_slice() }.to_vec()
+}
+
+/// Build a Ruby String holding raw bytes (ASCII-8BIT).
+fn binary_output(bytes: &[u8]) -> RString {
+    let ruby = Ruby::get().expect("Ruby is initialized");
+    ruby.str_from_slice(bytes)
+}
+
+/// The ODT and DOCX container hub surfaces (ceradoc/ceradoc-rs#31
+/// milestone 4). ODT is input-only: the engine parses the package bytes
+/// to CoreModel JSON and carries no writer. DOCX parses the package to
+/// CoreModel JSON and serializes CoreModel JSON back to package bytes.
+fn ruby_engine_parse_odt_to_core(handle: u64, input: RString) -> Result<String, Error> {
+    let bytes = binary_input(input);
+    with_engine(handle, move |engine| {
+        let value = engine.parse_odt_to_core(&bytes)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_engine_parse_docx_to_core(handle: u64, input: RString) -> Result<String, Error> {
+    let bytes = binary_input(input);
+    with_engine(handle, move |engine| {
+        let value = engine.parse_docx_to_core(&bytes)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_engine_serialize_core_to_docx(handle: u64, core_json: String) -> Result<RString, Error> {
+    let bytes = with_engine(handle, move |engine| {
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
+        engine.serialize_core_to_docx(&core)
+    })
+    .map_err(runtime_error)?;
+    Ok(binary_output(&bytes))
+}
+
 /// The CHAM lane's engine surfaces (ceradoc/ceradoc-rs#31), same
 /// handle-in/string-out contract as the other hub lanes.
 fn ruby_engine_parse_cham_to_core(handle: u64, input: String) -> Result<String, Error> {
@@ -740,6 +785,18 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     )?;
     module.define_module_function("oscal_from_core", function!(ruby_oscal_from_core, 1))?;
     module.define_module_function("core_to_oscal", function!(ruby_core_to_oscal, 4))?;
+    module.define_module_function(
+        "engine_parse_odt_to_core",
+        function!(ruby_engine_parse_odt_to_core, 2),
+    )?;
+    module.define_module_function(
+        "engine_parse_docx_to_core",
+        function!(ruby_engine_parse_docx_to_core, 2),
+    )?;
+    module.define_module_function(
+        "engine_serialize_core_to_docx",
+        function!(ruby_engine_serialize_core_to_docx, 2),
+    )?;
     module.define_module_function("needs_provides", function!(ruby_needs_provides, 1))?;
     module.define_module_function(
         "node_needs_provides",

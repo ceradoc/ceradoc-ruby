@@ -62,7 +62,11 @@ namespace :roundtrip do
   task :baseline do
     $LOAD_PATH.unshift File.expand_path('roundtrip/lib', __dir__)
     require 'ceradoc/roundtrip'
-    Ceradoc::Roundtrip::KnownFailures.write_baseline(Ceradoc::Roundtrip::Corpus.cases)
+    Ceradoc::Roundtrip::KnownFailures.write_baseline(
+      Ceradoc::Roundtrip::Corpus.cases.select do |kase|
+        Ceradoc::Roundtrip::FORMATS.include?(kase.format)
+      end
+    )
   end
 
   # Seeded mutation fuzzer (docs/_references/fuzzing.adoc): corpus mutants

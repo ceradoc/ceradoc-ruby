@@ -96,7 +96,7 @@ module Ceradoc
           Uniword::DocumentFactory.from_file(input)
 
         when IO, StringIO
-          Uniword::DocumentFactory.from_io(input)
+          Uniword::DocumentFactory.from_file_data(input)
         else
           raise ArgumentError,
                 "Expected file path, IO, or DocumentRoot, got #{input.class}"

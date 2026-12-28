@@ -55,6 +55,23 @@ HUB_LANES = {
   }
 }.freeze
 
+# The binary container formats' hub lanes (ceradoc/ceradoc-rs#31
+# milestone 4). Their vector inputs are OPC package bytes and there is no
+# format-model (`.parg`) layer. ODT is input-only in both runtimes, so its
+# hub vector pins parse-to-CoreModel only; DOCX's hub lane carries the
+# package serializer too.
+CONTAINER_HUB_LANES = {
+  'odt' => {
+    vectors: 2,
+    parse_to_core: ->(engine, bytes) { engine.parse_odt_to_core(bytes) }
+  },
+  'docx' => {
+    vectors: 10,
+    parse_to_core: ->(engine, bytes) { engine.parse_docx_to_core(bytes) },
+    serialize_core: ->(engine, core_json) { engine.serialize_core_to_docx(core_json) }
+  }
+}.freeze
+
 RSpec.describe 'Ceradoc::Native shadow lane' do
   vectors_root = File.expand_path(
     '../../../roundtrip/vectors/asciidoc/format-model', __dir__
@@ -871,6 +888,76 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
           end
 
           expect(failures).to be_empty, failures.first(5).join("\n")
+        end
+      end
+    end
+  end
+
+  # The ODT and DOCX container hub lanes (ceradoc/ceradoc-rs#57): package
+  # bytes in, CoreModel JSON out; DOCX also CoreModel JSON in, package
+  # bytes out. Neither has a `.parg` format-model grammar.
+  CONTAINER_HUB_LANES.each do |label, lane|
+    describe "the #{label} container hub lane" do
+      it "reports the #{label} format-model layer as not covered" do
+        skip not_covered.call(label, 'format-model')
+      end
+
+      unless native_layer.call(label, 'hub')
+        it "reports the #{label} hub layer as not covered" do
+          skip not_covered.call(label, 'hub')
+        end
+
+        next
+      end
+
+      compared_lanes << "hub/#{label}"
+
+      hub_root = File.expand_path("../../../roundtrip/vectors/#{label}/hub", __dir__)
+      hub_count = lane.fetch(:vectors)
+      lane_parse_to_core = lane.fetch(:parse_to_core)
+
+      it "matches the Ruby #{label} -> CoreModel transform for every sealed hub vector" do
+        files = vector_files(hub_root)
+        expect(files.size).to eq(hub_count)
+
+        with_engine(artifact) do |engine|
+          failures = files.filter_map do |json_path|
+            rel = vector_rel(json_path, hub_root)
+
+            expected = JSON.parse(File.read(json_path))
+            input = File.binread(json_path.sub(/\.json\z/, '.input'))
+            actual = JSON.parse(lane_parse_to_core.call(engine, input))
+            "#{rel} at #{first_json_difference(actual, expected)}" unless actual == expected
+          end
+
+          expect(failures).to be_empty, failures.first(5).join("\n")
+        end
+      end
+
+      if label == 'docx'
+        lane_serialize_core = lane.fetch(:serialize_core)
+
+        it 'serializes the DOCX hub vectors to packages that reparse to the Ruby lane CoreModel' do
+          files = vector_files(hub_root)
+          expect(files.size).to eq(hub_count)
+
+          with_engine(artifact) do |engine|
+            failures = files.filter_map do |json_path|
+              rel = vector_rel(json_path, hub_root)
+              sealed_json = File.read(json_path)
+              package = lane_serialize_core.call(engine, sealed_json)
+              next "#{rel}: serialized package is not a ZIP" unless package.start_with?("PK\x03\x04".b)
+
+              actual = JSON.parse(engine.parse_docx_to_core(package))
+              core = Ceradoc::Native::Materializer.from_json('core', sealed_json)
+              expected = JSON.parse(
+                Ceradoc::Docx.parse_to_core(Ceradoc::Docx.serialize(core)).to_json
+              )
+              "#{rel} at #{first_json_difference(actual, expected)}" unless actual == expected
+            end
+
+            expect(failures).to be_empty, failures.first(5).join("\n")
+          end
         end
       end
     end

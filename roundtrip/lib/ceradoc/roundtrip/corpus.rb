@@ -17,8 +17,13 @@ module Ceradoc
         '.rst' => :rst,
         '.sel' => :selagraph,
         '.html' => :html,
-        '.htm' => :html
+        '.htm' => :html,
+        '.odt' => :odt,
+        '.docx' => :docx
       }.freeze
+
+      # Formats whose inputs are binary OPC packages, read as raw bytes.
+      BINARY_FORMATS = %i[odt docx].freeze
 
       # @param format [Symbol, nil] restrict to one format in {FORMATS}
       # @return [Array<Case>]
@@ -63,7 +68,12 @@ module Ceradoc
 
       def file_case(path, format, base)
         relative = path.delete_prefix("#{base}/")
-        Case.new("#{format}:#{relative}", format, File.read(path, encoding: 'UTF-8'), relative)
+        text = if BINARY_FORMATS.include?(format)
+                 File.binread(path)
+               else
+                 File.read(path, encoding: 'UTF-8')
+               end
+        Case.new("#{format}:#{relative}", format, text, relative)
       end
     end
   end

@@ -133,6 +133,9 @@ RSpec.describe 'Parity vectors' do
     it 'is a known failure too wherever the harness still fails the case' do
       known = Ceradoc::Roundtrip::KnownFailures.new
       failing = downgrades.select(Ceradoc::Roundtrip::Corpus.cases).filter_map do |kase|
+        # The round-trip harness only checks the text formats in FORMATS.
+        next unless Ceradoc::Roundtrip::FORMATS.include?(kase.format)
+
         kase.id if Ceradoc::Roundtrip::Checker.new.call(kase)
       end
 

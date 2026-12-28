@@ -2,7 +2,14 @@
 # Set CERADOC_ROUNDTRIP_EXTRA to a directory to add an external corpus
 # (e.g. mn-samples, plateau): *.adoc are checked as asciidoc, *.md and
 # *.markdown as markdown, *.tex as latex, *.rst as rst, *.sel as selagraph,
-# *.html and *.htm as html, *.cham and *.cham.adoc as cham.
+# *.html and *.htm as html, *.cham and *.cham.adoc as cham, *.odt as odt,
+# *.docx as docx.
+#
+# ODT and DOCX are binary package inputs sealed at the hub layer only: they
+# are read as raw bytes and have no text round-trip lane (ODT has no writer;
+# DOCX writes an OPC package, not a canonical text form), so they are not in
+# Roundtrip::FORMATS and the harness's parse/serialize/reparse gate does not
+# run on them.
 cham:
   - 'ceradoc/spec/fixtures/cham/**/*.cham'
   - 'ceradoc/spec/fixtures/cham/**/*.cham.adoc'
@@ -25,3 +32,7 @@ selagraph:
   - 'ceradoc/spec/fixtures/selagraph/**/*.sel'
 html:
   - 'roundtrip/corpus/html/**/*.html'
+docx:
+  - 'ceradoc/spec/fixtures/docx/**/*.docx'
+odt:
+  - 'ceradoc/spec/fixtures/odt/**/*.odt'

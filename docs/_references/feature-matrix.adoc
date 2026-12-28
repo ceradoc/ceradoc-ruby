@@ -106,6 +106,10 @@ What differs between formats is the lane that runs the artifact.
 |Mirror (CoreModel → Mirror JSON/YAML)
 |`Ceradoc::Native::Engine#core_to_mirror` projects the CoreModel hub to the ProseMirror-compatible Mirror node tree; there is no Mirror parse lane. Pinned against the sealed Mirror vectors in `native_shadow_spec.rb` for the formats that seal them (AsciiDoc, Markdown, HTML).
 
+|Native engine, container hub lane
+|ODT, DOCX
+|The Rust core reads the OPC ZIP package straight to CoreModel and the engine exposes the hub surface: `parse_odt_to_core` / `parse_docx_to_core` (package bytes to CoreModel JSON) and `serialize_core_to_docx` (CoreModel JSON to package bytes). Neither format has a `.parg` grammar, so there is no format-model (parse) layer; ODT is input-only, while DOCX's hub lane includes the package serializer. The sealed hub vectors are compared with the Ruby lane in `native_shadow_spec.rb`.
+
 |Native engine, serializer only
 |OSCAL
 |No parse lane: OSCAL is output-only. The engine projects a CoreModel hub to the OSCAL catalog model and serializes YAML, JSON or XML (`Ceradoc::Native::Engine#oscal_from_core` / `#core_to_oscal`), pinned against the shared OSCAL fixture in `native_shadow_spec.rb`. The corpus manifest records OSCAL as `parse: false`, `hub: true` in `native_reach`; it seals no corpus vectors.
@@ -362,25 +366,37 @@ the reverse). What survives is bounded by what the target format can express:
 a LaTeX `\cite` becomes a cross-reference in AsciiDoc and Markdown, and a
 Selagraph `type:` attribute becomes a plain element attribute anywhere else.
 
-Every parsing format in the matrix has a sealed round-trip vector corpus
-(link:/ceradoc/references/parity-vectors/[Parity Vectors]): the same input is
-pinned to the bytes its generated serialization produced at seal time, so a
-drift is a failure rather than a silent change. Native parity is recorded per
-*layer*: all six carrier syntaxes have a native *parse* (format-model) leg —
-a ceradoc-rs engine parse to compare the Ruby parse against — and all six
-also have a native *hub* leg (the engine's CoreModel transform and
-serializer). HTML has a native *hub* leg (the engine's moxml/leptris lane)
-and no format-model layer, and the engine carries the CoreModel → Mirror
-serializer, pinned against the sealed Mirror vectors for the formats that
-seal them. OSCAL has no parse lane; its serializer-only leg is recorded as
-`parse: false`, `hub: true` and proved by the shared OSCAL fixture rather
-than by corpus vectors. A layer without a native leg would seal the Ruby lane
-against itself — a regression net, not a cross-runtime claim. The generated
-table lives in link:/ceradoc/references/parity-vectors/[Parity Vectors],
-written from the sealed manifest (`roundtrip/vectors/manifest.yml`,
-`native_reach`).
+Every format in the matrix has a sealed parity vector corpus
+(link:/ceradoc/references/parity-vectors/[Parity Vectors]): the same input (text,
+or OPC package bytes for ODT and DOCX) is pinned to the bytes its generated
+serialization produced at seal time, so a drift is a failure rather than a
+silent change. Native parity is recorded per *layer*: all six carrier syntaxes
+have a native *parse* (format-model) leg — a ceradoc-rs engine parse to compare
+the Ruby parse against — and all six also have a native *hub* leg (the
+engine's CoreModel transform and serializer). HTML has a native *hub* leg (the
+engine's moxml/leptris lane) and no format-model layer, and the engine carries
+the CoreModel → Mirror serializer, pinned against the sealed Mirror vectors for
+the formats that seal them. The container formats have no format-model
+grammar, so their native reach is the *hub* layer only: ODT is input-only and
+its hub vectors pin parse-to-CoreModel; DOCX's hub vectors pin parse to
+CoreModel and serialization back to a package. OSCAL has no parse lane; its
+serializer-only leg is recorded as `parse: false`, `hub: true` and proved by
+the shared OSCAL fixture rather than by corpus vectors. A layer without a
+native leg would seal the Ruby lane against itself — a regression net, not a
+cross-runtime claim. The generated table lives in
+link:/ceradoc/references/parity-vectors/[Parity Vectors], written from the
+sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
 
 == Known Limitations
+
+=== ODT Limitations
+
+1. **Input only** - there is no ODT writer in Ruby or in the engine; conversion
+   to any target goes through CoreModel
+2. **Native hub lane only** - the pinned engine parses an ODT package to
+   CoreModel (`odt_to_core` / `Ceradoc::Native::Engine#parse_odt_to_core`), but
+   ODT has no `.parg` format-model grammar, so `native_reach` records it as
+   `parse: false, hub: true`
 
 === DOCX Limitations
 
@@ -392,6 +408,19 @@ written from the sealed manifest (`roundtrip/vectors/manifest.yml`,
 4. **Complex fields** - Field characters (TOC, PAGE) are partially handled
 5. **Tracked changes** - Deleted text is currently skipped
 6. **VML shapes** - Only inline drawings are extracted
+7. **Native hub lane** - the pinned engine parses DOCX to CoreModel and
+   serializes CoreModel to a deterministic minimal DOCX package
+   (`docx_to_core` / `core_to_docx`, `Ceradoc::Native::Engine#parse_docx_to_core`
+   / `#serialize_core_to_docx`). The engine does not convert OMML math
+   (`m:oMath`) and does not lift headers or footers into document metadata;
+   serializer parity is checked by re-parsing the native package to the same
+   CoreModel, not byte-for-byte against Uniword's package (ceradoc-rs#57)
+8. **Ruby inline content fallback** - `Ceradoc::Docx::Transform::OrderedContent#extract_plain_text`
+   falls through to `Object#to_s` for inline `Image` and `FootnoteReference`
+   children, embedding a heap address in the enclosing block's `content`
+   (ceradoc-ruby#745); packages that contain those nodes are excluded from the
+   sealed vector corpus until the Ruby lane is fixed, and the engine lane
+   flattens them deterministically
 
 === AsciiDoc Limitations
 
