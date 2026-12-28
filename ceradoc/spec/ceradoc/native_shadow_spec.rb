@@ -112,7 +112,6 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
       .to raise_error(RuntimeError, /Unsupported CoreModel node for OSCAL/)
   end
 
-
   it 'compares exactly the (format, layer) lanes the manifest declares native' do
     declared = native_reach.flat_map do |format, reach|
       # OSCAL is serializer-only: recorded in reach but it seals no vectors.
