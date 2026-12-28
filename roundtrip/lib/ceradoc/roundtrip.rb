@@ -6,6 +6,8 @@ require 'ceradoc/markdown'
 require 'ceradoc/latex'
 require 'ceradoc/rst'
 require 'ceradoc/selagraph'
+require 'ceradoc/html'
+require 'ceradoc/mirror'
 
 module Ceradoc
   # Round-trip property harness for the CoreModel hub.
@@ -22,7 +24,7 @@ module Ceradoc
   module Roundtrip
     ROOT = File.expand_path('../..', __dir__)
     REPO_ROOT = File.expand_path('..', ROOT)
-    FORMATS = %i[asciidoc markdown latex rst selagraph].freeze
+    FORMATS = %i[asciidoc markdown html latex rst selagraph].freeze
 
     autoload :Case, 'ceradoc/roundtrip/case'
     autoload :Checker, 'ceradoc/roundtrip/checker'

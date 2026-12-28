@@ -15,7 +15,9 @@ module Ceradoc
         '.tex' => :latex,
         '.latex' => :latex,
         '.rst' => :rst,
-        '.sel' => :selagraph
+        '.sel' => :selagraph,
+        '.html' => :html,
+        '.htm' => :html
       }.freeze
 
       # @param format [Symbol, nil] restrict to one format in {FORMATS}

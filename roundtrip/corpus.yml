@@ -1,7 +1,8 @@
 # Fixture corpus for the round-trip harness, as globs relative to the repo root.
 # Set CERADOC_ROUNDTRIP_EXTRA to a directory to add an external corpus
 # (e.g. mn-samples, plateau): *.adoc are checked as asciidoc, *.md and
-# *.markdown as markdown, *.tex as latex, *.rst as rst, *.sel as selagraph.
+# *.markdown as markdown, *.tex as latex, *.rst as rst, *.sel as selagraph,
+# *.html and *.htm as html.
 asciidoc:
   - 'README*.adoc'
   - 'roundtrip/corpus/**/*.adoc'
@@ -19,3 +20,5 @@ rst:
   - 'ceradoc/spec/fixtures/rst/**/*.rst'
 selagraph:
   - 'ceradoc/spec/fixtures/selagraph/**/*.sel'
+html:
+  - 'roundtrip/corpus/html/**/*.html'

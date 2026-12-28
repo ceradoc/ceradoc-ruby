@@ -95,7 +95,7 @@ module Ceradoc
         #   lane for +layer+ and +format+
         def native_lane?(layer, format)
           reach = native_reach.fetch(format.to_s)
-          reach.fetch(Capabilities::LAYER_REACH.fetch(layer).to_s)
+          reach.fetch(Capabilities::LAYER_REACH.fetch(layer).to_s, false)
         end
 
         # @return [Array<String>] "<layer>/<format>" pairs with sealed

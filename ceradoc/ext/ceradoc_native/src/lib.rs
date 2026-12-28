@@ -483,6 +483,42 @@ fn ruby_serialize_rst_model(format_model_json: String) -> Result<String, Error> 
     .map_err(runtime_error)
 }
 
+/// The HTML lane's engine surfaces (ceradoc/ceradoc-rs#31): HTML parses
+/// through moxml-rs + leptris-rs straight to the CoreModel hub — there is
+/// no format-model artifact. Compiled only where the engine compiles the
+/// HTML layer (everywhere except Windows).
+#[cfg(not(target_os = "windows"))]
+fn ruby_engine_parse_html_to_core(handle: u64, input: String) -> Result<String, Error> {
+    with_engine(handle, move |engine| {
+        let value = engine.parse_html_to_core(&input)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
+#[cfg(not(target_os = "windows"))]
+fn ruby_engine_core_to_html(handle: u64, core_json: String) -> Result<String, Error> {
+    with_engine(handle, move |engine| {
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
+        engine.core_to_html(&core)
+    })
+    .map_err(runtime_error)
+}
+
+/// The Mirror serializer lane (ceradoc/ceradoc-rs#31): projects the
+/// CoreModel hub to the ProseMirror-compatible Mirror node tree. There is
+/// no Mirror parse lane.
+fn ruby_engine_core_to_mirror(handle: u64, core_json: String) -> Result<String, Error> {
+    with_engine(handle, move |engine| {
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
+        let value = engine.core_to_mirror(&core)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
 fn ruby_needs_provides(core_json: String) -> Result<String, Error> {
     without_gvl(move || {
         let core: Value = serde_json::from_str(&core_json)
@@ -610,6 +646,20 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     module.define_module_function(
         "serialize_rst_model",
         function!(ruby_serialize_rst_model, 1),
+    )?;
+    #[cfg(not(target_os = "windows"))]
+    module.define_module_function(
+        "engine_parse_html_to_core",
+        function!(ruby_engine_parse_html_to_core, 2),
+    )?;
+    #[cfg(not(target_os = "windows"))]
+    module.define_module_function(
+        "engine_core_to_html",
+        function!(ruby_engine_core_to_html, 2),
+    )?;
+    module.define_module_function(
+        "engine_core_to_mirror",
+        function!(ruby_engine_core_to_mirror, 2),
     )?;
     module.define_module_function("needs_provides", function!(ruby_needs_provides, 1))?;
     module.define_module_function(

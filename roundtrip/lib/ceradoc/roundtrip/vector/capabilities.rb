@@ -28,7 +28,7 @@ module Ceradoc
       # (byte equality, generated-loader structural equality, the producer
       # ratchet) — a regression net, NOT a cross-runtime parity claim.
       #
-      # The two reach keys name the two layers of +LAYERS+:
+      # The reach keys name the layers of +LAYERS+:
       #
       #   parse   the format-model layer: the artifact carries a
       #           +model_bindings+ table, so the engine inflates the parse
@@ -36,7 +36,14 @@ module Ceradoc
       #           (ceradoc-rs#40 for RST, #675 for LaTeX and Selagraph)
       #   hub     the hub layer: the engine carries the format's
       #           CoreModel transform and serializer (ceradoc-rs#41 for
-      #           LaTeX and Selagraph, ceradoc-rs#42 for RST)
+      #           LaTeX and Selagraph, ceradoc-rs#42 for RST; HTML's lane
+      #           is moxml/leptris rather than a PARG artifact, so HTML has
+      #           a hub lane and no format-model lane)
+      #   mirror  the serializer-only lane: the engine projects the
+      #           CoreModel hub to the ProseMirror-compatible Mirror node
+      #           tree (ceradoc-rs#31). There is no Mirror parse lane, so
+      #           the key is stated only for the formats that seal Mirror
+      #           vectors.
       #
       # A +false+ would be a statement about the pin, not about the
       # engine's source tree: a lane the engine carries elsewhere but
@@ -65,6 +72,10 @@ module Ceradoc
             selagraph: {
               parse: ->(text) { Ceradoc.parse(text, format: :selagraph) },
               root: 'Ceradoc::CoreModel::DocumentElement'
+            },
+            html: {
+              parse: ->(text) { Ceradoc.parse(text, format: :html) },
+              root: 'Ceradoc::CoreModel::DocumentElement'
             }
           },
           'format-model' => {
@@ -88,6 +99,61 @@ module Ceradoc
               parse: ->(text) { Ceradoc::Selagraph.parse(text) },
               root: 'Ceradoc::Selagraph::Model::Document'
             }
+          },
+          # Serializer-side lane: the source format parses to the CoreModel
+          # hub, which `Ceradoc::Mirror.transform` projects to the
+          # ProseMirror-compatible Mirror node tree (ceradoc-rs#31). Only the
+          # listed cases seal a Mirror vector (a representative set of
+          # CoreModel shapes); `cases` restricts the layer to them.
+          'mirror' => {
+            asciidoc: {
+              parse: ->(text) { Ceradoc::Mirror.transform(Ceradoc.parse(text, format: :asciidoc)) },
+              root: 'Ceradoc::Mirror::Node::Document',
+              cases: %w[
+                asciidoc:edge/paragraph-no-trailing-newline
+                asciidoc:edge/nested-sections
+                asciidoc:edge/nested-unordered
+                asciidoc:edge/nested-ordered
+                asciidoc:edge/definition-list
+                asciidoc:edge/listing-block
+                asciidoc:edge/admonition
+                asciidoc:edge/table
+                asciidoc:edge/inline-markup
+                asciidoc:edge/link-and-xref
+                asciidoc:edge/title-only
+                asciidoc:edge/unicode
+              ].freeze
+            },
+            markdown: {
+              parse: ->(text) { Ceradoc::Mirror.transform(Ceradoc.parse(text, format: :markdown)) },
+              root: 'Ceradoc::Mirror::Node::Document',
+              cases: %w[
+                markdown:edge/paragraph-no-trailing-newline
+                markdown:edge/atx-levels
+                markdown:edge/emphasis-markers
+                markdown:edge/fenced-code
+                markdown:edge/blockquote
+                markdown:edge/table
+                markdown:edge/nested-unordered
+                markdown:edge/link-and-image
+                markdown:edge/horizontal-rule
+                markdown:edge/hard-break
+                markdown:edge/setext
+                markdown:edge/ordered-start
+                markdown:edge/unicode
+              ].freeze
+            },
+            html: {
+              parse: ->(text) { Ceradoc::Mirror.transform(Ceradoc.parse(text, format: :html)) },
+              root: 'Ceradoc::Mirror::Node::Document',
+              cases: %w[
+                html:roundtrip/corpus/html/blockquote.html
+                html:roundtrip/corpus/html/code.html
+                html:roundtrip/corpus/html/headings-paragraphs.html
+                html:roundtrip/corpus/html/lists.html
+                html:roundtrip/corpus/html/table.html
+              ].freeze
+            }
           }
         }.freeze
 
@@ -97,19 +163,21 @@ module Ceradoc
         # the manifest states it (sorted by format). See the module
         # comment for what a +false+ means.
         NATIVE_REACH = {
-          asciidoc: { parse: true, hub: true },
+          asciidoc: { parse: true, hub: true, mirror: true },
+          html: { parse: false, hub: true, mirror: true },
           latex: { parse: true, hub: true },
-          markdown: { parse: true, hub: true },
+          markdown: { parse: true, hub: true, mirror: true },
           rst: { parse: true, hub: true },
           selagraph: { parse: true, hub: true }
         }.freeze
 
         # The reach key that names each layer of +LAYERS+.
-        LAYER_REACH = { 'format-model' => :parse, 'hub' => :hub }.freeze
+        LAYER_REACH = { 'format-model' => :parse, 'hub' => :hub, 'mirror' => :mirror }.freeze
 
         # The order the reach statement lists the layers in: the parse
-        # (format-model) lane first, then the hub lane it feeds.
-        REACH_LAYERS = %w[format-model hub].freeze
+        # (format-model) lane first, then the hub lane it feeds, then the
+        # serializer-only Mirror projection.
+        REACH_LAYERS = %w[format-model hub mirror].freeze
 
         module_function
 
@@ -119,16 +187,18 @@ module Ceradoc
         #   +format+, as this repository pins and proves it
         def native_lane?(layer, format)
           reach = NATIVE_REACH.fetch(format)
-          reach.fetch(LAYER_REACH.fetch(layer))
+          reach.fetch(LAYER_REACH.fetch(layer), false)
         end
 
         # The formats whose every sealed layer has a native lane — the
         # derived one-release view of +NATIVE_REACH+ the manifest still
         # carries as +native_lane_formats+ for runners that predate the
-        # per-layer statement.
+        # per-layer statement. A format with no Mirror reach key has no
+        # Mirror layer to block it (matching the Rust `full()`).
         def native_lane_formats
           NATIVE_REACH.keys.select do |format|
-            LAYERS.keys.all? { |layer| native_lane?(layer, format) }
+            reach = NATIVE_REACH.fetch(format)
+            reach[:parse] && reach[:hub] && reach.fetch(:mirror, true)
           end
         end
 
@@ -141,8 +211,13 @@ module Ceradoc
         end
 
         def coverage_format_lines(format, counts)
-          REACH_LAYERS.map do |layer|
+          REACH_LAYERS.filter_map do |layer|
             count = counts.fetch("#{layer}/#{format}", 0)
+            # A Mirror lane line is stated only for a format that seals a
+            # Mirror vector (the manifest's reach states the key only for
+            # those formats).
+            next if layer == 'mirror' && (count.zero? || !NATIVE_REACH.fetch(format).key?(:mirror))
+
             if native_lane?(layer, format)
               "#{format}/#{layer}: covered (native lane; #{count} vectors)"
             else
@@ -151,9 +226,17 @@ module Ceradoc
           end
         end
 
-        # @return [Array<String>] layers whose parse lane supports +format+
-        def layers_for(format)
-          LAYERS.filter_map { |layer, formats| layer if formats.key?(format) }
+        # @return [Array<String>] layers whose parse lane supports +format+;
+        #   a layer restricted to a +cases+ list applies only to those case
+        #   ids
+        def layers_for(format, case_id = nil)
+          LAYERS.filter_map do |layer, formats|
+            spec = formats[format]
+            next unless spec
+            next if spec[:cases] && !(case_id && spec[:cases].include?(case_id))
+
+            layer
+          end
         end
 
         def formats(layer) = LAYERS.fetch(layer).keys

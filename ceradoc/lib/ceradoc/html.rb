@@ -133,7 +133,7 @@ module Ceradoc
       if elements.is_a?(Array) && !elements.empty?
         first = elements.first
         if first.is_a?(Ceradoc::CoreModel::StructuralElement) &&
-           first.section? && first.level == 1
+           first.section? && first.level == 0
           title = first.title
           children = first.children + elements[1..]
         end
