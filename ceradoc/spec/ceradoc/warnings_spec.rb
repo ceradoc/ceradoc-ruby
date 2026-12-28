@@ -1,5 +1,14 @@
 # frozen_string_literal: true
 
+# These examples pin Ceradoc's warning policy, not a workaround for one
+# dependency release. The routing was introduced while lutaml 0.12.52 warned
+# on every model instantiation (52,608 stderr lines over one suite run); the
+# volume is fixed upstream — 0.12.53 hydrates render_default plans on the
+# fused lane again and warns once per (model, format, reason), and the
+# declared floor (0.12.55) carries that fix — so a whole-suite run now emits
+# a handful of these notices. The policy stays: a stamped dependency notice
+# is a dependency diagnostic, filed at the caller's configured severity at
+# any rate.
 RSpec.describe 'Ceradoc warning routing' do
   let(:fallback_notice) do
     '[Lutaml::Model] native KV fallback for Ceradoc::CoreModel::TextContent ' \
