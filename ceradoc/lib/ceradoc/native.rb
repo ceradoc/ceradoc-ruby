@@ -245,6 +245,23 @@ module Ceradoc
           [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
            Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
         )
+        # The ODT and DOCX container hub surfaces (ceradoc/ceradoc-rs#31
+        # milestone 4). Their inputs are package bytes, not text.
+        @engine_parse_odt_to_core = ffi(
+          library, 'ceradoc_engine_parse_odt_to_core',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @engine_parse_docx_to_core = ffi(
+          library, 'ceradoc_engine_parse_docx_to_core',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @engine_serialize_core_to_docx = ffi(
+          library, 'ceradoc_engine_serialize_core_to_docx',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
       end
 
       def register_engine(artifact_json)
@@ -355,6 +372,21 @@ module Ceradoc
       def engine_core_to_mirror(handle, core_json)
         output(@engine_core_to_mirror,
                [handle, core_json, bytesize(core_json), out_len])
+      end
+
+      def engine_parse_odt_to_core(handle, input)
+        output(@engine_parse_odt_to_core,
+               [handle, input, bytesize(input), out_len])
+      end
+
+      def engine_parse_docx_to_core(handle, input)
+        output(@engine_parse_docx_to_core,
+               [handle, input, bytesize(input), out_len])
+      end
+
+      def engine_serialize_core_to_docx(handle, core_json)
+        output_bytes(@engine_serialize_core_to_docx,
+                     [handle, core_json, bytesize(core_json), out_len])
       end
 
       def parse_document(artifact_json, input)
@@ -491,6 +523,16 @@ module Ceradoc
       end
 
       def output(function, args)
+        result_string(function, args, Encoding::UTF_8)
+      end
+
+      # Like +output+, but returns the bytes as a binary (ASCII-8BIT) String:
+      # a serialized package (DOCX) is not UTF-8 text.
+      def output_bytes(function, args)
+        result_string(function, args, Encoding::BINARY)
+      end
+
+      def result_string(function, args, encoding)
         length_ptr = args.pop
         result = function.call(*args, length_ptr)
         length = length_ptr[0, @size_t].unpack1(@unpack)
@@ -498,7 +540,7 @@ module Ceradoc
         raise last_error_message if pointer.null?
 
         begin
-          pointer[0, length].force_encoding(Encoding::UTF_8)
+          pointer[0, length].force_encoding(encoding)
         ensure
           @string_free.call(pointer, length)
         end
@@ -918,6 +960,22 @@ module Ceradoc
       # is no Mirror parse lane.
       def core_to_mirror(core_json)
         @extension.engine_core_to_mirror(open_handle!, core_json)
+      end
+
+      # The ODT and DOCX container hub surfaces (ceradoc/ceradoc-rs#31
+      # milestone 4). ODT is input-only: +parse_odt_to_core+ reads package
+      # bytes and returns CoreModel JSON. DOCX reads package bytes to
+      # CoreModel JSON and serializes CoreModel JSON back to package bytes.
+      def parse_odt_to_core(input)
+        @extension.engine_parse_odt_to_core(open_handle!, input)
+      end
+
+      def parse_docx_to_core(input)
+        @extension.engine_parse_docx_to_core(open_handle!, input)
+      end
+
+      def serialize_core_to_docx(core_json)
+        @extension.engine_serialize_core_to_docx(open_handle!, core_json)
       end
 
       def parse_shape(entry, input)

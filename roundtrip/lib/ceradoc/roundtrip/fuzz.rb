@@ -67,12 +67,15 @@ module Ceradoc
       end
 
       # The default seed set: the corpus cases and the adversarial vectors of
-      # the format, generated seeds first, every group sorted by id.
+      # the format, generated seeds first, every group sorted by id. The
+      # fuzzer mutates text and checks parse -> serialize -> parse stability,
+      # so binary container corpus cases (ODT, DOCX) are outside it.
       #
       # @param format [Symbol, nil]
       # @return [Array<Case>]
       def seeds(format: nil)
         (Corpus.cases(format: format) + Vector::Adversarial.all)
+          .select { |kase| Roundtrip::FORMATS.include?(kase.format) }
           .select { |kase| format.nil? || kase.format == format }
           .uniq(&:id)
           .sort_by { |kase| [generated?(kase) ? 0 : 1, kase.id] }

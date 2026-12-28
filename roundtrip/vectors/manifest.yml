@@ -6,6 +6,9 @@ native_reach:
     parse: true
     hub: true
     mirror: true
+  docx:
+    parse: false
+    hub: true
   html:
     parse: false
     hub: true
@@ -17,6 +20,9 @@ native_reach:
     parse: true
     hub: true
     mirror: true
+  odt:
+    parse: false
+    hub: true
   rst:
     parse: true
     hub: true
@@ -36,15 +42,17 @@ counts:
   format-model/rst: 38
   format-model/selagraph: 28
   hub/asciidoc: 124
+  hub/docx: 10
   hub/html: 6
   hub/latex: 27
   hub/markdown: 250
+  hub/odt: 2
   hub/rst: 38
   hub/selagraph: 28
   mirror/asciidoc: 12
   mirror/html: 5
   mirror/markdown: 13
-  total: 970
+  total: 982
 entries:
   asciidoc:README.Docker.adoc@format-model:
     layer: format-model
@@ -736,9 +744,9 @@ entries:
       json: asciidoc/format-model/docs/_references/feature-matrix.adoc.json
       yaml: asciidoc/format-model/docs/_references/feature-matrix.adoc.yaml
     sha256:
-      input: cc23f139185f8f21d1e6bf586581c302a665422b1fc7ea4c4453289f0643c808
-      json: 79d6d4f51dd589da18a547dfff33adc789ed8ee3e0ada5c16f9ee1540ae21e86
-      yaml: 58b5441f9edde0079bc4bd1eb4ee5ffc35764d10d01c5be3ffa787fb2010972b
+      input: c881fcd04107fa8e1bf6fac168e0635dbe56fb02dd3de551f980d0d78ff2c594
+      json: dd6bfa5c26373911093972138dd5a08882143b81bf6dbb7c5d4bf9514b499282
+      yaml: 5d5547aa24dae2ea817bebc40ba49bf51b5b33e84ea8e11bb56026cb454f0555
   asciidoc:docs/_references/feature-matrix.adoc@hub:
     layer: hub
     format: asciidoc
@@ -747,9 +755,9 @@ entries:
       json: asciidoc/hub/docs/_references/feature-matrix.adoc.json
       yaml: asciidoc/hub/docs/_references/feature-matrix.adoc.yaml
     sha256:
-      input: cc23f139185f8f21d1e6bf586581c302a665422b1fc7ea4c4453289f0643c808
-      json: 0dd8ce6674da926249ef4922fc6397f42db796939fe02d1024a9fc03878ccfb8
-      yaml: '004684b335b8013bd0405807e18f1a333b40a83a350ce84e1c243de1df03cc34'
+      input: c881fcd04107fa8e1bf6fac168e0635dbe56fb02dd3de551f980d0d78ff2c594
+      json: 0e02f1ed3f6c881e76aa36a5fb27bfb5f130b43928b325bd4689dcdadbaca256
+      yaml: 345ce94261bc249032b8a9e38f10128c2cc62dfbec1fe92f6c69a21bc973ae0c
   asciidoc:docs/_references/fidelity-report.adoc@format-model:
     layer: format-model
     format: asciidoc
@@ -1000,9 +1008,9 @@ entries:
       json: asciidoc/format-model/docs/_references/parity-vectors.adoc.json
       yaml: asciidoc/format-model/docs/_references/parity-vectors.adoc.yaml
     sha256:
-      input: 6396ce12837ebb363f297d256c4a9a501825f19eacbe51957cdf3abe7b1adff4
-      json: e6d88aa652023ad98219131a662c7819fa94b0a2475b0223d5591cfcb667eb94
-      yaml: 1f6d2e78b4927ad41a7e77d36c050619efa53217638b7a76ba2fc3fc2f28c8e2
+      input: e6ad3a4620884f41573d223fe62f26dd3d4f7916daa93cc00369b1a05b26ab6b
+      json: 1212be90d9680b91228a3bee638b7adca5771bcb32486f0276178676504c8938
+      yaml: 996bf8bfdf2a08d6eb1aac86dc4d4c80e026e43a02c0c5f459edf548b71afe93
   asciidoc:docs/_references/parity-vectors.adoc@hub:
     layer: hub
     format: asciidoc
@@ -1011,9 +1019,9 @@ entries:
       json: asciidoc/hub/docs/_references/parity-vectors.adoc.json
       yaml: asciidoc/hub/docs/_references/parity-vectors.adoc.yaml
     sha256:
-      input: 6396ce12837ebb363f297d256c4a9a501825f19eacbe51957cdf3abe7b1adff4
-      json: 63d319be9f1be722f32f6a10c281d7e9d19eaf4859791a6f4e26249aaeca37c9
-      yaml: 293c1562ca0fe13b9e77976e940b5617294790625239920fb33525049ede0bf6
+      input: e6ad3a4620884f41573d223fe62f26dd3d4f7916daa93cc00369b1a05b26ab6b
+      json: 8ec53b8b3e0e6db9f708f0bb6994cc2f94c87dc43345829f99c6c9215fc339e4
+      yaml: 9d067142b1052312d2f7bbd6370f44b385357aeb75155ef0bc34187ae5443048
   asciidoc:docs/_references/performance.adoc@format-model:
     layer: format-model
     format: asciidoc
@@ -2906,6 +2914,116 @@ entries:
       input: c31fc69b609d48085f99d73edb07684685753950dae30aaa32a25cf3f3c20c84
       json: 393aa88c93d81483d39ddf3547b979039006333fd749581d7f7420aa389a5c6d
       yaml: '070875c1f68ec200eb388f1095fd4e85ee21df722b28b58da10455748c39041c'
+  docx:ceradoc/spec/fixtures/docx/docx_complex.docx@hub:
+    layer: hub
+    format: docx
+    input: docx/hub/ceradoc/spec/fixtures/docx/docx_complex.docx.input
+    sealed:
+      json: docx/hub/ceradoc/spec/fixtures/docx/docx_complex.docx.json
+      yaml: docx/hub/ceradoc/spec/fixtures/docx/docx_complex.docx.yaml
+    sha256:
+      input: b9262ce3d94fe6a23f54b7a3bc436461489e5a32498152e56914d2ce0631052b
+      json: 6408a5ca67237d6dcf5240cbd4eaa1883af54ce95d727626f8c032b970d1ebd2
+      yaml: 8fbde47551d6acdc2d893818b5a46f69435b5ba61c926532cfd779d26f4a45ef
+  docx:ceradoc/spec/fixtures/docx/docx_formatting.docx@hub:
+    layer: hub
+    format: docx
+    input: docx/hub/ceradoc/spec/fixtures/docx/docx_formatting.docx.input
+    sealed:
+      json: docx/hub/ceradoc/spec/fixtures/docx/docx_formatting.docx.json
+      yaml: docx/hub/ceradoc/spec/fixtures/docx/docx_formatting.docx.yaml
+    sha256:
+      input: 972cdb2016dd29987ce4db08ee1b789fc0cc7a7fbb09d2c7405ea6e6a8e998e4
+      json: 602689090e6d64f27a91284670e82e3a129f92476cf1d2e98f545fcc14c7a9cc
+      yaml: 342dc391f7e87885c21ab7ea317806dc0cc28a6ad6e6b05b47a5bab6cd806418
+  docx:ceradoc/spec/fixtures/docx/docx_headings.docx@hub:
+    layer: hub
+    format: docx
+    input: docx/hub/ceradoc/spec/fixtures/docx/docx_headings.docx.input
+    sealed:
+      json: docx/hub/ceradoc/spec/fixtures/docx/docx_headings.docx.json
+      yaml: docx/hub/ceradoc/spec/fixtures/docx/docx_headings.docx.yaml
+    sha256:
+      input: bf272ec86fe37fc30e63af7204330922e9709eff404c91cffa60c46d8e4a3b7a
+      json: 0103da80c3caa004c116196fb6cbc940dd210ae84c62946f6d717fba0bc69efb
+      yaml: 62f0910c9daa5fec18c8c272120b028d9e1dba31c928e1ba6072e31ac7296b2b
+  docx:ceradoc/spec/fixtures/docx/docx_list.docx@hub:
+    layer: hub
+    format: docx
+    input: docx/hub/ceradoc/spec/fixtures/docx/docx_list.docx.input
+    sealed:
+      json: docx/hub/ceradoc/spec/fixtures/docx/docx_list.docx.json
+      yaml: docx/hub/ceradoc/spec/fixtures/docx/docx_list.docx.yaml
+    sha256:
+      input: 4a9425d3e59456b2c3ec573474d44aa1a715a5ea3341f7ba14ef547f9df8be00
+      json: ec21b75e45dfd0e0a8989c765cd2a926fa6c9ca1e5206c9b51a2305507e45cc2
+      yaml: ab56296b77226c25ae4d68adbfb9c4fb11dea4e4d73b10cda653ab7bb686c625
+  docx:ceradoc/spec/fixtures/docx/docx_ordered_list.docx@hub:
+    layer: hub
+    format: docx
+    input: docx/hub/ceradoc/spec/fixtures/docx/docx_ordered_list.docx.input
+    sealed:
+      json: docx/hub/ceradoc/spec/fixtures/docx/docx_ordered_list.docx.json
+      yaml: docx/hub/ceradoc/spec/fixtures/docx/docx_ordered_list.docx.yaml
+    sha256:
+      input: 4fe57a48878c6733cce0c017bd751fa0dab622077d66bad9be1429765a11cf2c
+      json: fb3e69d2be889b765b58ddb971b4cd58da25fb70f3d6df1fa742e54876c60b86
+      yaml: 520a8adb1ca00d7658e687a5f15639cc6e4a39d0cdf9214bc59904d6f2e0e3d5
+  docx:ceradoc/spec/fixtures/docx/docx_pagebreak.docx@hub:
+    layer: hub
+    format: docx
+    input: docx/hub/ceradoc/spec/fixtures/docx/docx_pagebreak.docx.input
+    sealed:
+      json: docx/hub/ceradoc/spec/fixtures/docx/docx_pagebreak.docx.json
+      yaml: docx/hub/ceradoc/spec/fixtures/docx/docx_pagebreak.docx.yaml
+    sha256:
+      input: 26f10391c680a0f81f2f1f934807a398f06b2a1af30e179a2f704338f4f208dc
+      json: 9237bf5b87d93819544b62922d5006e3ee1a05cd680bf62e038f7a89106044b0
+      yaml: 7b4de395a1c2715da893307e058cf12b8533c4a28fd4c1ba5488e9df30067d3a
+  docx:ceradoc/spec/fixtures/docx/docx_rich_formatting.docx@hub:
+    layer: hub
+    format: docx
+    input: docx/hub/ceradoc/spec/fixtures/docx/docx_rich_formatting.docx.input
+    sealed:
+      json: docx/hub/ceradoc/spec/fixtures/docx/docx_rich_formatting.docx.json
+      yaml: docx/hub/ceradoc/spec/fixtures/docx/docx_rich_formatting.docx.yaml
+    sha256:
+      input: a40b1c18f0555ade85c666b06448e388bf558fa0e453f4e61f505204217fefd1
+      json: 0c740429dc1e8e7cff434b2374a07552e93d84f53692e655ef71ac00cacd3e79
+      yaml: 68cc2f8e54be4f2b31e8607d3c9bc459b751af71ba57c30619953414f82a0478
+  docx:ceradoc/spec/fixtures/docx/docx_styles.docx@hub:
+    layer: hub
+    format: docx
+    input: docx/hub/ceradoc/spec/fixtures/docx/docx_styles.docx.input
+    sealed:
+      json: docx/hub/ceradoc/spec/fixtures/docx/docx_styles.docx.json
+      yaml: docx/hub/ceradoc/spec/fixtures/docx/docx_styles.docx.yaml
+    sha256:
+      input: 768a7119642991f2e9ceebd200e8664ff5bfba5cec34c246ad8be25e19f50c05
+      json: 98a5bd14f2642fecc3ec71c162a0fd647ac622ea4a49338b707d01f2d738f4ed
+      yaml: c884ac8985110f5c63568417dff9fbd8091549ce535fe55ff850ed84e385567b
+  docx:ceradoc/spec/fixtures/docx/docx_table.docx@hub:
+    layer: hub
+    format: docx
+    input: docx/hub/ceradoc/spec/fixtures/docx/docx_table.docx.input
+    sealed:
+      json: docx/hub/ceradoc/spec/fixtures/docx/docx_table.docx.json
+      yaml: docx/hub/ceradoc/spec/fixtures/docx/docx_table.docx.yaml
+    sha256:
+      input: 58f287608be785603e1cf9195d7cf9f30b5fa13bfb0d9722bfba9bb354b1fe3f
+      json: a587357f5af3c04d2a0dc2eefa0654485aeb08a493bc86eeeceb57626def67d5
+      yaml: f3ca5e43c03eab1cb123b3e06db717d480df7ef8b154eeeb423436fa7a476b8a
+  docx:ceradoc/spec/fixtures/docx/docx_table_styled.docx@hub:
+    layer: hub
+    format: docx
+    input: docx/hub/ceradoc/spec/fixtures/docx/docx_table_styled.docx.input
+    sealed:
+      json: docx/hub/ceradoc/spec/fixtures/docx/docx_table_styled.docx.json
+      yaml: docx/hub/ceradoc/spec/fixtures/docx/docx_table_styled.docx.yaml
+    sha256:
+      input: 9e7f29e3a9ef6bd452a06fee32490cb96e60e7cfeff069993217a3ca3ce384bd
+      json: b1946e3c70e1763085f291b8de60c2817d61ebcc3a0ee9fca2b70fd7acc0ce40
+      yaml: abc3daf298a6b0a778bf0f920520b083365379063fbd4e3d342c01dcf9372dab
   html:edge/empty@hub:
     layer: hub
     format: html
@@ -9272,6 +9390,28 @@ entries:
       input: c858c90a02e6864b89a0603ea3a1be6f4ff882d6ffc5bd33f328387283202f52
       json: '09281251fed040a8d0c6dfb66d7af0a6ad90a009b9f2246e544fb8d5b2c3a2a1'
       yaml: fcc018ca1ffdc77ae1c729f0e4e9a47e994978f7df9aa6dc330dfdf9257b57b5
+  odt:ceradoc/spec/fixtures/odt/odt_rich.odt@hub:
+    layer: hub
+    format: odt
+    input: odt/hub/ceradoc/spec/fixtures/odt/odt_rich.odt.input
+    sealed:
+      json: odt/hub/ceradoc/spec/fixtures/odt/odt_rich.odt.json
+      yaml: odt/hub/ceradoc/spec/fixtures/odt/odt_rich.odt.yaml
+    sha256:
+      input: 8d64c89058526b11286dbf6a6fbf472977d082d30b73195110d1afe74b43537f
+      json: 42a75f729eb4f9af8908485589799a30a80990b10546e540a75e0c77887d2156
+      yaml: 48e78a45f5c3b17b5b5682d72891e4029ab69d083dba8aa1e41cfb0204ca38d9
+  odt:ceradoc/spec/fixtures/odt/odt_sample.odt@hub:
+    layer: hub
+    format: odt
+    input: odt/hub/ceradoc/spec/fixtures/odt/odt_sample.odt.input
+    sealed:
+      json: odt/hub/ceradoc/spec/fixtures/odt/odt_sample.odt.json
+      yaml: odt/hub/ceradoc/spec/fixtures/odt/odt_sample.odt.yaml
+    sha256:
+      input: d46c24392d031b85234e851813acbeb4bc5d3ddb295afbeb35c258b2f62832ab
+      json: 409099e15f27c1a34ea8f3da06267a721aad096de2fbb16e10ce04ab8c2111da
+      yaml: be728decd804b5bf841e5dabbff5068e65f05db4273eb25808a6d6ce04a90003
   rst:adversarial/directive-options@format-model:
     layer: format-model
     format: rst

@@ -57,6 +57,11 @@ module Ceradoc
       # filed defect), so its current output is sealed on purpose and the
       # round-trip gate does not apply. Retiring the entry is how a fix is
       # recorded — the case must then round-trip like any other.
+      #
+      # The round-trip gate is a text-format property: the binary container
+      # formats (ODT, DOCX) seal hub vectors but have no canonical text form
+      # (ODT has no writer; DOCX serializes an OPC package), so they are not
+      # in +Roundtrip::FORMATS+ and the Checker is not applied to them.
       def self.curated_cases(check_roundtrip: false)
         corpus = Corpus.cases
         downgrades = Vector::ExpectedDowngrades.load
@@ -67,6 +72,7 @@ module Ceradoc
         checker = Checker.new
         unstable = cases.filter_map do |kase|
           next if downgrades.include?(kase.id)
+          next unless Roundtrip::FORMATS.include?(kase.format)
 
           failure = checker.call(kase)
           "#{kase.id}: #{failure&.stage}" if failure
