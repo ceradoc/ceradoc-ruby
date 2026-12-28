@@ -226,6 +226,25 @@ module Ceradoc
           [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
            Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
         )
+        # The HTML lane surfaces (ceradoc/ceradoc-rs#31) compile out on
+        # Windows in the engine, so the cdylib exports are absent there.
+        unless /mswin|mingw/.match?(RbConfig::CONFIG['host_os'])
+          @engine_parse_html_to_core = ffi(
+            library, 'ceradoc_engine_parse_html_to_core',
+            [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+             Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+          )
+          @engine_core_to_html = ffi(
+            library, 'ceradoc_engine_core_to_html',
+            [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+             Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+          )
+        end
+        @engine_core_to_mirror = ffi(
+          library, 'ceradoc_engine_core_to_mirror',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
       end
 
       def register_engine(artifact_json)
@@ -320,6 +339,21 @@ module Ceradoc
 
       def engine_serialize_core_to_rst(handle, core_json)
         output(@engine_serialize_core_to_rst,
+               [handle, core_json, bytesize(core_json), out_len])
+      end
+
+      def engine_parse_html_to_core(handle, input)
+        output(@engine_parse_html_to_core,
+               [handle, input, bytesize(input), out_len])
+      end
+
+      def engine_core_to_html(handle, core_json)
+        output(@engine_core_to_html,
+               [handle, core_json, bytesize(core_json), out_len])
+      end
+
+      def engine_core_to_mirror(handle, core_json)
+        output(@engine_core_to_mirror,
                [handle, core_json, bytesize(core_json), out_len])
       end
 

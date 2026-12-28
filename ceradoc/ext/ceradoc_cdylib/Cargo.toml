@@ -14,3 +14,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ceradoc = { git = "https://github.com/ceradoc/ceradoc-rs", rev = "a3799a865a12ca98e6f907a726a6f9dbb7d40af6" }
+serde_json = "1.0"

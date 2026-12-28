@@ -182,10 +182,7 @@ fn ruby_to_adoc(artifact_json: String, input: String) -> Result<String, Error> {
     .map_err(runtime_error)
 }
 
-fn ruby_engine_serialize_core_to_adoc(
-    handle: u64,
-    core_json: String,
-) -> Result<String, Error> {
+fn ruby_engine_serialize_core_to_adoc(handle: u64, core_json: String) -> Result<String, Error> {
     with_engine(handle, move |engine| {
         let core: Value =
             serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
@@ -204,17 +201,17 @@ fn ruby_serialize_core_to_adoc(artifact_json: String, core_json: String) -> Resu
     .map_err(runtime_error)
 }
 
-fn ruby_engine_convert_asciidoc_to_markdown(
-    handle: u64,
-    input: String,
-) -> Result<String, Error> {
+fn ruby_engine_convert_asciidoc_to_markdown(handle: u64, input: String) -> Result<String, Error> {
     with_engine(handle, move |engine| {
         engine.convert_asciidoc_to_markdown(&input)
     })
     .map_err(runtime_error)
 }
 
-fn ruby_convert_asciidoc_to_markdown(artifact_json: String, input: String) -> Result<String, Error> {
+fn ruby_convert_asciidoc_to_markdown(
+    artifact_json: String,
+    input: String,
+) -> Result<String, Error> {
     without_gvl(move || {
         let engine = Engine::new(&artifact_json)?;
         engine.convert_asciidoc_to_markdown(&input)
@@ -230,11 +227,7 @@ fn ruby_engine_parse_shape(handle: u64, entry: String, input: String) -> Result<
     .map_err(runtime_error)
 }
 
-fn ruby_parse_shape(
-    artifact_json: String,
-    entry: String,
-    input: String,
-) -> Result<String, Error> {
+fn ruby_parse_shape(artifact_json: String, entry: String, input: String) -> Result<String, Error> {
     without_gvl(move || {
         let value = ceradoc::parse_shape(&artifact_json, &entry, &input)?;
         json_text(&value)
@@ -255,8 +248,7 @@ fn ruby_compile_artifact(source: String, bindings_json: Option<String>) -> Resul
     without_gvl(move || {
         let bindings = match bindings_json.as_deref() {
             Some(text) => Some(
-                serde_json::from_str::<Value>(text)
-                    .map_err(|e| format!("bindings json: {e}"))?,
+                serde_json::from_str::<Value>(text).map_err(|e| format!("bindings json: {e}"))?,
             ),
             None => None,
         };
@@ -294,8 +286,8 @@ fn ruby_md_to_core(format_model_json: String) -> Result<String, Error> {
 
 fn ruby_md_from_core(core_json: String) -> Result<String, Error> {
     without_gvl(move || {
-        let core: Value = serde_json::from_str(&core_json)
-            .map_err(|e| format!("core json: {e}"))?;
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
         let value = ceradoc::md_from_core(&core)?;
         json_text(&value)
     })
@@ -314,8 +306,8 @@ fn ruby_adoc_to_core(format_model_json: String) -> Result<String, Error> {
 
 fn ruby_adoc_from_core(core_json: String) -> Result<String, Error> {
     without_gvl(move || {
-        let core: Value = serde_json::from_str(&core_json)
-            .map_err(|e| format!("core json: {e}"))?;
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
         let value = ceradoc::adoc_serialize::from_core_model(&core)?;
         json_text(&value)
     })
@@ -360,8 +352,8 @@ fn ruby_selagraph_to_core(format_model_json: String) -> Result<String, Error> {
 
 fn ruby_selagraph_from_core(core_json: String) -> Result<String, Error> {
     without_gvl(move || {
-        let core: Value = serde_json::from_str(&core_json)
-            .map_err(|e| format!("core json: {e}"))?;
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
         let value = ceradoc::selagraph_from_core(&core)?;
         json_text(&value)
     })
@@ -390,10 +382,7 @@ fn ruby_engine_to_latex(handle: u64, input: String) -> Result<String, Error> {
     with_engine(handle, move |engine| engine.to_latex(&input)).map_err(runtime_error)
 }
 
-fn ruby_engine_serialize_core_to_latex(
-    handle: u64,
-    core_json: String,
-) -> Result<String, Error> {
+fn ruby_engine_serialize_core_to_latex(handle: u64, core_json: String) -> Result<String, Error> {
     with_engine(handle, move |engine| {
         let core: Value =
             serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
@@ -414,8 +403,8 @@ fn ruby_latex_to_core(format_model_json: String) -> Result<String, Error> {
 
 fn ruby_latex_from_core(core_json: String) -> Result<String, Error> {
     without_gvl(move || {
-        let core: Value = serde_json::from_str(&core_json)
-            .map_err(|e| format!("core json: {e}"))?;
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
         let value = ceradoc::latex_from_core(&core)?;
         json_text(&value)
     })
@@ -521,8 +510,8 @@ fn ruby_engine_core_to_mirror(handle: u64, core_json: String) -> Result<String, 
 
 fn ruby_needs_provides(core_json: String) -> Result<String, Error> {
     without_gvl(move || {
-        let core: Value = serde_json::from_str(&core_json)
-            .map_err(|e| format!("core json: {e}"))?;
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
         json_text(&ceradoc::needs_provides::needs_provides(&core))
     })
     .map_err(runtime_error)
@@ -530,8 +519,8 @@ fn ruby_needs_provides(core_json: String) -> Result<String, Error> {
 
 fn ruby_node_needs_provides(node_json: String) -> Result<String, Error> {
     without_gvl(move || {
-        let node: Value = serde_json::from_str(&node_json)
-            .map_err(|e| format!("node json: {e}"))?;
+        let node: Value =
+            serde_json::from_str(&node_json).map_err(|e| format!("node json: {e}"))?;
         json_text(&ceradoc::needs_provides::node_needs_provides(&node))
     })
     .map_err(runtime_error)
@@ -560,10 +549,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
         function!(ruby_engine_parse_to_core_rich, 2),
     )?;
     module.define_module_function("parse_to_core", function!(ruby_parse_to_core, 2))?;
-    module.define_module_function(
-        "engine_parse_shape",
-        function!(ruby_engine_parse_shape, 3),
-    )?;
+    module.define_module_function("engine_parse_shape", function!(ruby_engine_parse_shape, 3))?;
     module.define_module_function("engine_inflate", function!(ruby_engine_inflate, 2))?;
     module.define_module_function("engine_to_adoc", function!(ruby_engine_to_adoc, 2))?;
     module.define_module_function("to_adoc", function!(ruby_to_adoc, 2))?;
@@ -605,10 +591,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
         "engine_serialize_core_to_selagraph",
         function!(ruby_engine_serialize_core_to_selagraph, 2),
     )?;
-    module.define_module_function(
-        "selagraph_to_core",
-        function!(ruby_selagraph_to_core, 1),
-    )?;
+    module.define_module_function("selagraph_to_core", function!(ruby_selagraph_to_core, 1))?;
     module.define_module_function(
         "selagraph_from_core",
         function!(ruby_selagraph_from_core, 1),

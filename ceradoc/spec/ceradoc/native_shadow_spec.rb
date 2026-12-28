@@ -75,6 +75,10 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
   # step with the manifest by the reach example below.
   compared_lanes = %w[format-model/asciidoc hub/asciidoc format-model/markdown hub/markdown]
 
+  # The engine compiles the HTML layer out on Windows, so the HTML hub lane
+  # and the HTML-sourced Mirror vectors cannot be compared natively there.
+  windows_host = Gem.win_platform?
+
   # The sealed hub vectors whose table cells hold a bullet list
   # (ceradoc/ceradoc-ruby#704): both lanes refuse them with the MDTBL001
   # policy error, so they are the entries retired from
@@ -716,30 +720,36 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
     if native_layer.call('html', 'hub')
       compared_lanes << 'hub/html'
 
-      it 'matches every sealed html hub vector' do
-        files = vector_files(html_hub_root)
-        expect(files.size).to be >= 1
-
-        with_engine(artifact) do |engine|
-          failures = files.filter_map do |json_path|
-            rel = vector_rel(json_path, html_hub_root)
-            input = File.read(json_path.sub(/\.json\z/, '.input'))
-            expected = JSON.parse(File.read(json_path))
-            actual = JSON.parse(engine.parse_html_to_core(input))
-            "#{rel} at #{first_json_difference(actual, expected)}" unless actual == expected
-          end
-
-          expect(failures).to be_empty, failures.first(5).join("\n")
+      if windows_host
+        it 'skips the html hub lane on Windows' do
+          skip 'the engine compiles the HTML layer out on Windows'
         end
-      end
+      else
+        it 'matches every sealed html hub vector' do
+          files = vector_files(html_hub_root)
+          expect(files.size).to be >= 1
 
-      it 'serializes the sealed html hub CoreModel to HTML through the moxml lane' do
-        files = vector_files(html_hub_root)
+          with_engine(artifact) do |engine|
+            failures = files.filter_map do |json_path|
+              rel = vector_rel(json_path, html_hub_root)
+              input = File.read(json_path.sub(/\.json\z/, '.input'))
+              expected = JSON.parse(File.read(json_path))
+              actual = JSON.parse(engine.parse_html_to_core(input))
+              "#{rel} at #{first_json_difference(actual, expected)}" unless actual == expected
+            end
 
-        with_engine(artifact) do |engine|
-          files.each do |json_path|
-            html = engine.core_to_html(File.read(json_path))
-            expect(html).to include('<html').or include('<p>')
+            expect(failures).to be_empty, failures.first(5).join("\n")
+          end
+        end
+
+        it 'serializes the sealed html hub CoreModel to HTML through the moxml lane' do
+          files = vector_files(html_hub_root)
+
+          with_engine(artifact) do |engine|
+            files.each do |json_path|
+              html = engine.core_to_html(File.read(json_path))
+              expect(html).to include('<html').or include('<p>')
+            end
           end
         end
       end
@@ -768,6 +778,14 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
       end
 
       compared_lanes << "mirror/#{format}"
+
+      if format == 'html' && windows_host
+        it 'skips the html mirror lane on Windows' do
+          skip 'the engine compiles the HTML layer out on Windows'
+        end
+
+        next
+      end
 
       it "matches every sealed #{format} mirror vector" do
         files = vector_files(mirror_root)
