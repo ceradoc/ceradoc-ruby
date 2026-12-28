@@ -34,7 +34,8 @@ serialization produced at seal time.
 |`format-model`
 |The grammar's own output model, before the transform to CoreModel —
 `Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,
-`Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`
+`Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`,
+`Ceradoc::Cham.parse`
 (HTML has no format-model layer)
 
 |`mirror`
@@ -66,12 +67,12 @@ roundtrip/vectors/
   <format>/<layer>/<case>.yaml     sealed serialization
 ----
 
-Six format trees, one per sealed format: `asciidoc/`, `html/`, `latex/`,
-`markdown/`, `rst/` and `selagraph/`. The five carrier syntaxes carry a `hub/`
-and a `format-model/` sub-tree; `html/` carries a `hub/` sub-tree only (HTML
-has no PARG artifact lane). The formats that seal Mirror vectors —
-`asciidoc/`, `markdown/` and `html/` — also carry a `mirror/` sub-tree. The
-corpus each tree is sealed from is `roundtrip/corpus.yml` (fixture files)
+Seven format trees, one per sealed format: `asciidoc/`, `cham/`, `html/`,
+`latex/`, `markdown/`, `rst/` and `selagraph/`. The six carrier syntaxes
+carry a `hub/` and a `format-model/` sub-tree; `html/` carries a `hub/`
+sub-tree only (HTML has no PARG artifact lane). The formats that seal Mirror
+vectors — `asciidoc/`, `markdown/` and `html/` — also carry a `mirror/`
+sub-tree. The corpus each tree is sealed from is `roundtrip/corpus.yml` (fixture files)
 plus the generated edge cases (`Ceradoc::Roundtrip::EdgeCases`) and the
 adversarial cases (`Ceradoc::Roundtrip::Vector::Adversarial`).
 
@@ -88,6 +89,11 @@ a per-format switch would either over-claim the hub lane or understate the
 parse lane. A third, serializer-only layer — `mirror` — records the
 engine's CoreModel → Mirror projection: there is no Mirror parse lane, and
 the key is stated only for the formats that seal Mirror vectors.
+
+OSCAL is serializer-only: it has no parse lane and seals no corpus vectors.
+The manifest still records its reach honestly as `oscal: { parse: false, hub:
+true }`, and the shared OSCAL fixture in `native_shadow_spec.rb` proves the
+engine's CoreModel to OSCAL serializer.
 
 // BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake roundtrip:vectors:reach` — do not edit)
 
@@ -113,6 +119,13 @@ the key is stated only for the formats that seal Mirror vectors.
 `html/hub`: covered (native lane; 6 vectors) +
 `html/mirror`: covered (native lane; 5 vectors)
 
+|CHAM
+|✓
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`cham/format-model`: covered (native lane; 19 vectors) +
+`cham/hub`: covered (native lane; 19 vectors)
+
 |LaTeX
 |✓
 |✓
@@ -129,6 +142,13 @@ the key is stated only for the formats that seal Mirror vectors.
 `markdown/format-model`: covered (native lane; 250 vectors) +
 `markdown/hub`: covered (native lane; 250 vectors) +
 `markdown/mirror`: covered (native lane; 13 vectors)
+
+|OSCAL
+|—
+|✓
+|Serializer-only lane: the engine serializes the CoreModel hub to OSCAL catalog output (no parse lane). Proven by the shared OSCAL fixture in the shadow lane, not by corpus vectors. +
+`oscal/format-model`: not covered (no native lane; 0 vectors) +
+`oscal/hub`: covered (native lane; 0 vectors)
 
 |RST
 |✓
@@ -149,20 +169,23 @@ the key is stated only for the formats that seal Mirror vectors.
 |===
 // END native reach
 
-Every carrier syntax reaches its layers: the five carrier syntaxes carry a
+Every carrier syntax reaches its layers: all six carrier syntaxes carry a
 `model_bindings` table and the engine carries their CoreModel transform and
-serializer (ceradoc-rs#40/#675 for the parse lanes, #41/#42 for the hub
+serializer (ceradoc-rs#40/#675 for the parse lanes, #41/#42/#58 for the hub
 lanes); HTML has a hub lane only — it parses through moxml-rs + leptris-rs
 rather than a PARG artifact, so it has no format-model layer — and the
 engine carries the CoreModel → Mirror serializer for the three formats that
-seal Mirror vectors (ceradoc-rs#31). A layer marked — would have **one**
-implementation, so there would be no second runtime to agree with: its
-vectors would be a regression net — "the Ruby lane still produces these
-bytes" — and must never be read as "native agrees with Ruby". A mark is a
-statement about this repository's engine pin, not about the engine's source
-tree: a lane the engine carries but the pin predates is reported as not
-covered until the pin and the Ruby shadow lane land (as RST's hub lane was
-between ceradoc-rs#42 and ceradoc-ruby#695).
+seal Mirror vectors (ceradoc-rs#31). OSCAL is serializer-only — it has no
+parse lane and seals no vectors, so its reach is stated as `parse: false`,
+`hub: true` and proved by the shared OSCAL fixture in
+`native_shadow_spec.rb`. A layer marked — would have **one** implementation,
+so there would be no second runtime to agree with: its vectors would be a
+regression net — "the Ruby lane still produces these bytes" — and must never
+be read as "native agrees with Ruby". A mark is a statement about this
+repository's engine pin, not about the engine's source tree: a lane the
+engine carries but the pin predates is reported as not covered until the pin
+and the Ruby shadow lane land (as RST's hub lane was between ceradoc-rs#42
+and ceradoc-ruby#695).
 
 The manifest records reach as `native_reach` (a `parse` and a `hub` flag
 per format, plus a `mirror` flag for the formats that seal Mirror vectors),

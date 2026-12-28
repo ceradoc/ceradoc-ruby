@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        format: [adoc, markdown, latex, rst, selagraph]
+        format: [adoc, cham, markdown, latex, rst, selagraph]
     runs-on: ubuntu-latest
 
     steps:

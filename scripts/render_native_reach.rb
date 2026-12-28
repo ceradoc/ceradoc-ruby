@@ -31,11 +31,22 @@ module RenderNativeReach
 
   FORMAT_LABELS = {
     'asciidoc' => 'AsciiDoc',
+    'cham' => 'CHAM',
     'html' => 'HTML',
     'latex' => 'LaTeX',
     'markdown' => 'Markdown',
+    'oscal' => 'OSCAL',
     'rst' => 'RST',
     'selagraph' => 'Selagraph'
+  }.freeze
+
+  # Formats with no parse lane at all: their row is not a (parse, hub)
+  # pair of parse lanes, so the generic "what it proves" sentence would
+  # misdescribe them.
+  SERIALIZER_ONLY = {
+    'oscal' => 'Serializer-only lane: the engine serializes the CoreModel hub to OSCAL ' \
+               'catalog output (no parse lane). Proven by the shared OSCAL fixture in the ' \
+               'shadow lane, not by corpus vectors.'
   }.freeze
 
   BEGIN_MARK = '// BEGIN native reach (generated from roundtrip/vectors/manifest.yml'
@@ -66,8 +77,9 @@ module RenderNativeReach
       parse = layers.fetch('parse')
       hub = layers.fetch('hub')
       mirror = layers.fetch('mirror', false)
-      proven_parts = [WHAT_IT_PROVES.fetch([parse, hub])]
-      proven_parts[0] += MIRROR_TEXT if mirror
+      statement = SERIALIZER_ONLY.fetch(format, WHAT_IT_PROVES.fetch([parse, hub]))
+      statement += MIRROR_TEXT if mirror
+      proven_parts = [statement]
       proven_parts << coverage_line(format, 'parse', parse, counts)
       proven_parts << coverage_line(format, 'hub', hub, counts)
       proven_parts << coverage_line(format, 'mirror', mirror, counts) if layers.key?('mirror') && counts.fetch("mirror/#{format}", 0).positive?

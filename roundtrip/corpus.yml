@@ -2,7 +2,10 @@
 # Set CERADOC_ROUNDTRIP_EXTRA to a directory to add an external corpus
 # (e.g. mn-samples, plateau): *.adoc are checked as asciidoc, *.md and
 # *.markdown as markdown, *.tex as latex, *.rst as rst, *.sel as selagraph,
-# *.html and *.htm as html.
+# *.html and *.htm as html, *.cham and *.cham.adoc as cham.
+cham:
+  - 'ceradoc/spec/fixtures/cham/**/*.cham'
+  - 'ceradoc/spec/fixtures/cham/**/*.cham.adoc'
 asciidoc:
   - 'README*.adoc'
   - 'roundtrip/corpus/**/*.adoc'

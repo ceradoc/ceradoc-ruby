@@ -162,6 +162,24 @@ module Ceradoc
         @serialize_rst_model = ffi(library, 'ceradoc_serialize_rst_model',
                                    [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
                                     Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
+        @cham_to_core = ffi(library, 'ceradoc_cham_to_core',
+                            [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+                             Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
+        @cham_from_core = ffi(library, 'ceradoc_cham_from_core',
+                              [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+                               Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
+        @serialize_cham_model = ffi(library, 'ceradoc_serialize_cham_model',
+                                    [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+                                     Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
+        @oscal_from_core = ffi(library, 'ceradoc_oscal_from_core',
+                               [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+                                Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
+        @core_to_oscal = ffi(library, 'ceradoc_core_to_oscal',
+                             [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+                              Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+                              Fiddle::TYPE_INT, Fiddle::TYPE_VOIDP,
+                              Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP],
+                             Fiddle::TYPE_VOIDP)
         @needs_provides = ffi(library, 'ceradoc_needs_provides',
                               [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
                                Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP)
@@ -242,6 +260,23 @@ module Ceradoc
         end
         @engine_core_to_mirror = ffi(
           library, 'ceradoc_engine_core_to_mirror',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        # The CHAM lane's engine surface (ceradoc/ceradoc-rs#31), same
+        # contract as the Selagraph, LaTeX and RST ones above.
+        @engine_parse_cham_to_core = ffi(
+          library, 'ceradoc_engine_parse_cham_to_core',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @engine_to_cham = ffi(
+          library, 'ceradoc_engine_to_cham',
+          [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
+           Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @engine_serialize_core_to_cham = ffi(
+          library, 'ceradoc_engine_serialize_core_to_cham',
           [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
            Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
         )
@@ -357,6 +392,20 @@ module Ceradoc
                [handle, core_json, bytesize(core_json), out_len])
       end
 
+      def engine_parse_cham_to_core(handle, input)
+        output(@engine_parse_cham_to_core,
+               [handle, input, bytesize(input), out_len])
+      end
+
+      def engine_to_cham(handle, input)
+        output(@engine_to_cham, [handle, input, bytesize(input), out_len])
+      end
+
+      def engine_serialize_core_to_cham(handle, core_json)
+        output(@engine_serialize_core_to_cham,
+               [handle, core_json, bytesize(core_json), out_len])
+      end
+
       def parse_document(artifact_json, input)
         with_engine(artifact_json) { |handle| engine_parse_document(handle, input) }
       end
@@ -448,6 +497,33 @@ module Ceradoc
       def serialize_rst_model(format_model_json)
         output(@serialize_rst_model,
                [format_model_json, bytesize(format_model_json), out_len])
+      end
+
+      def cham_to_core(format_model_json)
+        output(@cham_to_core,
+               [format_model_json, bytesize(format_model_json), out_len])
+      end
+
+      def cham_from_core(core_json)
+        output(@cham_from_core, [core_json, bytesize(core_json), out_len])
+      end
+
+      def serialize_cham_model(format_model_json)
+        output(@serialize_cham_model,
+               [format_model_json, bytesize(format_model_json), out_len])
+      end
+
+      def oscal_from_core(core_json)
+        output(@oscal_from_core, [core_json, bytesize(core_json), out_len])
+      end
+
+      def core_to_oscal(core_json, format, pretty, uuid)
+        uuid = uuid.to_s
+        output(@core_to_oscal,
+               [core_json, bytesize(core_json),
+                format, bytesize(format),
+                pretty ? 1 : 0,
+                uuid, bytesize(uuid), out_len])
       end
 
       def needs_provides(core_json)
@@ -728,6 +804,29 @@ module Ceradoc
         extension!.serialize_rst_model(format_model_json)
       end
 
+      # The CHAM hub surface (ceradoc/ceradoc-rs#31).
+      def cham_to_core(format_model_json)
+        extension!.cham_to_core(format_model_json)
+      end
+
+      def cham_from_core(core_json)
+        extension!.cham_from_core(core_json)
+      end
+
+      def serialize_cham_model(format_model_json)
+        extension!.serialize_cham_model(format_model_json)
+      end
+
+      # The OSCAL serializer surface (ceradoc/ceradoc-rs#58).
+      def oscal_from_core(core_json)
+        extension!.oscal_from_core(core_json)
+      end
+
+      def core_to_oscal(core_json, format = 'yaml', pretty: true, uuid: nil)
+        extension!.core_to_oscal(core_json, format.to_s, pretty ? true : false,
+                                 uuid.to_s)
+      end
+
       def adoc_to_core_model(format_model)
         json = format_model.is_a?(String) ? format_model : format_model.to_json
         Materializer.from_json('core', adoc_to_core(json))
@@ -918,6 +1017,19 @@ module Ceradoc
       # is no Mirror parse lane.
       def core_to_mirror(core_json)
         @extension.engine_core_to_mirror(open_handle!, core_json)
+      end
+
+      # The CHAM lane's hub surface (ceradoc/ceradoc-rs#31).
+      def parse_cham_to_core(input)
+        @extension.engine_parse_cham_to_core(open_handle!, input)
+      end
+
+      def to_cham(input)
+        @extension.engine_to_cham(open_handle!, input)
+      end
+
+      def serialize_core_to_cham(core_json)
+        @extension.engine_serialize_core_to_cham(open_handle!, core_json)
       end
 
       def parse_shape(entry, input)

@@ -102,12 +102,13 @@ module Ceradoc
         end
       end
 
-      def preserve_omitted_defaults(model, raw)
+      def preserve_omitted_defaults(model, raw, wire_maps = {})
         return unless model.is_a?(Lutaml::Model::Serializable)
 
         raw_hash = raw.is_a?(Hash) ? raw : {}
+        wires = wire_maps[model.class] ||= wire_names(model.class)
         model.class.attributes.each_key do |name|
-          key = name.to_s
+          key = wires.fetch(name.to_s, name.to_s)
           unless raw_hash.key?(key)
             model.using_default_for(name)
             next
@@ -117,12 +118,31 @@ module Ceradoc
           raw_value = raw_hash[key]
           if value.is_a?(Array)
             value.each_with_index do |item, index|
-              preserve_omitted_defaults(item, raw_value[index])
+              preserve_omitted_defaults(item, raw_value[index], wire_maps)
             end
           elsif value.is_a?(Lutaml::Model::Serializable)
-            preserve_omitted_defaults(value, raw_value)
+            preserve_omitted_defaults(value, raw_value, wire_maps)
           end
         end
+      end
+
+      # Attribute name -> wire key for models whose key_value mapping
+      # renames an attribute (CHAM's title-en, eraCode, textRef, ...).
+      # Derived from the generated JSON mapping; other layers map
+      # one-to-one and return an empty map.
+      def wire_names(klass)
+        mapping = klass.mappings[:json]
+        return {} unless mapping
+
+        rules = mapping.mappings
+        rules = rules.values.flatten if rules.is_a?(Hash)
+        rules.each_with_object({}) do |rule, out|
+          attr = rule.to.to_s
+          wire = rule.name.to_s
+          out[attr] = wire if wire != attr
+        end
+      rescue StandardError
+        {}
       end
     end
   end

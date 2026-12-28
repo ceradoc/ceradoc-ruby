@@ -508,6 +508,85 @@ fn ruby_engine_core_to_mirror(handle: u64, core_json: String) -> Result<String, 
     .map_err(runtime_error)
 }
 
+/// The CHAM lane's engine surfaces (ceradoc/ceradoc-rs#31), same
+/// handle-in/string-out contract as the other hub lanes.
+fn ruby_engine_parse_cham_to_core(handle: u64, input: String) -> Result<String, Error> {
+    with_engine(handle, move |engine| {
+        let value = engine.parse_cham_to_core(&input)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_engine_to_cham(handle: u64, input: String) -> Result<String, Error> {
+    with_engine(handle, move |engine| engine.to_cham(&input)).map_err(runtime_error)
+}
+
+fn ruby_engine_serialize_core_to_cham(handle: u64, core_json: String) -> Result<String, Error> {
+    with_engine(handle, move |engine| {
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
+        engine.serialize_core_to_cham(&core)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_cham_to_core(format_model_json: String) -> Result<String, Error> {
+    without_gvl(move || {
+        let format_model: Value = serde_json::from_str(&format_model_json)
+            .map_err(|e| format!("format model json: {e}"))?;
+        let value = ceradoc::cham_to_core(&format_model)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_cham_from_core(core_json: String) -> Result<String, Error> {
+    without_gvl(move || {
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
+        let value = ceradoc::cham_from_core(&core)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_serialize_cham_model(format_model_json: String) -> Result<String, Error> {
+    without_gvl(move || {
+        let format_model: Value = serde_json::from_str(&format_model_json)
+            .map_err(|e| format!("format model json: {e}"))?;
+        ceradoc::serialize_cham_model(&format_model)
+    })
+    .map_err(runtime_error)
+}
+
+/// The OSCAL serializer surface (ceradoc/ceradoc-rs#58): a CoreModel hub
+/// projects to the OSCAL catalog model, and serializes to YAML/JSON/XML.
+fn ruby_oscal_from_core(core_json: String) -> Result<String, Error> {
+    without_gvl(move || {
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
+        let value = ceradoc::oscal_from_core(&core)?;
+        json_text(&value)
+    })
+    .map_err(runtime_error)
+}
+
+fn ruby_core_to_oscal(
+    core_json: String,
+    format: String,
+    pretty: bool,
+    uuid: String,
+) -> Result<String, Error> {
+    without_gvl(move || {
+        let core: Value =
+            serde_json::from_str(&core_json).map_err(|e| format!("core json: {e}"))?;
+        let uuid = if uuid.is_empty() { None } else { Some(uuid.as_str()) };
+        ceradoc::core_to_oscal(&core, &format, pretty, uuid)
+    })
+    .map_err(runtime_error)
+}
+
 fn ruby_needs_provides(core_json: String) -> Result<String, Error> {
     without_gvl(move || {
         let core: Value =
@@ -644,6 +723,23 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
         "engine_core_to_mirror",
         function!(ruby_engine_core_to_mirror, 2),
     )?;
+    module.define_module_function(
+        "engine_parse_cham_to_core",
+        function!(ruby_engine_parse_cham_to_core, 2),
+    )?;
+    module.define_module_function("engine_to_cham", function!(ruby_engine_to_cham, 2))?;
+    module.define_module_function(
+        "engine_serialize_core_to_cham",
+        function!(ruby_engine_serialize_core_to_cham, 2),
+    )?;
+    module.define_module_function("cham_to_core", function!(ruby_cham_to_core, 1))?;
+    module.define_module_function("cham_from_core", function!(ruby_cham_from_core, 1))?;
+    module.define_module_function(
+        "serialize_cham_model",
+        function!(ruby_serialize_cham_model, 1),
+    )?;
+    module.define_module_function("oscal_from_core", function!(ruby_oscal_from_core, 1))?;
+    module.define_module_function("core_to_oscal", function!(ruby_core_to_oscal, 4))?;
     module.define_module_function("needs_provides", function!(ruby_needs_provides, 1))?;
     module.define_module_function(
         "node_needs_provides",
