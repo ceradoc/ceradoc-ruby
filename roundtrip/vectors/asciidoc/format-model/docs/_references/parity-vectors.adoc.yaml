@@ -1246,7 +1246,7 @@ sections:
           - model: TextElement
             source_line: 3
             content:
-            - ": covered (native lane; 5 vectors)"
+            - ": covered (native lane; 6 vectors)"
             line_break: ''
           - model: Inline::HardLineBreak
             source_line: 3

@@ -712,7 +712,7 @@ children:
           content: html/hub
           constraint: constrained
         - type: TextContent
-          text: ": covered (native lane; 5 vectors)"
+          text: ": covered (native lane; 6 vectors)"
         - type: HardLineBreakElement
           children: []
           content: ''
@@ -726,7 +726,7 @@ children:
         content: 'Cross-runtime parity for the hub layer only; there is no format-model
           lane for it. The mirror layer compares the engine''s CoreModel -> Mirror
           serializer with the Ruby lane.html/format-model: not covered (no native
-          lane; 0 vectors)html/hub: covered (native lane; 5 vectors)html/mirror: covered
+          lane; 0 vectors)html/hub: covered (native lane; 6 vectors)html/mirror: covered
           (native lane; 5 vectors)'
         header: false
       header: false

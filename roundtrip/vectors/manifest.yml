@@ -36,7 +36,7 @@ counts:
   format-model/rst: 38
   format-model/selagraph: 28
   hub/asciidoc: 124
-  hub/html: 5
+  hub/html: 6
   hub/latex: 27
   hub/markdown: 250
   hub/rst: 38
@@ -44,7 +44,7 @@ counts:
   mirror/asciidoc: 12
   mirror/html: 5
   mirror/markdown: 13
-  total: 969
+  total: 970
 entries:
   asciidoc:README.Docker.adoc@format-model:
     layer: format-model
@@ -1000,9 +1000,9 @@ entries:
       json: asciidoc/format-model/docs/_references/parity-vectors.adoc.json
       yaml: asciidoc/format-model/docs/_references/parity-vectors.adoc.yaml
     sha256:
-      input: b708491c429e36cf6b9871f226f2d9fdfc56add1b55ce08630e42dfa88d4accc
-      json: 69238049c3d77a899eba5843426180e2821aaff7265e5aecef20cfd9beee9c51
-      yaml: 8f5e3289514e8e97b4bcd0bf47e43ae81c644b565df6ef9f68237372b3c1f447
+      input: 6396ce12837ebb363f297d256c4a9a501825f19eacbe51957cdf3abe7b1adff4
+      json: e6d88aa652023ad98219131a662c7819fa94b0a2475b0223d5591cfcb667eb94
+      yaml: 1f6d2e78b4927ad41a7e77d36c050619efa53217638b7a76ba2fc3fc2f28c8e2
   asciidoc:docs/_references/parity-vectors.adoc@hub:
     layer: hub
     format: asciidoc
@@ -1011,9 +1011,9 @@ entries:
       json: asciidoc/hub/docs/_references/parity-vectors.adoc.json
       yaml: asciidoc/hub/docs/_references/parity-vectors.adoc.yaml
     sha256:
-      input: b708491c429e36cf6b9871f226f2d9fdfc56add1b55ce08630e42dfa88d4accc
-      json: c83a7c751c9e7dc64371f9243ca627da831761ce8865599a0d56aeb0f0713194
-      yaml: 9e827ad88786809b0d4d4c1b848e9bf1a7646614124d047771ec810d311d39bc
+      input: 6396ce12837ebb363f297d256c4a9a501825f19eacbe51957cdf3abe7b1adff4
+      json: 63d319be9f1be722f32f6a10c281d7e9d19eaf4859791a6f4e26249aaeca37c9
+      yaml: 293c1562ca0fe13b9e77976e940b5617294790625239920fb33525049ede0bf6
   asciidoc:docs/_references/performance.adoc@format-model:
     layer: format-model
     format: asciidoc
@@ -2906,6 +2906,17 @@ entries:
       input: c31fc69b609d48085f99d73edb07684685753950dae30aaa32a25cf3f3c20c84
       json: 393aa88c93d81483d39ddf3547b979039006333fd749581d7f7420aa389a5c6d
       yaml: '070875c1f68ec200eb388f1095fd4e85ee21df722b28b58da10455748c39041c'
+  html:edge/empty@hub:
+    layer: hub
+    format: html
+    input: html/hub/edge/empty.input
+    sealed:
+      json: html/hub/edge/empty.json
+      yaml: html/hub/edge/empty.yaml
+    sha256:
+      input: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      json: 3a263f78094362b75642b73992e7525412d24082be1f4960a8e79dab8a8b3852
+      yaml: 1360f54c8b527386ed8bbbc96b8fc6577e2d3d157936725e169b978d3b2da2fd
   html:roundtrip/corpus/html/blockquote.html@hub:
     layer: hub
     format: html

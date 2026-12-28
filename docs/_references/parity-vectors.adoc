@@ -110,7 +110,7 @@ the key is stated only for the formats that seal Mirror vectors.
 |✓
 |Cross-runtime parity for the hub layer only; there is no format-model lane for it. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +
 `html/format-model`: not covered (no native lane; 0 vectors) +
-`html/hub`: covered (native lane; 5 vectors) +
+`html/hub`: covered (native lane; 6 vectors) +
 `html/mirror`: covered (native lane; 5 vectors)
 
 |LaTeX
