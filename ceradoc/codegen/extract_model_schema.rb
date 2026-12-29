@@ -18,8 +18,36 @@ Ceradoc.const_get(:Markdown)
 Ceradoc.const_get(:Latex)
 Ceradoc.const_get(:Selagraph)
 Ceradoc.const_get(:Rst)
+Ceradoc.const_get(:Cham)
 
 module CeradocCodegen
+  def self.cham_registry
+    Ceradoc::Cham::Model.constants(false).sort.each_with_object({}) do |name, out|
+      klass = Ceradoc::Cham::Model.const_get(name)
+      next unless klass.is_a?(Class) && klass < Ceradoc::Cham::Model::Base
+      next if klass == Ceradoc::Cham::Model::Base
+
+      out[name.to_s] = klass
+    end
+  end
+
+  # The wire names a CHAM model's key_value mapping renames (the attribute
+  # name when the mapping agrees with it).
+  def self.cham_wire_names(klass)
+    mapping = klass.mappings[:json]
+    return {} unless mapping
+
+    rules = mapping.mappings
+    rules = rules.values.flatten if rules.is_a?(Hash)
+    rules.each_with_object({}) do |rule, out|
+      attr = rule.to.to_s
+      wire = rule.name.to_s
+      out[attr] = wire if wire != attr
+    end
+  rescue StandardError
+    {}
+  end
+
   SCALARS = {
     'Lutaml::Model::Type::String' => 'string',
     'Lutaml::Model::Type::Integer' => 'integer',
@@ -102,6 +130,20 @@ module CeradocCodegen
         Object.const_get(n)
       end,
       poly_marker: ->(attr, _klass) { attr.polymorphic? }
+    },
+    # CHAM carries no wire discriminator (wire_key/discriminator_attr are
+    # nil): every payload loads as the Document root. Its lutaml key_value
+    # mappings rename a few attributes (title-en, eraCode, textRef, ...),
+    # which the wire records as `wire_name`.
+    {
+      id: 'cham',
+      wire_key: nil,
+      discriminator_attr: nil,
+      prefix: 'Cham',
+      root: 'Document',
+      registry: cham_registry,
+      poly_marker: ->(attr, _klass) { attr.polymorphic? },
+      wire_names: ->(klass) { cham_wire_names(klass) }
     }
   ].freeze
 
@@ -114,7 +156,7 @@ module CeradocCodegen
         {
           'id' => layer[:id],
           'wire_key' => layer[:wire_key],
-          'discriminator_attr' => layer[:discriminator_attr].to_s,
+          'discriminator_attr' => layer[:discriminator_attr]&.to_s,
           'prefix' => layer[:prefix],
           'root' => layer[:root],
           'classes' => collect_layer(layer),
@@ -132,7 +174,8 @@ module CeradocCodegen
 
       klass = layer[:registry][wire]
       attrs = klass.attributes.keys.reject { |a| a == layer[:discriminator_attr] }
-      classes[wire] = attrs.map { |a| attr_record(klass.attributes[a], layer, known_wires) }
+      wires = layer[:wire_names] ? layer[:wire_names].call(klass) : {}
+      classes[wire] = attrs.map { |a| attr_record(klass.attributes[a], layer, known_wires, wires) }
     end
     classes
   end
@@ -168,19 +211,20 @@ module CeradocCodegen
     poly_list.is_a?(Array) && poly_list.any? { |m| SCALARS.key?(m.name.to_s) }
   end
 
-  def attr_record(attr, layer, known_wires)
+  def attr_record(attr, layer, known_wires, wires = {})
     collection = attr.collection?
     poly_list = attr.options[:polymorphic]
     poly = layer[:poly_marker].call(attr, nil)
 
     render_nil = render_nil?(attr, layer)
-    return record(attr, :passthrough, collection, render_nil: render_nil) if poly && poly_list.is_a?(Array) && poly_list.any?(Symbol)
-    return record(attr, :poly_scalar, collection, render_nil: render_nil) if poly && poly_scalar?(poly_list)
-    return record(attr, :poly, collection, render_nil: render_nil) if poly
+    wire_name = wires[attr.name.to_s]
+    return record(attr, :passthrough, collection, render_nil: render_nil, wire_name: wire_name) if poly && poly_list.is_a?(Array) && poly_list.any?(Symbol)
+    return record(attr, :poly_scalar, collection, render_nil: render_nil, wire_name: wire_name) if poly && poly_scalar?(poly_list)
+    return record(attr, :poly, collection, render_nil: render_nil, wire_name: wire_name) if poly
 
     type = attr.type
     type_name = type.is_a?(Class) ? type.name : type.to_s
-    return record(attr, :scalar, collection, render_nil: render_nil, scalar: SCALARS[type_name]) if SCALARS.key?(type_name)
+    return record(attr, :scalar, collection, render_nil: render_nil, scalar: SCALARS[type_name], wire_name: wire_name) if SCALARS.key?(type_name)
 
     if type.is_a?(Class) && type < Lutaml::Model::Serializable
       wire = type_name.delete_prefix('Ceradoc::CoreModel::')
@@ -189,14 +233,15 @@ module CeradocCodegen
                       .delete_prefix('Ceradoc::Latex::Model::')
                       .delete_prefix('Ceradoc::Selagraph::Model::')
                       .delete_prefix('Ceradoc::Rst::Model::')
-      return record(attr, :model, collection, render_nil: render_nil, model_wire: wire) if known_wires.include?(wire)
+                      .delete_prefix('Ceradoc::Cham::Model::')
+      return record(attr, :model, collection, render_nil: render_nil, model_wire: wire, wire_name: wire_name) if known_wires.include?(wire)
     end
 
-    record(attr, :passthrough, collection, render_nil: render_nil)
+    record(attr, :passthrough, collection, render_nil: render_nil, wire_name: wire_name)
   end
 
-  def record(attr, kind, collection, scalar: nil, model_wire: nil, render_nil: false)
-    {
+  def record(attr, kind, collection, scalar: nil, model_wire: nil, render_nil: false, wire_name: nil)
+    record = {
       'name' => attr.name.to_s,
       'kind' => kind.to_s,
       'scalar' => scalar,
@@ -204,6 +249,8 @@ module CeradocCodegen
       'collection' => collection,
       'render_nil' => render_nil
     }
+    record['wire_name'] = wire_name if wire_name
+    record
   end
 end
 

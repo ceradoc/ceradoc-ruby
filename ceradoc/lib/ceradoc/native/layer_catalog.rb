@@ -22,6 +22,7 @@ module Ceradoc
       # Built-in layer name -> autoload chain under Ceradoc.
       LAYER_LOADERS = {
         adoc: %i[AsciiDoc].freeze,
+        cham: %i[Cham].freeze,
         md: %i[Markdown].freeze,
         core: %i[CoreModel].freeze,
         latex: %i[Latex].freeze,
