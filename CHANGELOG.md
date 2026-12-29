@@ -32,6 +32,13 @@
 
 ### Fixed
 
+- DOCX `parse_to_core` is deterministic for packages carrying an inline image
+  or footnote reference: `OrderedContent#extract_plain_text` flattened those
+  children through `Object#to_s`, embedding a heap address in the enclosing
+  block's `content`. Every CoreModel child now flattens through its display
+  text — `Image` its alt, `FootnoteReference` its `[^id]` marker — and the
+  pinned engine matches (#745).
+
 - The AsciiDoc model built from a CoreModel serializes again. A plain table
   cell run travels as a bare string on the from-Core wire, but
   `TableCell.content` was declared as a collection of models only, so

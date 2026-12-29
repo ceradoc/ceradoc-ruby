@@ -41,14 +41,22 @@ module Ceradoc
 
         # Flatten children array to plain text string.
         #
-        # @param children [Array] mixed content (Strings, InlineElements, Blocks)
+        # Every CoreModel child flattens through its display text — the
+        # parsers' `content` convention (CoreModel::Base#display_text):
+        # text runs carry their text, inline markup its content, a Block
+        # its content, Image its alt text and FootnoteReference its
+        # `[^id]` reference marker. Nodes declaring no display text
+        # flatten to the empty string. Never falls through to
+        # Object#to_s, whose heap address would make the enclosing
+        # block's content nondeterministic (ceradoc-ruby#745).
+        #
+        # @param children [Array] mixed content (TextContent, InlineElements,
+        #   Blocks, Image, FootnoteReference)
         # @return [String]
         def extract_plain_text(children)
           children.map do |c|
             case c
-            when CoreModel::TextContent then c.text
-            when CoreModel::InlineElement then c.content.to_s
-            when CoreModel::Block then c.content.to_s
+            when CoreModel::Base then c.display_text
             else c.to_s
             end
           end.join
