@@ -18312,6 +18312,14 @@
             "model_wire": null,
             "collection": false,
             "render_nil": false
+          },
+          {
+            "name": "from",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
           }
         ],
         "Monospace": [
