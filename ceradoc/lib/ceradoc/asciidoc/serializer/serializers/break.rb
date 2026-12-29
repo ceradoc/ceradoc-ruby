@@ -9,10 +9,17 @@ module Ceradoc
             "\n* * *\n"
           end
         end
+
+        class PageBreak < Base
+          def to_adoc(_model, _options = {})
+            "\n<<<\n"
+          end
+        end
       end
 
-      # Self-register this serializer
+      # Self-register these serializers
       ElementRegistry.register(Ceradoc::AsciiDoc::Model::Break::ThematicBreak, Serializers::Break)
+      ElementRegistry.register(Ceradoc::AsciiDoc::Model::Break::PageBreak, Serializers::PageBreak)
     end
   end
 end

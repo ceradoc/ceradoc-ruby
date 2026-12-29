@@ -8,16 +8,19 @@ RSpec.describe 'Integration pipeline fixes' do
   end
 
   describe 'Fix 01: Page break parsing' do
-    it 'transforms page_break through to CoreModel as nil (filtered out)' do
+    it 'keeps the page break as a page-break block between paragraph and section' do
       core = parse_to_core("= Title\n\nHello\n\n<<<\n\n== Section\n")
       expect(core).to be_a(Ceradoc::CoreModel::StructuralElement)
       # The document title is emitted both on DocumentElement#title AND
       # as a level-0 HeaderElement at the top of the body so renderers
       # walking children see the H1. Children are: title heading +
-      # paragraph + section. No page break.
+      # paragraph + page break + section (#756).
       expect(core.title).to eq('Title')
-      expect(core.children.length).to eq(3)
+      expect(core.children.length).to eq(4)
       expect(core.children[0]).to be_a(Ceradoc::CoreModel::HeaderElement)
+      page_break = core.children[2]
+      expect(page_break).to be_a(Ceradoc::CoreModel::Block)
+      expect(page_break.block_semantic_type).to eq('page_break')
     end
   end
 

@@ -114,10 +114,11 @@ module Ceradoc
             def gen_anchor(inline: false)
               return '' unless @model.anchor
 
+              anchor = @model.anchor.is_a?(String) ? @model.anchor : @model.anchor.to_adoc.to_s
               if inline
-                @model.anchor.to_adoc.to_s
+                anchor
               else
-                "#{@model.anchor.to_adoc}\n"
+                "#{anchor}\n"
               end
             end
           end
