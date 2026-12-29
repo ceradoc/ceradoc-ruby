@@ -39,6 +39,14 @@
   text — `Image` its alt, `FootnoteReference` its `[^id]` marker — and the
   pinned engine matches (#745).
 
+- AsciiDoc paragraphs and annotation blocks keep their block attribute lists
+  on the CoreModel: `[example]`, `[%unnumbered]`, `[align=center]` and the
+  compact `[#id.role]` header travel as `block_semantic_type` /
+  `element_attributes`, a recognised structural style keeps its residual
+  attributes (`[example,align=center]`), and reviewer annotations keep
+  `reviewer`/`from`/`to`/`date` and re-emit the whole list on the round trip
+  (#750; ceradoc/ceradoc-rs#62).
+
 - The AsciiDoc model built from a CoreModel serializes again. A plain table
   cell run travels as a bare string on the from-Core wire, but
   `TableCell.content` was declared as a collection of models only, so
