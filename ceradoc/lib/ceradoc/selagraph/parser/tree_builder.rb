@@ -99,6 +99,13 @@ module Ceradoc
           end
         end
 
+        # `use <module>` or `use <module> from "<path>"`: the optional `from`
+        # carries the LML model schema the module's vocabulary is imported
+        # from.
+        def build_module_import(body)
+          Model::ModuleImport.new(name: text_of(body, :module), from: text_of(body, :from))
+        end
+
         # ---- blocks ----
 
         def build_block(kind, body)
@@ -108,7 +115,7 @@ module Ceradoc
           when :module_declaration then build_module_declaration(body)
           when :rule_declaration then build_rule_declaration(body)
           when :assert_statement then build_assert_statement(body)
-          when :module_import then Model::ModuleImport.new(name: text_of(body, :module))
+          when :module_import then build_module_import(body)
           when :brace_block then build_brace_block(body)
           when :assignment
             Model::Assignment.new(name: text_of(body, :name), expression: text_of(body, :expression))

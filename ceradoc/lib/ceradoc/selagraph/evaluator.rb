@@ -95,9 +95,57 @@ module Ceradoc
       def build_vocabulary(diagnostics)
         declarations = Tree.collect(@document, Model::ModuleDeclaration)
         declarations.concat(extra_module_declarations)
-        vocabulary = Vocabulary.build(declarations)
+        imports = resolve_imports(diagnostics)
+        vocabulary = Vocabulary.build(declarations, imported: imports)
         check_imports(vocabulary, diagnostics)
         vocabulary
+      end
+
+      # `use <module> from "<path>"` imports an LML model schema through the
+      # engine: the resolved vocabulary table becomes the module's semantic
+      # types and slots. A path that cannot be read, or whose document is not
+      # an LML model, is reported naming the module and the path; a second
+      # import of one module name is reported and the first governs.
+      def resolve_imports(diagnostics)
+        imported = []
+        seen = {}
+        Tree.collect(@document, Model::ModuleImport).each do |import|
+          from = import.from.to_s
+          next if from.empty?
+
+          if seen.key?(import.name)
+            diagnostics << Diagnostic.new(
+              code: :duplicate_import,
+              message: "module #{import.name} is already imported from " \
+                       "\"#{seen[import.name]}\"",
+              path: import.name
+            )
+            next
+          end
+          seen[import.name] = from
+          schema = imported_schema(import, from, diagnostics)
+          imported << schema if schema
+        end
+        imported
+      end
+
+      def imported_schema(import, from, diagnostics)
+        path = File.expand_path(from, import_base_dir)
+        text = File.read(path)
+        table = Ceradoc::Native.lml_import(text)
+        ImportedSchema.from_table(module_name: import.name, path: from, table_json: table)
+      rescue StandardError, LoadError => e
+        diagnostics << Diagnostic.new(
+          code: :import_failed,
+          message: "cannot import #{import.name} from \"#{from}\": #{e.message}",
+          path: import.name
+        )
+        nil
+      end
+
+      def import_base_dir
+        base = @options[:base_dir] || @options['base_dir']
+        base.nil? ? Dir.pwd : base.to_s
       end
 
       def extra_module_declarations
@@ -178,9 +226,11 @@ module Ceradoc
       end
 
       # `use iso-standard` imports a declared module; importing one the
-      # vocabulary does not declare is reported.
+      # vocabulary does not declare is reported. A `from` import is resolved
+      # by {#resolve_imports}, which reports its own failure.
       def check_imports(vocabulary, diagnostics)
         Tree.collect(@document, Model::ModuleImport).each do |import|
+          next unless import.from.to_s.empty?
           next if vocabulary.module?(import.name)
 
           diagnostics << Diagnostic.new(code: :unknown_module,

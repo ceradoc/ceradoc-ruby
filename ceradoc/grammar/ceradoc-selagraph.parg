@@ -67,8 +67,12 @@ grammar CeradocSelagraph version "0.1.0" {
   preamble_directive = (("`" (name_segment as name) spaces line_ending) as preamble)
 
   # `use iso-standard` / `use stem` — declare a semantic vocabulary the
-  # document consumes. This is Selagraph's module import.
-  module_import = (("use" 1*" " (dotted_name as module) spaces line_ending) as module_import)
+  # document consumes. This is Selagraph's module import. A `from` clause
+  # names an LML model schema: `use ceramics from "models/ceramics.lml"`
+  # imports its classes as the module's semantic types (edition 4,
+  # Model schema import).
+  import_path_char = (!(%x22 / "\n" / "\r") any_char)
+  module_import = (("use" 1*" " (dotted_name as module) spaces [("from" 1*" " %x22 (1*import_path_char as from) %x22)] spaces line_ending) as module_import)
 
   # ---- named brace blocks: module configuration and metadata ----
   # `iso-standard { … }`, `document { … }`, `meta { … }`,

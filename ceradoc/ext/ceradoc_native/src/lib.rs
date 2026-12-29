@@ -650,6 +650,51 @@ fn ruby_node_needs_provides(node_json: String) -> Result<String, Error> {
     .map_err(runtime_error)
 }
 
+// ---- LML model-schema lane (ceradoc/ceradoc-rs#33) ----
+//
+// Artifact independent: the engine's LML runtime compiles the schema and
+// resolves the vocabulary table; these functions hand it the JSON text.
+
+fn ruby_lml_import(lml_text: String) -> Result<String, Error> {
+    without_gvl(move || ceradoc::lml_import(&lml_text)).map_err(runtime_error)
+}
+
+fn ruby_lml_describe(import_json: String, class_name: String) -> Result<String, Error> {
+    without_gvl(move || ceradoc::lml_describe(&import_json, &class_name)).map_err(runtime_error)
+}
+
+fn ruby_lml_fill(
+    import_json: String,
+    class_name: String,
+    data_json: String,
+) -> Result<String, Error> {
+    without_gvl(move || ceradoc::lml_fill(&import_json, &class_name, &data_json))
+        .map_err(runtime_error)
+}
+
+fn ruby_lml_materialize(
+    import_json: String,
+    class_name: String,
+    data_json: String,
+    format: String,
+) -> Result<String, Error> {
+    without_gvl(move || ceradoc::lml_materialize(&import_json, &class_name, &data_json, &format))
+        .map_err(runtime_error)
+}
+
+fn ruby_lml_validate(
+    import_json: String,
+    class_name: String,
+    data_json: String,
+) -> Result<String, Error> {
+    without_gvl(move || ceradoc::lml_validate(&import_json, &class_name, &data_json))
+        .map_err(runtime_error)
+}
+
+fn ruby_lml_schema_json(import_json: String, root: String) -> Result<String, Error> {
+    without_gvl(move || ceradoc::lml_schema_json(&import_json, &root)).map_err(runtime_error)
+}
+
 #[magnus::init]
 fn init(ruby: &Ruby) -> Result<(), Error> {
     unsafe { rb_ext_ractor_safe(true) };
@@ -802,5 +847,11 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
         "node_needs_provides",
         function!(ruby_node_needs_provides, 1),
     )?;
+    module.define_module_function("lml_import", function!(ruby_lml_import, 1))?;
+    module.define_module_function("lml_describe", function!(ruby_lml_describe, 2))?;
+    module.define_module_function("lml_fill", function!(ruby_lml_fill, 3))?;
+    module.define_module_function("lml_materialize", function!(ruby_lml_materialize, 4))?;
+    module.define_module_function("lml_validate", function!(ruby_lml_validate, 3))?;
+    module.define_module_function("lml_schema_json", function!(ruby_lml_schema_json, 2))?;
     Ok(())
 }

@@ -9,13 +9,51 @@ module Ceradoc
     # The table is immutable and shareable — every string, array and entry
     # is frozen — so the same Vocabulary may be handed to a Ractor.
     class Vocabulary
+      # One slot of a semantic type — a declared attribute of an LML class
+      # imported with `use <module> from "<path>"` and a Selagraph slot
+      # declaration reach the same entry, so describe and validation read one
+      # slot table.
+      class SlotEntry
+        attr_reader :name, :type, :min, :max, :values, :default, :pattern
+
+        def initialize(name:, type: nil, min: '0', max: '1', values: [],
+                       default: nil, pattern: nil)
+          @name = name
+          @type = type
+          @min = min
+          @max = max
+          @values = values
+          @default = default
+          @pattern = pattern
+          freeze
+        end
+
+        def required?
+          min.to_s.to_i.positive?
+        end
+
+        def collection?
+          max.to_s == '*' || max.to_s.to_i > 1
+        end
+
+        # `location: String[1..1]` plus the constraints the schema declares.
+        def describe
+          text = "#{name}: #{type}[#{min}..#{max}]"
+          text << " values: #{values.join(', ')}" unless values.empty?
+          text << " default: #{default}" unless default.nil?
+          text << " pattern: #{pattern}" if pattern
+          text.freeze
+        end
+      end
+
       # A declared semantic type, qualified by its module
       # (`iso-standard.clause`).
       class TypeEntry
-        attr_reader :qualified_name, :module_name, :name, :extends, :requires, :allows, :title_mode
+        attr_reader :qualified_name, :module_name, :name, :extends, :requires, :allows, :title_mode,
+                    :slots
 
         def initialize(qualified_name:, module_name:, name:, extends: nil, requires: [],
-                       allows: [], title_mode: nil)
+                       allows: [], title_mode: nil, slots: [])
           @qualified_name = qualified_name
           @module_name = module_name
           @name = name
@@ -23,6 +61,7 @@ module Ceradoc
           @requires = requires
           @allows = allows
           @title_mode = title_mode
+          @slots = slots.freeze
           freeze
         end
 
@@ -78,19 +117,39 @@ module Ceradoc
           new(types: {}.freeze, modules: {}.freeze, functions: {}.freeze)
         end
 
-        # Build the table from model declarations. Returns a frozen,
-        # shareable Vocabulary.
-        def build(declarations)
+        # Build the table from model declarations and imported schemas.
+        # Returns a frozen, shareable Vocabulary.
+        def build(declarations, imported: [])
           types = {}
           modules = {}
           functions = {}
           Array(declarations).each do |declaration|
             collect_declaration(declaration, types, modules, functions)
           end
+          Array(imported).each do |schema|
+            collect_import(schema, types, modules)
+          end
           new(types: sorted(types), modules: sorted(modules), functions: sorted(functions))
         end
 
         private
+
+        # An imported schema (an LML module) contributes its classes as the
+        # module's semantic types; the entries are the same TypeEntry shape a
+        # declared module contributes.
+        def collect_import(schema, types, modules)
+          module_name = freeze_string(schema.module_name)
+          type_names = Array(schema.types).map do |entry|
+            types[entry.qualified_name] = entry
+            entry.qualified_name
+          end
+          modules[module_name] = ModuleEntry.new(
+            name: module_name,
+            types: type_names.freeze,
+            metas: [].freeze,
+            functions: [].freeze
+          )
+        end
 
         def collect_declaration(declaration, types, modules, functions)
           module_name = freeze_string(declaration.name)
@@ -221,6 +280,8 @@ module Ceradoc
         parts << "requires: #{entry.requires.join(', ')}" unless entry.requires.empty?
         parts << "allows: #{entry.allows.join(', ')}" unless entry.allows.empty?
         parts << "title: #{entry.title_mode}" if entry.title_mode
+        slots = entry.slots.map(&:describe).join('; ')
+        parts << "slots: #{slots}" unless slots.empty?
         head = "type #{entry.qualified_name}"
         head << " extends #{entry.extends}" if entry.extends
         parts.empty? ? head : "#{head}; #{parts.join('; ')}"

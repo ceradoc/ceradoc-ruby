@@ -45,6 +45,8 @@ module Ceradoc
     autoload :Diagnostic, "#{__dir__}/selagraph/diagnostic"
     autoload :Assertion, "#{__dir__}/selagraph/assertion"
     autoload :Vocabulary, "#{__dir__}/selagraph/vocabulary"
+    # An LML model schema imported with `use <module> from "<path>"`.
+    autoload :ImportedSchema, "#{__dir__}/selagraph/imported_schema"
     autoload :Tree, "#{__dir__}/selagraph/tree"
     # Lint rule set (#671): read by Context#lint through Lint::RULES.
     autoload :Lint, "#{__dir__}/selagraph/lint"

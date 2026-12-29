@@ -59,6 +59,12 @@ module Ceradoc
               metadata['selagraph.preamble'] = node.directive
             when Model::ModuleImport
               element_attributes << CoreModel::ElementAttribute.new(name: 'use', value: node.name)
+              from = node.from.to_s
+              unless from.empty?
+                element_attributes << CoreModel::ElementAttribute.new(
+                  name: "use.from.#{node.name}", value: from
+                )
+              end
             when Model::MetadataBlock
               flatten_entries(node.entries, [node.namespace, 'meta'].compact.join('.'), metadata)
             when Model::ModuleConfig
