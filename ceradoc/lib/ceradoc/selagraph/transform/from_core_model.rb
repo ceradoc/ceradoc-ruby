@@ -50,8 +50,20 @@ module Ceradoc
         # and element attributes, rebuilt in source order.
         def frame_nodes(document_element)
           nodes = []
+          use_from = {}
           Array(document_element.element_attributes).each do |attribute|
-            nodes << Model::ModuleImport.new(name: attribute.value) if attribute.name == 'use'
+            name = attribute.name.to_s
+            if name == 'use'
+              nodes << Model::ModuleImport.new(name: attribute.value)
+            elsif name.start_with?('use.from.')
+              use_from[name.delete_prefix('use.from.')] = attribute.value
+            end
+          end
+          nodes.each do |node|
+            next unless node.is_a?(Model::ModuleImport)
+
+            path = use_from[node.name]
+            node.from = path unless path.nil?
           end
           nodes.concat(module_configs(Array(document_element.element_attributes)))
           metadata = document_element.attributes

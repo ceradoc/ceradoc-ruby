@@ -297,6 +297,48 @@ module Ceradoc
           [Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP,
            Fiddle::TYPE_SIZE_T, Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
         )
+        # The LML model-schema lane (ceradoc/ceradoc-rs#33), artifact
+        # independent: vocabulary import, describe, fill, materialize,
+        # validate and JSON Schema.
+        @lml_import = ffi(
+          library, 'ceradoc_lml_import',
+          [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @lml_describe = ffi(
+          library, 'ceradoc_lml_describe',
+          [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @lml_fill = ffi(
+          library, 'ceradoc_lml_fill',
+          [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @lml_materialize = ffi(
+          library, 'ceradoc_lml_materialize',
+          [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @lml_validate = ffi(
+          library, 'ceradoc_lml_validate',
+          [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
+        @lml_schema_json = ffi(
+          library, 'ceradoc_lml_schema_json',
+          [Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP, Fiddle::TYPE_SIZE_T,
+           Fiddle::TYPE_VOIDP], Fiddle::TYPE_VOIDP
+        )
       end
 
       def register_engine(artifact_json)
@@ -436,6 +478,40 @@ module Ceradoc
       def engine_serialize_core_to_docx(handle, core_json)
         output_bytes(@engine_serialize_core_to_docx,
                      [handle, core_json, bytesize(core_json), out_len])
+      end
+
+      # The LML model-schema lane (ceradoc/ceradoc-rs#33).
+      def lml_import(lml_text)
+        output(@lml_import, [lml_text, bytesize(lml_text), out_len])
+      end
+
+      def lml_describe(import_json, class_name)
+        output(@lml_describe, [import_json, bytesize(import_json),
+                               class_name, bytesize(class_name), out_len])
+      end
+
+      def lml_fill(import_json, class_name, data_json)
+        output(@lml_fill, [import_json, bytesize(import_json),
+                           class_name, bytesize(class_name),
+                           data_json, bytesize(data_json), out_len])
+      end
+
+      def lml_materialize(import_json, class_name, data_json, format)
+        output(@lml_materialize, [import_json, bytesize(import_json),
+                                  class_name, bytesize(class_name),
+                                  data_json, bytesize(data_json),
+                                  format, bytesize(format), out_len])
+      end
+
+      def lml_validate(import_json, class_name, data_json)
+        output(@lml_validate, [import_json, bytesize(import_json),
+                               class_name, bytesize(class_name),
+                               data_json, bytesize(data_json), out_len])
+      end
+
+      def lml_schema_json(import_json, root)
+        output(@lml_schema_json, [import_json, bytesize(import_json),
+                                  root, bytesize(root), out_len])
       end
 
       def parse_document(artifact_json, input)
@@ -755,6 +831,33 @@ module Ceradoc
 
       def compile_artifact(source, bindings_json = nil)
         extension!.compile_artifact(source, bindings_json)
+      end
+
+      # The LML model-schema lane (ceradoc/ceradoc-rs#33): the engine's
+      # vocabulary import, describe, fill, materialize, validate and JSON
+      # Schema. Artifact independent — the LML runtime is its own.
+      def lml_import(lml_text)
+        extension!.lml_import(lml_text)
+      end
+
+      def lml_describe(import_json, class_name)
+        extension!.lml_describe(import_json, class_name)
+      end
+
+      def lml_fill(import_json, class_name, data_json)
+        extension!.lml_fill(import_json, class_name, data_json)
+      end
+
+      def lml_materialize(import_json, class_name, data_json, format = 'json')
+        extension!.lml_materialize(import_json, class_name, data_json, format)
+      end
+
+      def lml_validate(import_json, class_name, data_json)
+        extension!.lml_validate(import_json, class_name, data_json)
+      end
+
+      def lml_schema_json(import_json, root = '')
+        extension!.lml_schema_json(import_json, root)
       end
 
       def parse_markdown(input)
@@ -1096,6 +1199,40 @@ module Ceradoc
 
       def inflate(raw_json)
         @extension.engine_inflate(open_handle!, raw_json)
+      end
+
+      # The LML model-schema lane (ceradoc/ceradoc-rs#33): artifact
+      # independent, served by the engine's LML runtime. One vocabulary
+      # table — `lml_import`'s JSON — feeds describe, fill, materialize and
+      # validate.
+      def lml_import(lml_text)
+        open_handle!
+        @extension.lml_import(lml_text)
+      end
+
+      def lml_describe(import_json, class_name)
+        open_handle!
+        @extension.lml_describe(import_json, class_name)
+      end
+
+      def lml_fill(import_json, class_name, data_json)
+        open_handle!
+        @extension.lml_fill(import_json, class_name, data_json)
+      end
+
+      def lml_materialize(import_json, class_name, data_json, format = 'json')
+        open_handle!
+        @extension.lml_materialize(import_json, class_name, data_json, format)
+      end
+
+      def lml_validate(import_json, class_name, data_json)
+        open_handle!
+        @extension.lml_validate(import_json, class_name, data_json)
+      end
+
+      def lml_schema_json(import_json, root = '')
+        open_handle!
+        @extension.lml_schema_json(import_json, root)
       end
 
       def close

@@ -65,7 +65,7 @@ module Ceradoc
           when Model::DelimitedBlock then serialize_delimited(node)
           when Model::Insertion then "<#{node.target}>"
           when Model::Interpolation then "{ #{node.path} }"
-          when Model::ModuleImport then "use #{node.name}"
+          when Model::ModuleImport then serialize_module_import(node)
           when Model::Preamble then "`#{node.directive}"
           when *INTERPRETIVE_NODES then serialize_interpretive(node)
           when Model::Shebang then "#!#{node.text}"
@@ -141,6 +141,12 @@ module Ceradoc
         else
           "#{attribute.key}: #{value}\n"
         end
+      end
+
+      # `use <module>` or `use <module> from "<path>"`.
+      def serialize_module_import(node)
+        from = node.from.to_s
+        from.empty? ? "use #{node.name}" : "use #{node.name} from \"#{from}\""
       end
 
       def serialize_children(blocks)

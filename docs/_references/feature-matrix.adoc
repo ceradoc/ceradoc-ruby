@@ -113,6 +113,10 @@ What differs between formats is the lane that runs the artifact.
 |Native engine, serializer only
 |OSCAL
 |No parse lane: OSCAL is output-only. The engine projects a CoreModel hub to the OSCAL catalog model and serializes YAML, JSON or XML (`Ceradoc::Native::Engine#oscal_from_core` / `#core_to_oscal`), pinned against the shared OSCAL fixture in `native_shadow_spec.rb`. The corpus manifest records OSCAL as `parse: false`, `hub: true` in `native_reach`; it seals no corpus vectors.
+
+|Native engine, LML model-schema lane
+|LML (model schemas; no document format)
+|The engine's LML runtime (lutaml-rs) compiles an LML schema into a resolved vocabulary table and serves it through `Ceradoc::Native::Engine#lml_import` / `#lml_describe` / `#lml_fill` / `#lml_materialize` / `#lml_validate` / `#lml_schema_json` (and the same module functions on `Ceradoc::Native`). Selagraph's `use <module> from "<path>"` imports a schema through `lml_import`; the same vocabulary table feeds `types.available` and `model.describe`.
 |===
 
 CHAM's grammar is a line tokenizer: its `model_bindings` table wraps the token
@@ -154,8 +158,10 @@ so every existing document stays valid and inert.
 interpretive document and returns a result with the derived document, the
 diagnostics raised on the way, and the outcome of every `assert`. A `markup`
 document is returned untouched. Evaluation is a pure function of
-`(document, modules, options)` — no clock, no filesystem, no randomness — so
-it is repeatable and runs in any Ractor.
+`(document, modules, options)` — no clock, no randomness; the one file input
+is a schema named by `use <module> from "<path>"`, read relative to
+`options[:base_dir]` once when the vocabulary is resolved — so it is
+repeatable and runs in any Ractor.
 
 === Interpretive mode, implemented
 
@@ -177,6 +183,20 @@ it is repeatable and runs in any Ractor.
   outside it, and name resolution is lexical, innermost frame outward.
 * *Introspection* — `types.available`, `modules.loaded`, `this.path`,
   `this.type` and `model.describe(<type>)`.
+* *Model schema import* — `use <module> from "<path>"` imports the LML
+  (LutaML Model Language) schema at `<path>` through the engine's LML
+  runtime (`lml_import`, ceradoc-rs#33; the path resolves relative to the
+  document or `options[:base_dir]`): the schema's classes become the
+  module's semantic types, qualified `<module>.<kind-segment>` (the LML
+  name with its case boundaries hyphenated, `class Ceramic` →
+  `<module>.ceramic`), and its attributes become each type's slots with
+  their cardinality, admitted values, default and pattern. An unreadable
+  path or a document that is not an LML model is reported
+  (`import_failed`, naming the module and the path); a second import of one
+  module name is reported (`duplicate_import`) and the first governs. The
+  imported types are the types `types.available` lists and
+  `model.describe(<type>)` describes (`slots: location: String[1..1]; …`),
+  read off the one resolved vocabulary table.
 * *Rules* — `rule name { for s in … where … { … } }` splices its product
   after the rule as if authored, in declaration order, re-derived to a
   fixpoint. Recursion is bounded: a rule's `depth: <n>` slot states its own
@@ -190,8 +210,10 @@ it is repeatable and runs in any Ractor.
 
 === Interpretive mode, not implemented
 
-* *LML import* — importing an LML vocabulary into Selagraph is engine work
-  and is tracked in `ceradoc/ceradoc-rs#33`.
+* *LML materialization and validation* — importing an LML schema resolves
+  its vocabulary (types, slots, `types.available`, `model.describe`); a
+  document is not yet filled into, validated against or materialized as an
+  instance of the imported schema.
 * *`rice.sel` modernization* — the corpus document still uses the
   pre-module form and is tracked in `ceradoc-ruby#635`.
 * *Function bodies* — `fn` declares a signature only; a call to a declared
@@ -477,7 +499,7 @@ vectors like the other five carrier syntaxes.
 3. **Document title attributes** - An attribute line written directly under a `= Title` line is not carried: the title becomes the document element's own title and the blocks under it become the body
 4. **Tables** - The `cols=` attribute and the per-cell format specifiers are read but not written back
 5. **Delimiters** - Fences are normalized: a `----` listing comes back as `--`, and a `____` quote as `_____`
-6. **Interpretive mode** - Authored modules, evaluation, contexts, introspection, rules and assertions are implemented; LML import, function bodies and call-argument evaluation are not — see the Selagraph Modes section
+6. **Interpretive mode** - Authored modules, model schema import (LML `use … from`), evaluation, contexts, introspection, rules and assertions are implemented; function bodies and call-argument evaluation are not — see the Selagraph Modes section
 7. **Corpus** - The `rice.sel` corpus document still uses the pre-module form (`ceradoc-ruby#635`)
 
 The bindings lane is no longer a limitation: the Selagraph artifact carries

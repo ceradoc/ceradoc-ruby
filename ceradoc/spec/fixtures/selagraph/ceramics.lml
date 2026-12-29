@@ -1,0 +1,24 @@
+lml "1.0"
+
+models Ceramics version "1.0.0" {
+  namespace CeramicsNs {
+    uri "http://example.com/ceramics"
+    prefix "cer"
+  }
+
+  class Ceramic {
+    attribute location, String { cardinality 1 }
+    attribute kiln, String
+    attribute style, String { values { "raku", "stoneware" } }
+    attribute notes, String { cardinality 0..2 }
+  }
+}
+
+mapping xml Ceramic {
+  element "ceramic"
+  namespace CeramicsNs
+  map_element "location" location
+  map_element "kiln" kiln
+  map_element "style" style
+  map_element "notes" notes
+}

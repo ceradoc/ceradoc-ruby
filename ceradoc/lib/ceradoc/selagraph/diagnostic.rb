@@ -9,6 +9,7 @@ module Ceradoc
     # always paired with one of these.
     class Diagnostic
       CODES = %i[unresolved_path unknown_function unknown_type unknown_module
+                 import_failed duplicate_import
                  expression_error rule_depth_exceeded schema_violation].freeze
 
       attr_reader :code, :message, :path
