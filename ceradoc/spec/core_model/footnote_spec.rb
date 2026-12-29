@@ -56,6 +56,14 @@ RSpec.describe Ceradoc::CoreModel::FootnoteReference do
       expect(ref.id).to eq('fn1')
     end
   end
+
+  describe '#display_text' do
+    it 'renders the stable reference marker' do
+      ref = described_class.new(id: 'fn1')
+
+      expect(ref.display_text).to eq('[^fn1]')
+    end
+  end
 end
 
 RSpec.describe Ceradoc::CoreModel::Abbreviation do

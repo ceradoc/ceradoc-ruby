@@ -169,7 +169,8 @@ module Ceradoc
       # its src. Everything else flattens identically, so the default
       # delegates to #flat_text.
       #
-      # Override sites: Image (alt only), LinkElement (label only).
+      # Override sites: Image (alt only), LinkElement (label only),
+      # FootnoteReference (the `[^id]` reference marker).
       #
       # @return [String]
       def display_text
