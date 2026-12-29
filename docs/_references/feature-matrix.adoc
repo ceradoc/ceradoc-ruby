@@ -415,12 +415,6 @@ sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
    (`m:oMath`) and does not lift headers or footers into document metadata;
    serializer parity is checked by re-parsing the native package to the same
    CoreModel, not byte-for-byte against Uniword's package (ceradoc-rs#57)
-8. **Ruby inline content fallback** - `Ceradoc::Docx::Transform::OrderedContent#extract_plain_text`
-   falls through to `Object#to_s` for inline `Image` and `FootnoteReference`
-   children, embedding a heap address in the enclosing block's `content`
-   (ceradoc-ruby#745); packages that contain those nodes are excluded from the
-   sealed vector corpus until the Ruby lane is fixed, and the engine lane
-   flattens them deterministically
 
 === AsciiDoc Limitations
 

@@ -56,6 +56,15 @@ module Ceradoc
       #   @return [String, nil] the footnote identifier being referenced
       attribute :id, :string
 
+      # The reference marker is the node's display text — the `[^id]`
+      # spelling the Markdown lane serializes — so flattened `content`
+      # strings keep the reference instead of dropping it.
+      #
+      # @return [String]
+      def display_text
+        "[^#{id}]"
+      end
+
       private
 
       def comparable_attributes

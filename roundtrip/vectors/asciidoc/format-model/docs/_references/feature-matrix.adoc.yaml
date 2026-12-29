@@ -12741,169 +12741,43 @@ sections:
         line_break:
         attached: []
         nested:
-      - model: List::Item
-        source_line: 412
-        content:
-        - model: TextElement
-          source_line: 412
-          content:
-          - model: Inline::Bold
-            source_line: 412
-            content:
-            - model: TextElement
-              source_line: 412
-              content:
-              - Ruby inline content fallback
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 412
-            content:
-            - " - "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 412
-            content:
-            - model: TextElement
-              source_line: 412
-              content:
-              - Ceradoc::Docx::Transform::OrderedContent#extract_plain_text
-              line_break: ''
-            unconstrained: false
-          line_break: "\n"
-        - model: TextElement
-          source_line: 413
-          content:
-          - model: TextElement
-            source_line: 413
-            content:
-            - 'falls through to '
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 413
-            content:
-            - model: TextElement
-              source_line: 413
-              content:
-              - Object#to_s
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 413
-            content:
-            - " for inline "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 413
-            content:
-            - model: TextElement
-              source_line: 413
-              content:
-              - Image
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 413
-            content:
-            - " and "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 413
-            content:
-            - model: TextElement
-              source_line: 413
-              content:
-              - FootnoteReference
-              line_break: ''
-            unconstrained: false
-          line_break: "\n"
-        - model: TextElement
-          source_line: 414
-          content:
-          - model: TextElement
-            source_line: 414
-            content:
-            - 'children, embedding a heap address in the enclosing block''s '
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 414
-            content:
-            - model: TextElement
-              source_line: 414
-              content:
-              - content
-              line_break: ''
-            unconstrained: false
-          line_break: "\n"
-        - model: TextElement
-          source_line: 415
-          content:
-          - model: TextElement
-            source_line: 415
-            content:
-            - "(ceradoc-ruby#745); packages that contain those nodes are excluded
-              from the"
-            line_break: ''
-          line_break: "\n"
-        - model: TextElement
-          source_line: 416
-          content:
-          - model: TextElement
-            source_line: 416
-            content:
-            - sealed vector corpus until the Ruby lane is fixed, and the engine lane
-            line_break: ''
-          line_break: "\n"
-        - model: TextElement
-          source_line: 417
-          content:
-          - model: TextElement
-            source_line: 417
-            content:
-            - flattens them deterministically
-            line_break: ''
-          line_break: "\n"
-        marker: '8.'
-        line_break:
-        attached: []
-        nested:
       ol_count: 1
     - model: LineBreak
-      source_line: 418
+      source_line: 412
       line_break: "\n"
     sections: []
     attribute_list:
   - model: Section
-    source_line: 419
+    source_line: 413
     title:
       model: Title
-      source_line: 419
+      source_line: 413
       content: AsciiDoc Limitations
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: List::Ordered
-      source_line: 421
+      source_line: 415
       prefix: "."
       items:
       - model: List::Item
-        source_line: 421
+        source_line: 415
         content:
         - model: TextElement
-          source_line: 421
+          source_line: 415
           content:
           - model: Inline::Bold
-            source_line: 421
+            source_line: 415
             content:
             - model: TextElement
-              source_line: 421
+              source_line: 415
               content:
               - Complex includes
               line_break: ''
             unconstrained: true
           - model: TextElement
-            source_line: 421
+            source_line: 415
             content:
             - " - Nested include directives may not resolve correctly"
             line_break: ''
@@ -12912,6 +12786,101 @@ sections:
         line_break:
         attached: []
         nested:
+      - model: List::Item
+        source_line: 416
+        content:
+        - model: TextElement
+          source_line: 416
+          content:
+          - model: Inline::Bold
+            source_line: 416
+            content:
+            - model: TextElement
+              source_line: 416
+              content:
+              - Custom macros
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 416
+            content:
+            - " - User-defined macros require custom handlers"
+            line_break: ''
+          line_break: "\n"
+        marker: '2.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 417
+        content:
+        - model: TextElement
+          source_line: 417
+          content:
+          - model: Inline::Bold
+            source_line: 417
+            content:
+            - model: TextElement
+              source_line: 417
+              content:
+              - Backend-specific features
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 417
+            content:
+            - " - PDF/DocBook backends not supported"
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 418
+        content:
+        - model: TextElement
+          source_line: 418
+          content:
+          - model: Inline::Bold
+            source_line: 418
+            content:
+            - model: TextElement
+              source_line: 418
+              content:
+              - Counter variables
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 418
+            content:
+            - " - Limited counter variable support"
+            line_break: ''
+          line_break: "\n"
+        marker: '4.'
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 419
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 420
+    title:
+      model: Title
+      source_line: 420
+      content: Markdown Limitations
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: List::Ordered
+      source_line: 422
+      prefix: "."
+      items:
       - model: List::Item
         source_line: 422
         content:
@@ -12924,16 +12893,16 @@ sections:
             - model: TextElement
               source_line: 422
               content:
-              - Custom macros
+              - Definition lists
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 422
             content:
-            - " - User-defined macros require custom handlers"
+            - " - Syntax differs from some Markdown flavors"
             line_break: ''
           line_break: "\n"
-        marker: '2.'
+        marker: '1.'
         line_break:
         attached: []
         nested:
@@ -12949,16 +12918,16 @@ sections:
             - model: TextElement
               source_line: 423
               content:
-              - Backend-specific features
+              - Footnotes
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 423
             content:
-            - " - PDF/DocBook backends not supported"
+            - " - Inline footnotes not supported"
             line_break: ''
           line_break: "\n"
-        marker: '3.'
+        marker: '2.'
         line_break:
         attached: []
         nested:
@@ -12974,13 +12943,38 @@ sections:
             - model: TextElement
               source_line: 424
               content:
-              - Counter variables
+              - Math blocks
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 424
             content:
-            - " - Limited counter variable support"
+            - " - LaTeX math not natively supported"
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 425
+        content:
+        - model: TextElement
+          source_line: 425
+          content:
+          - model: Inline::Bold
+            source_line: 425
+            content:
+            - model: TextElement
+              source_line: 425
+              content:
+              - Custom containers
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 425
+            content:
+            - " - No equivalent to AsciiDoc open blocks"
             line_break: ''
           line_break: "\n"
         marker: '4.'
@@ -12989,49 +12983,24 @@ sections:
         nested:
       ol_count: 1
     - model: LineBreak
-      source_line: 425
+      source_line: 426
       line_break: "\n"
     sections: []
     attribute_list:
   - model: Section
-    source_line: 426
+    source_line: 427
     title:
       model: Title
-      source_line: 426
-      content: Markdown Limitations
+      source_line: 427
+      content: HTML Limitations
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: List::Ordered
-      source_line: 428
+      source_line: 429
       prefix: "."
       items:
-      - model: List::Item
-        source_line: 428
-        content:
-        - model: TextElement
-          source_line: 428
-          content:
-          - model: Inline::Bold
-            source_line: 428
-            content:
-            - model: TextElement
-              source_line: 428
-              content:
-              - Definition lists
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 428
-            content:
-            - " - Syntax differs from some Markdown flavors"
-            line_break: ''
-          line_break: "\n"
-        marker: '1.'
-        line_break:
-        attached: []
-        nested:
       - model: List::Item
         source_line: 429
         content:
@@ -13044,16 +13013,16 @@ sections:
             - model: TextElement
               source_line: 429
               content:
-              - Footnotes
+              - Script tags
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 429
             content:
-            - " - Inline footnotes not supported"
+            - " - JavaScript content is stripped"
             line_break: ''
           line_break: "\n"
-        marker: '2.'
+        marker: '1.'
         line_break:
         attached: []
         nested:
@@ -13069,16 +13038,16 @@ sections:
             - model: TextElement
               source_line: 430
               content:
-              - Math blocks
+              - Style tags
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 430
             content:
-            - " - LaTeX math not natively supported"
+            - " - CSS content is stripped"
             line_break: ''
           line_break: "\n"
-        marker: '3.'
+        marker: '2.'
         line_break:
         attached: []
         nested:
@@ -13094,13 +13063,38 @@ sections:
             - model: TextElement
               source_line: 431
               content:
-              - Custom containers
+              - Custom elements
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 431
             content:
-            - " - No equivalent to AsciiDoc open blocks"
+            - " - Web components not supported"
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 432
+        content:
+        - model: TextElement
+          source_line: 432
+          content:
+          - model: Inline::Bold
+            source_line: 432
+            content:
+            - model: TextElement
+              source_line: 432
+              content:
+              - SVG content
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 432
+            content:
+            - " - Limited SVG support"
             line_break: ''
           line_break: "\n"
         marker: '4.'
@@ -13109,49 +13103,24 @@ sections:
         nested:
       ol_count: 1
     - model: LineBreak
-      source_line: 432
+      source_line: 433
       line_break: "\n"
     sections: []
     attribute_list:
   - model: Section
-    source_line: 433
+    source_line: 434
     title:
       model: Title
-      source_line: 433
-      content: HTML Limitations
+      source_line: 434
+      content: LaTeX Limitations
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: List::Ordered
-      source_line: 435
+      source_line: 436
       prefix: "."
       items:
-      - model: List::Item
-        source_line: 435
-        content:
-        - model: TextElement
-          source_line: 435
-          content:
-          - model: Inline::Bold
-            source_line: 435
-            content:
-            - model: TextElement
-              source_line: 435
-              content:
-              - Script tags
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 435
-            content:
-            - " - JavaScript content is stripped"
-            line_break: ''
-          line_break: "\n"
-        marker: '1.'
-        line_break:
-        attached: []
-        nested:
       - model: List::Item
         source_line: 436
         content:
@@ -13164,16 +13133,45 @@ sections:
             - model: TextElement
               source_line: 436
               content:
-              - Style tags
+              - Unmodelled environments
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 436
             content:
-            - " - CSS content is stripped"
+            - " - An environment the grammar has no rule for is carried verbatim,
+              so a "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 436
+            content:
+            - model: TextElement
+              source_line: 436
+              content:
+              - tabular
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 436
+            content:
+            - " inside a "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 436
+            content:
+            - model: TextElement
+              source_line: 436
+              content:
+              - table
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 436
+            content:
+            - " float round-trips as raw source"
             line_break: ''
           line_break: "\n"
-        marker: '2.'
+        marker: '1.'
         line_break:
         attached: []
         nested:
@@ -13189,16 +13187,95 @@ sections:
             - model: TextElement
               source_line: 437
               content:
-              - Custom elements
+              - Tables
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 437
             content:
-            - " - Web components not supported"
+            - " - "
             line_break: ''
+          - model: Inline::Monospace
+            source_line: 437
+            content:
+            - model: TextElement
+              source_line: 437
+              content:
+              - "\\hline"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 437
+            content:
+            - ", booktabs rules, "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 437
+            content:
+            - model: TextElement
+              source_line: 437
+              content:
+              - "\\multirow"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 437
+            content:
+            - " spans and header rows are not modelled; "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 437
+            content:
+            - model: TextElement
+              source_line: 437
+              content:
+              - "\\multicolumn"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 437
+            content:
+            - " is carried as a cell's "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 437
+            content:
+            - model: TextElement
+              source_line: 437
+              content:
+              - colspan
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 437
+            content:
+            - ", and the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 437
+            content:
+            - model: TextElement
+              source_line: 437
+              content:
+              - tabular
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 437
+            content:
+            - " preamble survives as the table's "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 437
+            content:
+            - model: TextElement
+              source_line: 437
+              content:
+              - cols
+              line_break: ''
+            unconstrained: false
           line_break: "\n"
-        marker: '3.'
+        marker: '2.'
         line_break:
         attached: []
         nested:
@@ -13214,228 +13291,25 @@ sections:
             - model: TextElement
               source_line: 438
               content:
-              - SVG content
+              - Images
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 438
             content:
-            - " - Limited SVG support"
-            line_break: ''
-          line_break: "\n"
-        marker: '4.'
-        line_break:
-        attached: []
-        nested:
-      ol_count: 1
-    - model: LineBreak
-      source_line: 439
-      line_break: "\n"
-    sections: []
-    attribute_list:
-  - model: Section
-    source_line: 440
-    title:
-      model: Title
-      source_line: 440
-      content: LaTeX Limitations
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
-    - model: List::Ordered
-      source_line: 442
-      prefix: "."
-      items:
-      - model: List::Item
-        source_line: 442
-        content:
-        - model: TextElement
-          source_line: 442
-          content:
-          - model: Inline::Bold
-            source_line: 442
-            content:
-            - model: TextElement
-              source_line: 442
-              content:
-              - Unmodelled environments
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 442
-            content:
-            - " - An environment the grammar has no rule for is carried verbatim,
-              so a "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 442
-            content:
-            - model: TextElement
-              source_line: 442
-              content:
-              - tabular
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 442
-            content:
-            - " inside a "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 442
-            content:
-            - model: TextElement
-              source_line: 442
-              content:
-              - table
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 442
-            content:
-            - " float round-trips as raw source"
-            line_break: ''
-          line_break: "\n"
-        marker: '1.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 443
-        content:
-        - model: TextElement
-          source_line: 443
-          content:
-          - model: Inline::Bold
-            source_line: 443
-            content:
-            - model: TextElement
-              source_line: 443
-              content:
-              - Tables
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 443
-            content:
-            - " - "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 443
-            content:
-            - model: TextElement
-              source_line: 443
-              content:
-              - "\\hline"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 443
-            content:
-            - ", booktabs rules, "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 443
-            content:
-            - model: TextElement
-              source_line: 443
-              content:
-              - "\\multirow"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 443
-            content:
-            - " spans and header rows are not modelled; "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 443
-            content:
-            - model: TextElement
-              source_line: 443
-              content:
-              - "\\multicolumn"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 443
-            content:
-            - " is carried as a cell's "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 443
-            content:
-            - model: TextElement
-              source_line: 443
-              content:
-              - colspan
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 443
-            content:
-            - ", and the "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 443
-            content:
-            - model: TextElement
-              source_line: 443
-              content:
-              - tabular
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 443
-            content:
-            - " preamble survives as the table's "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 443
-            content:
-            - model: TextElement
-              source_line: 443
-              content:
-              - cols
-              line_break: ''
-            unconstrained: false
-          line_break: "\n"
-        marker: '2.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 444
-        content:
-        - model: TextElement
-          source_line: 444
-          content:
-          - model: Inline::Bold
-            source_line: 444
-            content:
-            - model: TextElement
-              source_line: 444
-              content:
-              - Images
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 444
-            content:
             - " - Only the path of "
             line_break: ''
           - model: Inline::Monospace
-            source_line: 444
+            source_line: 438
             content:
             - model: TextElement
-              source_line: 444
+              source_line: 438
               content:
               - "\\includegraphics"
               line_break: ''
             unconstrained: false
           - model: TextElement
-            source_line: 444
+            source_line: 438
             content:
             - " is read: the optional argument (width, height) and alt text are not
               modelled, and there are no inline images"
@@ -13446,78 +13320,78 @@ sections:
         attached: []
         nested:
       - model: List::Item
-        source_line: 445
+        source_line: 439
         content:
         - model: TextElement
-          source_line: 445
+          source_line: 439
           content:
           - model: Inline::Bold
-            source_line: 445
+            source_line: 439
             content:
             - model: TextElement
-              source_line: 445
+              source_line: 439
               content:
               - Skipped commands
               line_break: ''
             unconstrained: true
           - model: TextElement
-            source_line: 445
+            source_line: 439
             content:
             - " - "
             line_break: ''
           - model: Inline::Monospace
-            source_line: 445
+            source_line: 439
             content:
             - model: TextElement
-              source_line: 445
+              source_line: 439
               content:
               - "\\maketitle"
               line_break: ''
             unconstrained: false
           - model: TextElement
-            source_line: 445
+            source_line: 439
             content:
             - ", "
             line_break: ''
           - model: Inline::Monospace
-            source_line: 445
+            source_line: 439
             content:
             - model: TextElement
-              source_line: 445
+              source_line: 439
               content:
               - "\\tableofcontents"
               line_break: ''
             unconstrained: false
           - model: TextElement
-            source_line: 445
+            source_line: 439
             content:
             - ", "
             line_break: ''
           - model: Inline::Monospace
-            source_line: 445
+            source_line: 439
             content:
             - model: TextElement
-              source_line: 445
+              source_line: 439
               content:
               - "\\usepackage"
               line_break: ''
             unconstrained: false
           - model: TextElement
-            source_line: 445
+            source_line: 439
             content:
             - ", "
             line_break: ''
           - model: Inline::Monospace
-            source_line: 445
+            source_line: 439
             content:
             - model: TextElement
-              source_line: 445
+              source_line: 439
               content:
               - "\\newcommand"
               line_break: ''
             unconstrained: false
           - model: TextElement
-            source_line: 445
+            source_line: 439
             content:
             - " and the other layout and preamble commands are skipped"
             line_break: ''
@@ -13528,42 +13402,42 @@ sections:
         nested:
       ol_count: 1
     - model: LineBreak
-      source_line: 446
+      source_line: 440
       line_break: "\n"
     - model: Paragraph
-      source_line: 447
+      source_line: 441
       content:
       - model: TextElement
-        source_line: 447
+        source_line: 441
         content:
         - 'The bindings lane is no longer a limitation: the LaTeX artifact carries
           a'
         line_break: "\n"
       - model: TextElement
-        source_line: 448
+        source_line: 442
         content:
         - model: Inline::Monospace
-          source_line: 448
+          source_line: 442
           content:
           - model: TextElement
-            source_line: 448
+            source_line: 442
             content:
             - model_bindings
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 448
+          source_line: 442
           content:
           - " table and the engine carries the LaTeX CoreModel transform"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 449
+        source_line: 443
         content:
         - and serializer (ceradoc-rs#41), so both layers are pinned natively against
         line_break: "\n"
       - model: TextElement
-        source_line: 450
+        source_line: 444
         content:
         - the sealed vectors.
         line_break: "\n"
@@ -13573,19 +13447,243 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 452
+    source_line: 446
     title:
       model: Title
-      source_line: 452
+      source_line: 446
       content: reStructuredText Limitations
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: List::Ordered
-      source_line: 454
+      source_line: 448
       prefix: "."
       items:
+      - model: List::Item
+        source_line: 448
+        content:
+        - model: TextElement
+          source_line: 448
+          content:
+          - model: Inline::Bold
+            source_line: 448
+            content:
+            - model: TextElement
+              source_line: 448
+              content:
+              - Table flavours
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 448
+            content:
+            - " - Both grid and simple tables are read, but CoreModel has one table
+              node, so a simple table comes back as a grid table"
+            line_break: ''
+          line_break: "\n"
+        marker: '1.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 449
+        content:
+        - model: TextElement
+          source_line: 449
+          content:
+          - model: Inline::Bold
+            source_line: 449
+            content:
+            - model: TextElement
+              source_line: 449
+              content:
+              - Field lists
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 449
+            content:
+            - " - A leading docinfo field list becomes document metadata; any other
+              field list becomes a definition list and comes back as one"
+            line_break: ''
+          line_break: "\n"
+        marker: '2.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 450
+        content:
+        - model: TextElement
+          source_line: 450
+          content:
+          - model: Inline::Bold
+            source_line: 450
+            content:
+            - model: TextElement
+              source_line: 450
+              content:
+              - Verbatim passthrough
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 450
+            content:
+            - " - An external target and a substitution definition travel through
+              CoreModel as verbatim source and come back unchanged"
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 451
+        content:
+        - model: TextElement
+          source_line: 451
+          content:
+          - model: Inline::Bold
+            source_line: 451
+            content:
+            - model: TextElement
+              source_line: 451
+              content:
+              - Roles
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 451
+            content:
+            - " - An interpreted-text role travels as an element attribute, so "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 451
+            content:
+            - model: TextElement
+              source_line: 451
+              content:
+              - ":sub:"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 451
+            content:
+            - " and "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 451
+            content:
+            - model: TextElement
+              source_line: 451
+              content:
+              - ":sup:"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 451
+            content:
+            - " are not a typed subscript or superscript"
+            line_break: ''
+          line_break: "\n"
+        marker: '4.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 452
+        content:
+        - model: TextElement
+          source_line: 452
+          content:
+          - model: Inline::Bold
+            source_line: 452
+            content:
+            - model: TextElement
+              source_line: 452
+              content:
+              - Citations
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 452
+            content:
+            - " - A citation reference is a cross-reference with a citation argument,
+              not the typed citation node"
+            line_break: ''
+          line_break: "\n"
+        marker: '5.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 453
+        content:
+        - model: TextElement
+          source_line: 453
+          content:
+          - model: Inline::Bold
+            source_line: 453
+            content:
+            - model: TextElement
+              source_line: 453
+              content:
+              - Images
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 453
+            content:
+            - " - Only the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 453
+            content:
+            - model: TextElement
+              source_line: 453
+              content:
+              - image
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 453
+            content:
+            - " and "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 453
+            content:
+            - model: TextElement
+              source_line: 453
+              content:
+              - figure
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 453
+            content:
+            - " directives are read; "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 453
+            content:
+            - model: TextElement
+              source_line: 453
+              content:
+              - ":alt:"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 453
+            content:
+            - " is read but not written back, and there are no inline images"
+            line_break: ''
+          line_break: "\n"
+        marker: '6.'
+        line_break:
+        attached: []
+        nested:
       - model: List::Item
         source_line: 454
         content:
@@ -13598,17 +13696,17 @@ sections:
             - model: TextElement
               source_line: 454
               content:
-              - Table flavours
+              - Internal targets
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 454
             content:
-            - " - Both grid and simple tables are read, but CoreModel has one table
-              node, so a simple table comes back as a grid table"
+            - " - An internal target becomes the id of the block it anchors and is
+              written back before that block"
             line_break: ''
           line_break: "\n"
-        marker: '1.'
+        marker: '7.'
         line_break:
         attached: []
         nested:
@@ -13624,257 +13722,33 @@ sections:
             - model: TextElement
               source_line: 455
               content:
-              - Field lists
+              - Section adornments
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 455
             content:
-            - " - A leading docinfo field list becomes document metadata; any other
-              field list becomes a definition list and comes back as one"
-            line_break: ''
-          line_break: "\n"
-        marker: '2.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 456
-        content:
-        - model: TextElement
-          source_line: 456
-          content:
-          - model: Inline::Bold
-            source_line: 456
-            content:
-            - model: TextElement
-              source_line: 456
-              content:
-              - Verbatim passthrough
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 456
-            content:
-            - " - An external target and a substitution definition travel through
-              CoreModel as verbatim source and come back unchanged"
-            line_break: ''
-          line_break: "\n"
-        marker: '3.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 457
-        content:
-        - model: TextElement
-          source_line: 457
-          content:
-          - model: Inline::Bold
-            source_line: 457
-            content:
-            - model: TextElement
-              source_line: 457
-              content:
-              - Roles
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 457
-            content:
-            - " - An interpreted-text role travels as an element attribute, so "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 457
-            content:
-            - model: TextElement
-              source_line: 457
-              content:
-              - ":sub:"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 457
-            content:
-            - " and "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 457
-            content:
-            - model: TextElement
-              source_line: 457
-              content:
-              - ":sup:"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 457
-            content:
-            - " are not a typed subscript or superscript"
-            line_break: ''
-          line_break: "\n"
-        marker: '4.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 458
-        content:
-        - model: TextElement
-          source_line: 458
-          content:
-          - model: Inline::Bold
-            source_line: 458
-            content:
-            - model: TextElement
-              source_line: 458
-              content:
-              - Citations
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 458
-            content:
-            - " - A citation reference is a cross-reference with a citation argument,
-              not the typed citation node"
-            line_break: ''
-          line_break: "\n"
-        marker: '5.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 459
-        content:
-        - model: TextElement
-          source_line: 459
-          content:
-          - model: Inline::Bold
-            source_line: 459
-            content:
-            - model: TextElement
-              source_line: 459
-              content:
-              - Images
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 459
-            content:
-            - " - Only the "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 459
-            content:
-            - model: TextElement
-              source_line: 459
-              content:
-              - image
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 459
-            content:
-            - " and "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 459
-            content:
-            - model: TextElement
-              source_line: 459
-              content:
-              - figure
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 459
-            content:
-            - " directives are read; "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 459
-            content:
-            - model: TextElement
-              source_line: 459
-              content:
-              - ":alt:"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 459
-            content:
-            - " is read but not written back, and there are no inline images"
-            line_break: ''
-          line_break: "\n"
-        marker: '6.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 460
-        content:
-        - model: TextElement
-          source_line: 460
-          content:
-          - model: Inline::Bold
-            source_line: 460
-            content:
-            - model: TextElement
-              source_line: 460
-              content:
-              - Internal targets
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 460
-            content:
-            - " - An internal target becomes the id of the block it anchors and is
-              written back before that block"
-            line_break: ''
-          line_break: "\n"
-        marker: '7.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 461
-        content:
-        - model: TextElement
-          source_line: 461
-          content:
-          - model: Inline::Bold
-            source_line: 461
-            content:
-            - model: TextElement
-              source_line: 461
-              content:
-              - Section adornments
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 461
-            content:
             - " - Adornments are regenerated, so a "
             line_break: ''
           - model: Inline::Monospace
-            source_line: 461
+            source_line: 455
             content:
             - model: TextElement
-              source_line: 461
+              source_line: 455
               content:
               - "---"
               line_break: ''
             unconstrained: false
           - model: TextElement
-            source_line: 461
+            source_line: 455
             content:
             - " underline can come back as "
             line_break: ''
           - model: Inline::Monospace
-            source_line: 461
+            source_line: 455
             content:
             - model: TextElement
-              source_line: 461
+              source_line: 455
               content:
               - "-"
               line_break: ''
@@ -13886,41 +13760,41 @@ sections:
         nested:
       ol_count: 1
     - model: LineBreak
-      source_line: 462
+      source_line: 456
       line_break: "\n"
     - model: Paragraph
-      source_line: 463
+      source_line: 457
       content:
       - model: TextElement
-        source_line: 463
+        source_line: 457
         content:
         - The corpus manifest now records reStructuredText at both layers
         line_break: "\n"
       - model: TextElement
-        source_line: 464
+        source_line: 458
         content:
         - model: TextElement
-          source_line: 464
+          source_line: 458
           content:
           - "("
           line_break: ''
         - model: Inline::Monospace
-          source_line: 464
+          source_line: 458
           content:
           - model: TextElement
-            source_line: 464
+            source_line: 458
             content:
             - native_reach
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 464
+          source_line: 458
           content:
           - "), so the cross-runtime conformance runners replay its"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 465
+        source_line: 459
         content:
         - vectors like the other five carrier syntaxes.
         line_break: "\n"
@@ -13930,19 +13804,268 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 467
+    source_line: 461
     title:
       model: Title
-      source_line: 467
+      source_line: 461
       content: Selagraph Limitations
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: List::Ordered
-      source_line: 469
+      source_line: 463
       prefix: "."
       items:
+      - model: List::Item
+        source_line: 463
+        content:
+        - model: TextElement
+          source_line: 463
+          content:
+          - model: Inline::Bold
+            source_line: 463
+            content:
+            - model: TextElement
+              source_line: 463
+              content:
+              - Metadata nesting
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 463
+            content:
+            - " - A metadata block's entries flatten into dotted CoreModel metadata
+              keys and are written back in the nested-key form, whatever nesting the
+              source used"
+            line_break: ''
+          line_break: "\n"
+        marker: '1.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 464
+        content:
+        - model: TextElement
+          source_line: 464
+          content:
+          - model: Inline::Bold
+            source_line: 464
+            content:
+            - model: TextElement
+              source_line: 464
+              content:
+              - Constructor-form terms
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 464
+            content:
+            - " - A "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 464
+            content:
+            - model: TextElement
+              source_line: 464
+              content:
+              - module.term(...)
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 464
+            content:
+            - " constructor is written back in the equivalent field form"
+            line_break: ''
+          line_break: "\n"
+        marker: '2.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 465
+        content:
+        - model: TextElement
+          source_line: 465
+          content:
+          - model: Inline::Bold
+            source_line: 465
+            content:
+            - model: TextElement
+              source_line: 465
+              content:
+              - Document title attributes
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 465
+            content:
+            - " - An attribute line written directly under a "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 465
+            content:
+            - model: TextElement
+              source_line: 465
+              content:
+              - "= Title"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 465
+            content:
+            - " line is not carried: the title becomes the document element's own
+              title and the blocks under it become the body"
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 466
+        content:
+        - model: TextElement
+          source_line: 466
+          content:
+          - model: Inline::Bold
+            source_line: 466
+            content:
+            - model: TextElement
+              source_line: 466
+              content:
+              - Tables
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 466
+            content:
+            - " - The "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 466
+            content:
+            - model: TextElement
+              source_line: 466
+              content:
+              - cols=
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 466
+            content:
+            - " attribute and the per-cell format specifiers are read but not written
+              back"
+            line_break: ''
+          line_break: "\n"
+        marker: '4.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 467
+        content:
+        - model: TextElement
+          source_line: 467
+          content:
+          - model: Inline::Bold
+            source_line: 467
+            content:
+            - model: TextElement
+              source_line: 467
+              content:
+              - Delimiters
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 467
+            content:
+            - " - Fences are normalized: a "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 467
+            content:
+            - model: TextElement
+              source_line: 467
+              content:
+              - "----"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 467
+            content:
+            - " listing comes back as "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 467
+            content:
+            - model: TextElement
+              source_line: 467
+              content:
+              - "--"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 467
+            content:
+            - ", and a "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 467
+            content:
+            - model: TextElement
+              source_line: 467
+              content:
+              - ____
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 467
+            content:
+            - " quote as "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 467
+            content:
+            - model: TextElement
+              source_line: 467
+              content:
+              - _____
+              line_break: ''
+            unconstrained: false
+          line_break: "\n"
+        marker: '5.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 468
+        content:
+        - model: TextElement
+          source_line: 468
+          content:
+          - model: Inline::Bold
+            source_line: 468
+            content:
+            - model: TextElement
+              source_line: 468
+              content:
+              - Interpretive mode
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 468
+            content:
+            - " - Authored modules, evaluation, contexts, introspection, rules and
+              assertions are implemented; LML import, function bodies and call-argument
+              evaluation are not — see the Selagraph Modes section"
+            line_break: ''
+          line_break: "\n"
+        marker: '6.'
+        line_break:
+        attached: []
+        nested:
       - model: List::Item
         source_line: 469
         content:
@@ -13955,288 +14078,39 @@ sections:
             - model: TextElement
               source_line: 469
               content:
-              - Metadata nesting
+              - Corpus
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 469
             content:
-            - " - A metadata block's entries flatten into dotted CoreModel metadata
-              keys and are written back in the nested-key form, whatever nesting the
-              source used"
-            line_break: ''
-          line_break: "\n"
-        marker: '1.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 470
-        content:
-        - model: TextElement
-          source_line: 470
-          content:
-          - model: Inline::Bold
-            source_line: 470
-            content:
-            - model: TextElement
-              source_line: 470
-              content:
-              - Constructor-form terms
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 470
-            content:
-            - " - A "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 470
-            content:
-            - model: TextElement
-              source_line: 470
-              content:
-              - module.term(...)
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 470
-            content:
-            - " constructor is written back in the equivalent field form"
-            line_break: ''
-          line_break: "\n"
-        marker: '2.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 471
-        content:
-        - model: TextElement
-          source_line: 471
-          content:
-          - model: Inline::Bold
-            source_line: 471
-            content:
-            - model: TextElement
-              source_line: 471
-              content:
-              - Document title attributes
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 471
-            content:
-            - " - An attribute line written directly under a "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 471
-            content:
-            - model: TextElement
-              source_line: 471
-              content:
-              - "= Title"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 471
-            content:
-            - " line is not carried: the title becomes the document element's own
-              title and the blocks under it become the body"
-            line_break: ''
-          line_break: "\n"
-        marker: '3.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 472
-        content:
-        - model: TextElement
-          source_line: 472
-          content:
-          - model: Inline::Bold
-            source_line: 472
-            content:
-            - model: TextElement
-              source_line: 472
-              content:
-              - Tables
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 472
-            content:
             - " - The "
             line_break: ''
           - model: Inline::Monospace
-            source_line: 472
+            source_line: 469
             content:
             - model: TextElement
-              source_line: 472
-              content:
-              - cols=
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 472
-            content:
-            - " attribute and the per-cell format specifiers are read but not written
-              back"
-            line_break: ''
-          line_break: "\n"
-        marker: '4.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 473
-        content:
-        - model: TextElement
-          source_line: 473
-          content:
-          - model: Inline::Bold
-            source_line: 473
-            content:
-            - model: TextElement
-              source_line: 473
-              content:
-              - Delimiters
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 473
-            content:
-            - " - Fences are normalized: a "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 473
-            content:
-            - model: TextElement
-              source_line: 473
-              content:
-              - "----"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 473
-            content:
-            - " listing comes back as "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 473
-            content:
-            - model: TextElement
-              source_line: 473
-              content:
-              - "--"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 473
-            content:
-            - ", and a "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 473
-            content:
-            - model: TextElement
-              source_line: 473
-              content:
-              - ____
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 473
-            content:
-            - " quote as "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 473
-            content:
-            - model: TextElement
-              source_line: 473
-              content:
-              - _____
-              line_break: ''
-            unconstrained: false
-          line_break: "\n"
-        marker: '5.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 474
-        content:
-        - model: TextElement
-          source_line: 474
-          content:
-          - model: Inline::Bold
-            source_line: 474
-            content:
-            - model: TextElement
-              source_line: 474
-              content:
-              - Interpretive mode
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 474
-            content:
-            - " - Authored modules, evaluation, contexts, introspection, rules and
-              assertions are implemented; LML import, function bodies and call-argument
-              evaluation are not — see the Selagraph Modes section"
-            line_break: ''
-          line_break: "\n"
-        marker: '6.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 475
-        content:
-        - model: TextElement
-          source_line: 475
-          content:
-          - model: Inline::Bold
-            source_line: 475
-            content:
-            - model: TextElement
-              source_line: 475
-              content:
-              - Corpus
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 475
-            content:
-            - " - The "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 475
-            content:
-            - model: TextElement
-              source_line: 475
+              source_line: 469
               content:
               - rice.sel
               line_break: ''
             unconstrained: false
           - model: TextElement
-            source_line: 475
+            source_line: 469
             content:
             - " corpus document still uses the pre-module form ("
             line_break: ''
           - model: Inline::Monospace
-            source_line: 475
+            source_line: 469
             content:
             - model: TextElement
-              source_line: 475
+              source_line: 469
               content:
               - ceradoc-ruby#635
               line_break: ''
             unconstrained: false
           - model: TextElement
-            source_line: 475
+            source_line: 469
             content:
             - ")"
             line_break: ''
@@ -14247,46 +14121,46 @@ sections:
         nested:
       ol_count: 1
     - model: LineBreak
-      source_line: 476
+      source_line: 470
       line_break: "\n"
     - model: Paragraph
-      source_line: 477
+      source_line: 471
       content:
       - model: TextElement
-        source_line: 477
+        source_line: 471
         content:
         - 'The bindings lane is no longer a limitation: the Selagraph artifact carries'
         line_break: "\n"
       - model: TextElement
-        source_line: 478
+        source_line: 472
         content:
         - model: TextElement
-          source_line: 478
+          source_line: 472
           content:
           - 'a '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 478
+          source_line: 472
           content:
           - model: TextElement
-            source_line: 478
+            source_line: 472
             content:
             - model_bindings
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 478
+          source_line: 472
           content:
           - " table and the engine carries the Selagraph CoreModel"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 479
+        source_line: 473
         content:
         - transform and serializer (ceradoc-rs#41), so both layers are pinned natively
         line_break: "\n"
       - model: TextElement
-        source_line: 480
+        source_line: 474
         content:
         - against the sealed vectors.
         line_break: "\n"
@@ -14296,35 +14170,143 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 482
+    source_line: 476
     title:
       model: Title
-      source_line: 482
+      source_line: 476
       content: OSCAL Serializer Lane
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 484
+      source_line: 478
       content:
       - model: TextElement
-        source_line: 484
+        source_line: 478
         content:
         - model: TextElement
-          source_line: 484
+          source_line: 478
           content:
           - 'OSCAL is an output format with no parse lane: '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 484
+          source_line: 478
           content:
           - model: TextElement
-            source_line: 484
+            source_line: 478
             content:
             - Ceradoc::Oscal.parse_to_core
             line_break: ''
           unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 479
+        content:
+        - model: TextElement
+          source_line: 479
+          content:
+          - 'raises '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 479
+          content:
+          - model: TextElement
+            source_line: 479
+            content:
+            - UnsupportedFormatError
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 479
+          content:
+          - ". "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 479
+          content:
+          - model: TextElement
+            source_line: 479
+            content:
+            - 'Ceradoc.serialize(core, to: :oscal)'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 479
+          content:
+          - " projects"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 480
+        content:
+        - CoreModel through the correspondence-driven transform to an OSCAL catalog
+          and
+        line_break: "\n"
+      - model: TextElement
+        source_line: 481
+        content:
+        - model: TextElement
+          source_line: 481
+          content:
+          - 'serializes YAML (default), JSON or XML, with a caller-supplied '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 481
+          content:
+          - model: TextElement
+            source_line: 481
+            content:
+            - uuid
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 482
+        content:
+        - overriding the deterministic one. The engine carries the same serializer
+        line_break: "\n"
+      - model: TextElement
+        source_line: 483
+        content:
+        - model: TextElement
+          source_line: 483
+          content:
+          - "("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 483
+          content:
+          - model: TextElement
+            source_line: 483
+            content:
+            - core_to_oscal
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 483
+          content:
+          - " / "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 483
+          content:
+          - model: TextElement
+            source_line: 483
+            content:
+            - oscal_from_core
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 483
+          content:
+          - ", ceradoc-rs#58); the shared OSCAL fixture"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 484
+        content:
+        - pins byte-equal JSON (compact and pretty), YAML, XML and the explicit-UUID
         line_break: "\n"
       - model: TextElement
         source_line: 485
@@ -14332,127 +14314,19 @@ sections:
         - model: TextElement
           source_line: 485
           content:
-          - 'raises '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 485
-          content:
-          - model: TextElement
-            source_line: 485
-            content:
-            - UnsupportedFormatError
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 485
-          content:
-          - ". "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 485
-          content:
-          - model: TextElement
-            source_line: 485
-            content:
-            - 'Ceradoc.serialize(core, to: :oscal)'
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 485
-          content:
-          - " projects"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 486
-        content:
-        - CoreModel through the correspondence-driven transform to an OSCAL catalog
-          and
-        line_break: "\n"
-      - model: TextElement
-        source_line: 487
-        content:
-        - model: TextElement
-          source_line: 487
-          content:
-          - 'serializes YAML (default), JSON or XML, with a caller-supplied '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 487
-          content:
-          - model: TextElement
-            source_line: 487
-            content:
-            - uuid
-            line_break: ''
-          unconstrained: false
-        line_break: "\n"
-      - model: TextElement
-        source_line: 488
-        content:
-        - overriding the deterministic one. The engine carries the same serializer
-        line_break: "\n"
-      - model: TextElement
-        source_line: 489
-        content:
-        - model: TextElement
-          source_line: 489
-          content:
-          - "("
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 489
-          content:
-          - model: TextElement
-            source_line: 489
-            content:
-            - core_to_oscal
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 489
-          content:
-          - " / "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 489
-          content:
-          - model: TextElement
-            source_line: 489
-            content:
-            - oscal_from_core
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 489
-          content:
-          - ", ceradoc-rs#58); the shared OSCAL fixture"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 490
-        content:
-        - pins byte-equal JSON (compact and pretty), YAML, XML and the explicit-UUID
-        line_break: "\n"
-      - model: TextElement
-        source_line: 491
-        content:
-        - model: TextElement
-          source_line: 491
-          content:
           - 'override in '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 491
+          source_line: 485
           content:
           - model: TextElement
-            source_line: 491
+            source_line: 485
             content:
             - native_shadow_spec.rb
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 491
+          source_line: 485
           content:
           - "."
           line_break: ''
@@ -14464,22 +14338,22 @@ sections:
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 493
+  source_line: 487
   title:
     model: Title
-    source_line: 493
+    source_line: 487
     content: Performance Characteristics
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Table
-    source_line: 495
+    source_line: 489
     rows:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 497
+        source_line: 491
         content:
         - model: TextElement
           content:
@@ -14489,7 +14363,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 497
+        source_line: 491
         content:
         - model: TextElement
           content:
@@ -14499,7 +14373,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 497
+        source_line: 491
         content:
         - model: TextElement
           content:
@@ -14512,7 +14386,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 499
+        source_line: 493
         content:
         - model: TextElement
           content:
@@ -14522,7 +14396,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 499
+        source_line: 493
         content:
         - model: TextElement
           content:
@@ -14532,7 +14406,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 499
+        source_line: 493
         content:
         - model: TextElement
           content:
@@ -14545,7 +14419,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 500
+        source_line: 494
         content:
         - model: TextElement
           content:
@@ -14555,7 +14429,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 500
+        source_line: 494
         content:
         - model: TextElement
           content:
@@ -14565,7 +14439,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 500
+        source_line: 494
         content:
         - model: TextElement
           content:
@@ -14578,7 +14452,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 501
+        source_line: 495
         content:
         - model: TextElement
           content:
@@ -14588,7 +14462,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 501
+        source_line: 495
         content:
         - model: TextElement
           content:
@@ -14598,7 +14472,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 501
+        source_line: 495
         content:
         - model: TextElement
           content:
@@ -14611,7 +14485,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 502
+        source_line: 496
         content:
         - model: TextElement
           content:
@@ -14621,7 +14495,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 502
+        source_line: 496
         content:
         - model: TextElement
           content:
@@ -14631,7 +14505,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 502
+        source_line: 496
         content:
         - model: TextElement
           content:
@@ -14644,7 +14518,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 503
+        source_line: 497
         content:
         - model: TextElement
           content:
@@ -14654,7 +14528,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 503
+        source_line: 497
         content:
         - model: TextElement
           content:
@@ -14664,7 +14538,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 503
+        source_line: 497
         content:
         - model: TextElement
           content:
@@ -14677,7 +14551,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 504
+        source_line: 498
         content:
         - model: TextElement
           content:
@@ -14687,7 +14561,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 504
+        source_line: 498
         content:
         - model: TextElement
           content:
@@ -14697,7 +14571,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 504
+        source_line: 498
         content:
         - model: TextElement
           content:
@@ -14710,7 +14584,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 505
+        source_line: 499
         content:
         - model: TextElement
           content:
@@ -14720,7 +14594,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 505
+        source_line: 499
         content:
         - model: TextElement
           content:
@@ -14730,7 +14604,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 505
+        source_line: 499
         content:
         - model: TextElement
           content:
@@ -14743,7 +14617,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 506
+        source_line: 500
         content:
         - model: TextElement
           content:
@@ -14753,7 +14627,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 506
+        source_line: 500
         content:
         - model: TextElement
           content:
@@ -14763,7 +14637,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 506
+        source_line: 500
         content:
         - model: TextElement
           content:
@@ -14775,7 +14649,7 @@ sections:
       header: false
     attrs:
       model: AttributeList
-      source_line: 495
+      source_line: 489
       positional:
       - model: AttributeListAttribute
         value: "%header"
@@ -14787,27 +14661,27 @@ sections:
       rejected_positional: []
       rejected_named: []
   - model: LineBreak
-    source_line: 508
+    source_line: 502
     line_break: "\n"
   sections: []
   attribute_list:
 - model: Section
-  source_line: 509
+  source_line: 503
   title:
     model: Title
-    source_line: 509
+    source_line: 503
     content: Ruby Version Support
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Table
-    source_line: 511
+    source_line: 505
     rows:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 513
+        source_line: 507
         content:
         - model: TextElement
           content:
@@ -14817,7 +14691,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 513
+        source_line: 507
         content:
         - model: TextElement
           content:
@@ -14827,7 +14701,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 513
+        source_line: 507
         content:
         - model: TextElement
           content:
@@ -14840,7 +14714,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 515
+        source_line: 509
         content:
         - model: TextElement
           content:
@@ -14850,7 +14724,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 515
+        source_line: 509
         content:
         - model: TextElement
           content:
@@ -14860,7 +14734,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 515
+        source_line: 509
         content:
         - model: TextElement
           content:
@@ -14873,7 +14747,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 516
+        source_line: 510
         content:
         - model: TextElement
           content:
@@ -14883,7 +14757,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 516
+        source_line: 510
         content:
         - model: TextElement
           content:
@@ -14905,7 +14779,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 517
+        source_line: 511
         content:
         - model: TextElement
           content:
@@ -14915,7 +14789,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 517
+        source_line: 511
         content:
         - model: TextElement
           content:
@@ -14925,7 +14799,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 517
+        source_line: 511
         content:
         - model: TextElement
           content:
@@ -14938,7 +14812,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 518
+        source_line: 512
         content:
         - model: TextElement
           content:
@@ -14948,7 +14822,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 518
+        source_line: 512
         content:
         - model: TextElement
           content:
@@ -14958,7 +14832,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 518
+        source_line: 512
         content:
         - model: TextElement
           content:
@@ -15005,7 +14879,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 519
+        source_line: 513
         content:
         - model: TextElement
           content:
@@ -15015,7 +14889,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 519
+        source_line: 513
         content:
         - model: TextElement
           content:
@@ -15025,7 +14899,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 519
+        source_line: 513
         content:
         - model: TextElement
           content:
@@ -15037,7 +14911,7 @@ sections:
       header: false
     attrs:
       model: AttributeList
-      source_line: 511
+      source_line: 505
       positional:
       - model: AttributeListAttribute
         value: "%header"
@@ -15049,83 +14923,83 @@ sections:
       rejected_positional: []
       rejected_named: []
   - model: LineBreak
-    source_line: 521
+    source_line: 515
     line_break: "\n"
   - model: Paragraph
-    source_line: 522
+    source_line: 516
     content:
     - model: TextElement
-      source_line: 522
+      source_line: 516
       content:
       - Platform gems ship one prebuilt native extension per Ruby ABI —
       line_break: "\n"
     - model: TextElement
-      source_line: 523
+      source_line: 517
       content:
       - model: Inline::Monospace
-        source_line: 523
+        source_line: 517
         content:
         - model: TextElement
-          source_line: 523
+          source_line: 517
           content:
           - lib/ceradoc/3.3
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 523
+        source_line: 517
         content:
         - ", "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 523
+        source_line: 517
         content:
         - model: TextElement
-          source_line: 523
+          source_line: 517
           content:
           - '3.4'
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 523
+        source_line: 517
         content:
         - ", "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 523
+        source_line: 517
         content:
         - model: TextElement
-          source_line: 523
+          source_line: 517
           content:
           - '4.0'
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 523
+        source_line: 517
         content:
         - " and "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 523
+        source_line: 517
         content:
         - model: TextElement
-          source_line: 523
+          source_line: 517
           content:
           - '4.1'
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 523
+        source_line: 517
         content:
         - " — so each supported Ruby loads the"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 524
+      source_line: 518
       content:
       - binary built for it. The source gem compiles the extension on install, and
       line_break: "\n"
     - model: TextElement
-      source_line: 525
+      source_line: 519
       content:
       - either lane falls back to the pure-Ruby engine when no native backend loads.
       line_break: "\n"
@@ -15134,34 +15008,215 @@ sections:
     trailing_newlines:
   sections:
   - model: Section
-    source_line: 527
+    source_line: 521
     title:
       model: Title
-      source_line: 527
+      source_line: 521
       content: Ruby 4.1 in CI
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 529
+      source_line: 523
       content:
+      - model: TextElement
+        source_line: 523
+        content:
+        - model: Inline::Monospace
+          source_line: 523
+          content:
+          - model: TextElement
+            source_line: 523
+            content:
+            - ruby/setup-ruby
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 523
+          content:
+          - " v1.350.0 (2026-12-25, ruby/setup-ruby#996) published its"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 524
+        content:
+        - model: TextElement
+          source_line: 524
+          content:
+          - 'stable '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 524
+          content:
+          - model: TextElement
+            source_line: 524
+            content:
+            - 4.1.0
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 524
+          content:
+          - " build. Before that its "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 524
+          content:
+          - model: TextElement
+            source_line: 524
+            content:
+            - ruby-builder-versions.json
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 524
+          content:
+          - " listed only"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 525
+        content:
+        - model: Inline::Monospace
+          source_line: 525
+          content:
+          - model: TextElement
+            source_line: 525
+            content:
+            - 4.1.0-preview1
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 525
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 525
+          content:
+          - model: TextElement
+            source_line: 525
+            content:
+            - 4.1.0-preview2
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 525
+          content:
+          - " for MRI, so a "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 525
+          content:
+          - model: TextElement
+            source_line: 525
+            content:
+            - '4.1'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 525
+          content:
+          - " lane — and a "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 525
+          content:
+          - model: TextElement
+            source_line: 525
+            content:
+            - 4.1.0
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 526
+        content:
+        - model: TextElement
+          source_line: 526
+          content:
+          - 'lane, which resolves the same way — installed '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 526
+          content:
+          - model: TextElement
+            source_line: 526
+            content:
+            - ruby 4.1.0preview2
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 526
+          content:
+          - ". Any 4.1"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 527
+        content:
+        - result from before that date is a preview result, including the lanes that
+          made
+        line_break: "\n"
+      - model: TextElement
+        source_line: 528
+        content:
+        - model: TextElement
+          source_line: 528
+          content:
+          - "#637 green. The Windows manifest ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 528
+          content:
+          - model: TextElement
+            source_line: 528
+            content:
+            - windows-versions.json
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 528
+          content:
+          - ") was the exception:"
+          line_break: ''
+        line_break: "\n"
       - model: TextElement
         source_line: 529
         content:
+        - model: TextElement
+          source_line: 529
+          content:
+          - 'it listed no 4.1, so the '
+          line_break: ''
         - model: Inline::Monospace
           source_line: 529
           content:
           - model: TextElement
             source_line: 529
             content:
-            - ruby/setup-ruby
+            - rake
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 529
           content:
-          - " v1.350.0 (2026-12-25, ruby/setup-ruby#996) published its"
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 529
+          content:
+          - model: TextElement
+            source_line: 529
+            content:
+            - ceradoc-native
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 529
+          content:
+          - " Windows legs excluded 4.1."
           line_break: ''
         line_break: "\n"
       - model: TextElement
@@ -15170,7 +15225,7 @@ sections:
         - model: TextElement
           source_line: 530
           content:
-          - 'stable '
+          - 'It lists 4.1.0 now, and the '
           line_break: ''
         - model: Inline::Monospace
           source_line: 530
@@ -15178,83 +15233,19 @@ sections:
           - model: TextElement
             source_line: 530
             content:
-            - 4.1.0
+            - ceradoc-native
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 530
           content:
-          - " build. Before that its "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 530
-          content:
-          - model: TextElement
-            source_line: 530
-            content:
-            - ruby-builder-versions.json
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 530
-          content:
-          - " listed only"
+          - " Windows leg runs on 4.1: that"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 531
         content:
-        - model: Inline::Monospace
-          source_line: 531
-          content:
-          - model: TextElement
-            source_line: 531
-            content:
-            - 4.1.0-preview1
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 531
-          content:
-          - " and "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 531
-          content:
-          - model: TextElement
-            source_line: 531
-            content:
-            - 4.1.0-preview2
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 531
-          content:
-          - " for MRI, so a "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 531
-          content:
-          - model: TextElement
-            source_line: 531
-            content:
-            - '4.1'
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 531
-          content:
-          - " lane — and a "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 531
-          content:
-          - model: TextElement
-            source_line: 531
-            content:
-            - 4.1.0
-            line_break: ''
-          unconstrained: false
+        - job builds the extension through the gem's extconf, which enables the rb-sys
         line_break: "\n"
       - model: TextElement
         source_line: 532
@@ -15262,7 +15253,7 @@ sections:
         - model: TextElement
           source_line: 532
           content:
-          - 'lane, which resolves the same way — installed '
+          - 'stable-API compiled fallback. The '
           line_break: ''
         - model: Inline::Monospace
           source_line: 532
@@ -15270,80 +15261,42 @@ sections:
           - model: TextElement
             source_line: 532
             content:
-            - ruby 4.1.0preview2
+            - rake
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 532
           content:
-          - ". Any 4.1"
+          - " Windows leg keeps its exclusion: its"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 533
         content:
-        - result from before that date is a preview result, including the lanes that
-          made
+        - model: Inline::Monospace
+          source_line: 533
+          content:
+          - model: TextElement
+            source_line: 533
+            content:
+            - rake native:build
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 533
+          content:
+          - " task builds with plain cargo, and rb-sys 0.9.130's"
+          line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 534
         content:
-        - model: TextElement
-          source_line: 534
-          content:
-          - "#637 green. The Windows manifest ("
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 534
-          content:
-          - model: TextElement
-            source_line: 534
-            content:
-            - windows-versions.json
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 534
-          content:
-          - ") was the exception:"
-          line_break: ''
+        - generated Ruby 4.1 bindings do not compile on Windows (`expected i64, found
         line_break: "\n"
       - model: TextElement
         source_line: 535
         content:
-        - model: TextElement
-          source_line: 535
-          content:
-          - 'it listed no 4.1, so the '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 535
-          content:
-          - model: TextElement
-            source_line: 535
-            content:
-            - rake
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 535
-          content:
-          - " and "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 535
-          content:
-          - model: TextElement
-            source_line: 535
-            content:
-            - ceradoc-native
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 535
-          content:
-          - " Windows legs excluded 4.1."
-          line_break: ''
+        - i32` in magnus). The exclusion goes once rb-sys compiles against Ruby 4.1
         line_break: "\n"
       - model: TextElement
         source_line: 536
@@ -15351,7 +15304,7 @@ sections:
         - model: TextElement
           source_line: 536
           content:
-          - 'It lists 4.1.0 now, and the '
+          - 'there, or once '
           line_break: ''
         - model: Inline::Monospace
           source_line: 536
@@ -15359,90 +15312,11 @@ sections:
           - model: TextElement
             source_line: 536
             content:
-            - ceradoc-native
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 536
-          content:
-          - " Windows leg runs on 4.1: that"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 537
-        content:
-        - job builds the extension through the gem's extconf, which enables the rb-sys
-        line_break: "\n"
-      - model: TextElement
-        source_line: 538
-        content:
-        - model: TextElement
-          source_line: 538
-          content:
-          - 'stable-API compiled fallback. The '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 538
-          content:
-          - model: TextElement
-            source_line: 538
-            content:
-            - rake
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 538
-          content:
-          - " Windows leg keeps its exclusion: its"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 539
-        content:
-        - model: Inline::Monospace
-          source_line: 539
-          content:
-          - model: TextElement
-            source_line: 539
-            content:
-            - rake native:build
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 539
-          content:
-          - " task builds with plain cargo, and rb-sys 0.9.130's"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 540
-        content:
-        - generated Ruby 4.1 bindings do not compile on Windows (`expected i64, found
-        line_break: "\n"
-      - model: TextElement
-        source_line: 541
-        content:
-        - i32` in magnus). The exclusion goes once rb-sys compiles against Ruby 4.1
-        line_break: "\n"
-      - model: TextElement
-        source_line: 542
-        content:
-        - model: TextElement
-          source_line: 542
-          content:
-          - 'there, or once '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 542
-          content:
-          - model: TextElement
-            source_line: 542
-            content:
             - native:build
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 542
+          source_line: 536
           content:
           - " takes the extconf's fallback path (#714)."
           line_break: ''
@@ -15451,33 +15325,33 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Paragraph
-      source_line: 544
+      source_line: 538
       content:
       - model: TextElement
-        source_line: 544
+        source_line: 538
         content:
         - model: Inline::Monospace
-          source_line: 544
+          source_line: 538
           content:
           - model: TextElement
-            source_line: 544
+            source_line: 538
             content:
             - ".github/workflows/ruby-41-readiness.yml"
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 544
+          source_line: 538
           content:
           - " re-checks the remaining upstream fact"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 545
+        source_line: 539
         content:
         - daily (rake-compiler/rake-compiler-dock#222 for the cross-build image) and
         line_break: "\n"
       - model: TextElement
-        source_line: 546
+        source_line: 540
         content:
         - opens an issue the day the workaround can be dropped.
         line_break: "\n"
@@ -15485,8 +15359,160 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Paragraph
-      source_line: 548
+      source_line: 542
       content:
+      - model: TextElement
+        source_line: 542
+        content:
+        - model: Inline::Monospace
+          source_line: 542
+          content:
+          - model: TextElement
+            source_line: 542
+            content:
+            - smoke-linux-ruby41
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 542
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 542
+          content:
+          - model: TextElement
+            source_line: 542
+            content:
+            - smoke-macos-ruby41
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 542
+          content:
+          - " (in "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 542
+          content:
+          - model: TextElement
+            source_line: 542
+            content:
+            - gem-build.yml
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 542
+          content:
+          - " and"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 543
+        content:
+        - model: Inline::Monospace
+          source_line: 543
+          content:
+          - model: TextElement
+            source_line: 543
+            content:
+            - release.yml
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 543
+          content:
+          - ") run unconditionally on "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 543
+          content:
+          - model: TextElement
+            source_line: 543
+            content:
+            - 'ruby-version: "4.1"'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 543
+          content:
+          - " and assert the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 544
+        content:
+        - model: TextElement
+          source_line: 544
+          content:
+          - 'per-ABI '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 544
+          content:
+          - model: TextElement
+            source_line: 544
+            content:
+            - lib/ceradoc/4.1/
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 544
+          content:
+          - " binary loads. The prerelease guard is gone: it"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 545
+        content:
+        - model: TextElement
+          source_line: 545
+          content:
+          - 'retired once '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 545
+          content:
+          - model: TextElement
+            source_line: 545
+            content:
+            - ruby/setup-ruby
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 545
+          content:
+          - " shipped stable 4.1.0, so the assertions now run"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 546
+        content:
+        - on every leg. The 3.0.31 release was the first through it — `ruby 4.1.0
+        line_break: "\n"
+      - model: TextElement
+        source_line: 547
+        content:
+        - model: TextElement
+          source_line: 547
+          content:
+          - "(2026-12-25 revision 149c31e378)`, "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 547
+          content:
+          - model: TextElement
+            source_line: 547
+            content:
+            - 'backend: magnus (CeradocNative)'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 547
+          content:
+          - ","
+          line_break: ''
+        line_break: "\n"
       - model: TextElement
         source_line: 548
         content:
@@ -15496,183 +15522,31 @@ sections:
           - model: TextElement
             source_line: 548
             content:
-            - smoke-linux-ruby41
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 548
-          content:
-          - " and "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 548
-          content:
-          - model: TextElement
-            source_line: 548
-            content:
-            - smoke-macos-ruby41
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 548
-          content:
-          - " (in "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 548
-          content:
-          - model: TextElement
-            source_line: 548
-            content:
-            - gem-build.yml
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 548
-          content:
-          - " and"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 549
-        content:
-        - model: Inline::Monospace
-          source_line: 549
-          content:
-          - model: TextElement
-            source_line: 549
-            content:
-            - release.yml
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 549
-          content:
-          - ") run unconditionally on "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 549
-          content:
-          - model: TextElement
-            source_line: 549
-            content:
-            - 'ruby-version: "4.1"'
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 549
-          content:
-          - " and assert the"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 550
-        content:
-        - model: TextElement
-          source_line: 550
-          content:
-          - 'per-ABI '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 550
-          content:
-          - model: TextElement
-            source_line: 550
-            content:
-            - lib/ceradoc/4.1/
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 550
-          content:
-          - " binary loads. The prerelease guard is gone: it"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 551
-        content:
-        - model: TextElement
-          source_line: 551
-          content:
-          - 'retired once '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 551
-          content:
-          - model: TextElement
-            source_line: 551
-            content:
-            - ruby/setup-ruby
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 551
-          content:
-          - " shipped stable 4.1.0, so the assertions now run"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 552
-        content:
-        - on every leg. The 3.0.31 release was the first through it — `ruby 4.1.0
-        line_break: "\n"
-      - model: TextElement
-        source_line: 553
-        content:
-        - model: TextElement
-          source_line: 553
-          content:
-          - "(2026-12-25 revision 149c31e378)`, "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 553
-          content:
-          - model: TextElement
-            source_line: 553
-            content:
-            - 'backend: magnus (CeradocNative)'
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 553
-          content:
-          - ","
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 554
-        content:
-        - model: Inline::Monospace
-          source_line: 554
-          content:
-          - model: TextElement
-            source_line: 554
-            content:
             - lib/ceradoc/4.1/ceradoc_native.so
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 554
+          source_line: 548
           content:
           - ", "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 554
+          source_line: 548
           content:
           - model: TextElement
-            source_line: 554
+            source_line: 548
             content:
             - 'PASS: per-ABI 4.1 extension loaded'
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 554
+          source_line: 548
           content:
           - ", then"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 555
+        source_line: 549
         content:
         - parse, serialize and Markdown parity.
         line_break: "\n"
@@ -15680,22 +15554,22 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Paragraph
-      source_line: 557
+      source_line: 551
       content:
       - model: TextElement
-        source_line: 557
+        source_line: 551
         content:
         - 'Stable 4.1.0 is also verified locally: the full suite runs green (ceradoc
           2019,'
         line_break: "\n"
       - model: TextElement
-        source_line: 558
+        source_line: 552
         content:
         - ceradoc-adoc 728, ceradoc-markdown 466, ceradoc-html 860, ceradoc-mirror
           260
         line_break: "\n"
       - model: TextElement
-        source_line: 559
+        source_line: 553
         content:
         - examples).
         line_break: "\n"
@@ -15705,22 +15579,160 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 561
+    source_line: 555
     title:
       model: Title
-      source_line: 561
+      source_line: 555
       content: Ruby 4.1 on macOS
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 563
+      source_line: 557
       content:
+      - model: TextElement
+        source_line: 557
+        content:
+        - The darwin platform gems ship a working 4.1 binary on the magnus lane
+        line_break: "\n"
+      - model: TextElement
+        source_line: 558
+        content:
+        - model: TextElement
+          source_line: 558
+          content:
+          - "("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 558
+          content:
+          - model: TextElement
+            source_line: 558
+            content:
+            - "::CeradocNative"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 558
+          content:
+          - "). rb-sys 0.9.130 has no Rust implementation of the Ruby 4.1"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 559
+        content:
+        - model: TextElement
+          source_line: 559
+          content:
+          - '"stable API" ('
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 559
+          content:
+          - model: TextElement
+            source_line: 559
+            content:
+            - src/stable_api/ruby_4_1.rs
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 559
+          content:
+          - "), so its build compiles the C shim"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 560
+        content:
+        - model: Inline::Monospace
+          source_line: 560
+          content:
+          - model: TextElement
+            source_line: 560
+            content:
+            - src/stable_api/compiled.c
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 560
+          content:
+          - " into a static archive defining "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 560
+          content:
+          - model: TextElement
+            source_line: 560
+            content:
+            - impl_rstring_len
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 560
+          content:
+          - ","
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 561
+        content:
+        - model: Inline::Monospace
+          source_line: 561
+          content:
+          - model: TextElement
+            source_line: 561
+            content:
+            - impl_rstring_ptr
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 561
+          content:
+          - " and the other "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 561
+          content:
+          - model: TextElement
+            source_line: 561
+            content:
+            - impl_*
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 561
+          content:
+          - " helpers and links it into the rb-sys"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 562
+        content:
+        - model: TextElement
+          source_line: 562
+          content:
+          - 'rlib. rb-sys also passes '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 562
+          content:
+          - model: TextElement
+            source_line: 562
+            content:
+            - "-Wl,-undefined,dynamic_lookup"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 562
+          content:
+          - " on macOS, so a shim"
+          line_break: ''
+        line_break: "\n"
       - model: TextElement
         source_line: 563
         content:
-        - The darwin platform gems ship a working 4.1 binary on the magnus lane
+        - symbol the link does not pull from that rlib stays undefined; released Ruby
         line_break: "\n"
       - model: TextElement
         source_line: 564
@@ -15728,7 +15740,7 @@ sections:
         - model: TextElement
           source_line: 564
           content:
-          - "("
+          - '4.1.0 exports none of them, and '
           line_break: ''
         - model: Inline::Monospace
           source_line: 564
@@ -15736,155 +15748,17 @@ sections:
           - model: TextElement
             source_line: 564
             content:
-            - "::CeradocNative"
+            - dyld
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 564
           content:
-          - "). rb-sys 0.9.130 has no Rust implementation of the Ruby 4.1"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 565
-        content:
-        - model: TextElement
-          source_line: 565
-          content:
-          - '"stable API" ('
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 565
-          content:
-          - model: TextElement
-            source_line: 565
-            content:
-            - src/stable_api/ruby_4_1.rs
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 565
-          content:
-          - "), so its build compiles the C shim"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 566
-        content:
-        - model: Inline::Monospace
-          source_line: 566
-          content:
-          - model: TextElement
-            source_line: 566
-            content:
-            - src/stable_api/compiled.c
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 566
-          content:
-          - " into a static archive defining "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 566
-          content:
-          - model: TextElement
-            source_line: 566
-            content:
-            - impl_rstring_len
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 566
-          content:
-          - ","
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 567
-        content:
-        - model: Inline::Monospace
-          source_line: 567
-          content:
-          - model: TextElement
-            source_line: 567
-            content:
-            - impl_rstring_ptr
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 567
-          content:
-          - " and the other "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 567
-          content:
-          - model: TextElement
-            source_line: 567
-            content:
-            - impl_*
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 567
-          content:
-          - " helpers and links it into the rb-sys"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 568
-        content:
-        - model: TextElement
-          source_line: 568
-          content:
-          - 'rlib. rb-sys also passes '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 568
-          content:
-          - model: TextElement
-            source_line: 568
-            content:
-            - "-Wl,-undefined,dynamic_lookup"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 568
-          content:
-          - " on macOS, so a shim"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 569
-        content:
-        - symbol the link does not pull from that rlib stays undefined; released Ruby
-        line_break: "\n"
-      - model: TextElement
-        source_line: 570
-        content:
-        - model: TextElement
-          source_line: 570
-          content:
-          - '4.1.0 exports none of them, and '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 570
-          content:
-          - model: TextElement
-            source_line: 570
-            content:
-            - dyld
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 570
-          content:
           - " aborted the whole VM at the first call"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 571
+        source_line: 565
         content:
         - 'that reads a Ruby String:'
         line_break: "\n"
@@ -15892,32 +15766,132 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 573
+      source_line: 567
       title:
       attributes:
       lines:
       - model: TextElement
-        source_line: 574
+        source_line: 568
         content:
         - 'dyld[...]: missing symbol called'
         line_break: "\n"
       - model: TextElement
-        source_line: 575
+        source_line: 569
         content:
         - "<call site>: [BUG] Aborted at 0x..."
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: Paragraph
-      source_line: 578
+      source_line: 572
       content:
+      - model: TextElement
+        source_line: 572
+        content:
+        - model: TextElement
+          source_line: 572
+          content:
+          - 'An abort is not a '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 572
+          content:
+          - model: TextElement
+            source_line: 572
+            content:
+            - LoadError
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 572
+          content:
+          - ", so it cannot be rescued. #677 named the shim"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 573
+        content:
+        - model: TextElement
+          source_line: 573
+          content:
+          - 'symbols with '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 573
+          content:
+          - model: TextElement
+            source_line: 573
+            content:
+            - "-Wl,-u,_impl_*"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 573
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 573
+          content:
+          - model: TextElement
+            source_line: 573
+            content:
+            - "-Wl,-exported_symbol"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 573
+          content:
+          - ", which fixes the local"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 574
+        content:
+        - macOS build (the rlib member is a mach-o arm64 object and resolves) but
+          not
+        line_break: "\n"
+      - model: TextElement
+        source_line: 575
+        content:
+        - 'the rake-compiler-dock cross build: the dock image exposes its osxcross
+          C'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 576
+        content:
+        - compiler only as shebang-less driver scripts
+        line_break: "\n"
+      - model: TextElement
+        source_line: 577
+        content:
+        - model: TextElement
+          source_line: 577
+          content:
+          - "("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 577
+          content:
+          - model: TextElement
+            source_line: 577
+            content:
+            - CC_aarch64_apple_darwin=aarch64-apple-darwin-cc
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 577
+          content:
+          - "), rb-sys-build's compiler"
+          line_break: ''
+        line_break: "\n"
       - model: TextElement
         source_line: 578
         content:
         - model: TextElement
           source_line: 578
           content:
-          - 'An abort is not a '
+          - 'probe fell back to the host '
           line_break: ''
         - model: Inline::Monospace
           source_line: 578
@@ -15925,148 +15899,48 @@ sections:
           - model: TextElement
             source_line: 578
             content:
-            - LoadError
+            - cc
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 578
           content:
-          - ", so it cannot be rescued. #677 named the shim"
+          - ", and the rb-sys archive carried an x86_64"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 579
         content:
-        - model: TextElement
-          source_line: 579
-          content:
-          - 'symbols with '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 579
-          content:
-          - model: TextElement
-            source_line: 579
-            content:
-            - "-Wl,-u,_impl_*"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 579
-          content:
-          - " and "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 579
-          content:
-          - model: TextElement
-            source_line: 579
-            content:
-            - "-Wl,-exported_symbol"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 579
-          content:
-          - ", which fixes the local"
-          line_break: ''
+        - ELF object that ld64 ignores. The cross-built bundle therefore shipped with
         line_break: "\n"
       - model: TextElement
         source_line: 580
         content:
-        - macOS build (the rlib member is a mach-o arm64 object and resolves) but
-          not
-        line_break: "\n"
-      - model: TextElement
-        source_line: 581
-        content:
-        - 'the rake-compiler-dock cross build: the dock image exposes its osxcross
-          C'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 582
-        content:
-        - compiler only as shebang-less driver scripts
-        line_break: "\n"
-      - model: TextElement
-        source_line: 583
-        content:
-        - model: TextElement
-          source_line: 583
-          content:
-          - "("
-          line_break: ''
         - model: Inline::Monospace
-          source_line: 583
+          source_line: 580
           content:
           - model: TextElement
-            source_line: 583
-            content:
-            - CC_aarch64_apple_darwin=aarch64-apple-darwin-cc
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 583
-          content:
-          - "), rb-sys-build's compiler"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 584
-        content:
-        - model: TextElement
-          source_line: 584
-          content:
-          - 'probe fell back to the host '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 584
-          content:
-          - model: TextElement
-            source_line: 584
-            content:
-            - cc
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 584
-          content:
-          - ", and the rb-sys archive carried an x86_64"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 585
-        content:
-        - ELF object that ld64 ignores. The cross-built bundle therefore shipped with
-        line_break: "\n"
-      - model: TextElement
-        source_line: 586
-        content:
-        - model: Inline::Monospace
-          source_line: 586
-          content:
-          - model: TextElement
-            source_line: 586
+            source_line: 580
             content:
             - impl_*
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 586
+          source_line: 580
           content:
           - " still undefined and failed "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 586
+          source_line: 580
           content:
           - model: TextElement
-            source_line: 586
+            source_line: 580
             content:
             - dlopen
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 586
+          source_line: 580
           content:
           - " with"
           line_break: ''
@@ -16075,51 +15949,51 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 588
+      source_line: 582
       title:
       attributes:
       lines:
       - model: TextElement
-        source_line: 589
+        source_line: 583
         content:
         - 'dlopen(.../lib/ceradoc/4.1/ceradoc_native.bundle, 0x0009): re-export ordinal
           -2'
         line_break: "\n"
       - model: TextElement
-        source_line: 590
+        source_line: 584
         content:
         - in .../lib/ceradoc/4.1/ceradoc_native.bundle out of range for _impl_rstring_len
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: Paragraph
-      source_line: 593
+      source_line: 587
       content:
       - model: TextElement
-        source_line: 593
+        source_line: 587
         content:
         - model: TextElement
-          source_line: 593
+          source_line: 587
           content:
           - "— ld64 records a malformed indirect export for a "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 593
+          source_line: 587
           content:
           - model: TextElement
-            source_line: 593
+            source_line: 587
             content:
             - "-exported_symbol"
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 593
+          source_line: 587
           content:
           - " symbol that"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 594
+        source_line: 588
         content:
         - stays undefined.
         line_break: "\n"
@@ -16127,38 +16001,131 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Paragraph
-      source_line: 596
+      source_line: 590
       content:
       - model: TextElement
-        source_line: 596
+        source_line: 590
         content:
         - model: TextElement
-          source_line: 596
+          source_line: 590
           content:
           - "#679 fixes this in "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 596
+          source_line: 590
           content:
           - model: TextElement
-            source_line: 596
+            source_line: 590
             content:
             - ceradoc/ext/ceradoc_native/build.rs
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 596
+          source_line: 590
           content:
           - ": on macOS for Ruby"
           line_break: ''
         line_break: "\n"
       - model: TextElement
+        source_line: 591
+        content:
+        - model: TextElement
+          source_line: 591
+          content:
+          - '4.1 and later it compiles rb-sys''s own '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 591
+          content:
+          - model: TextElement
+            source_line: 591
+            content:
+            - compiled.c
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 591
+          content:
+          - " with the target Ruby's C"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 592
+        content:
+        - model: TextElement
+          source_line: 592
+          content:
+          - 'compiler (through a '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 592
+          content:
+          - model: TextElement
+            source_line: 592
+            content:
+            - "/bin/sh"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 592
+          content:
+          - " wrapper script, so the dock's shebang-less"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 593
+        content:
+        - model: TextElement
+          source_line: 593
+          content:
+          - 'driver script still runs) into '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 593
+          content:
+          - model: TextElement
+            source_line: 593
+            content:
+            - libceradoc_stable_api_shim.a
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 593
+          content:
+          - " and links it"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 594
+        content:
+        - beside the rb-sys rlib. Static-archive semantics keep the local build
+        line_break: "\n"
+      - model: TextElement
+        source_line: 595
+        content:
+        - unchanged (the rlib member already defines the symbols, so the archive is
+        line_break: "\n"
+      - model: TextElement
+        source_line: 596
+        content:
+        - never read) while the cross build pulls the member in. The
+        line_break: "\n"
+      - model: TextElement
         source_line: 597
         content:
+        - model: Inline::Monospace
+          source_line: 597
+          content:
+          - model: TextElement
+            source_line: 597
+            content:
+            - "-u"
+            line_break: ''
+          unconstrained: false
         - model: TextElement
           source_line: 597
           content:
-          - '4.1 and later it compiles rb-sys''s own '
+          - "/"
           line_break: ''
         - model: Inline::Monospace
           source_line: 597
@@ -16166,37 +16133,48 @@ sections:
           - model: TextElement
             source_line: 597
             content:
-            - compiled.c
+            - "-exported_symbol"
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 597
           content:
-          - " with the target Ruby's C"
+          - " flags are gone, "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 597
+          content:
+          - model: TextElement
+            source_line: 597
+            content:
+            - nm -u
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 597
+          content:
+          - " lists no "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 597
+          content:
+          - model: TextElement
+            source_line: 597
+            content:
+            - impl_*
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 597
+          content:
+          - " symbol, and"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 598
         content:
-        - model: TextElement
-          source_line: 598
-          content:
-          - 'compiler (through a '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 598
-          content:
-          - model: TextElement
-            source_line: 598
-            content:
-            - "/bin/sh"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 598
-          content:
-          - " wrapper script, so the dock's shebang-less"
-          line_break: ''
+        - a Ruby 4.1.0 parse runs without abort. Every platform now loads its own
+          4.1
         line_break: "\n"
       - model: TextElement
         source_line: 599
@@ -16204,7 +16182,7 @@ sections:
         - model: TextElement
           source_line: 599
           content:
-          - 'driver script still runs) into '
+          - 'binary, and '
           line_break: ''
         - model: Inline::Monospace
           source_line: 599
@@ -16212,117 +16190,88 @@ sections:
           - model: TextElement
             source_line: 599
             content:
-            - libceradoc_stable_api_shim.a
+            - smoke-macos-ruby41
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 599
           content:
-          - " and links it"
+          - " — the leg that catches a broken cross-built"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 600
         content:
-        - beside the rb-sys rlib. Static-archive semantics keep the local build
+        - model: TextElement
+          source_line: 600
+          content:
+          - 'bundle — gates '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 600
+          content:
+          - model: TextElement
+            source_line: 600
+            content:
+            - release.yml
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 600
+          content:
+          - "'s publish job."
+          line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 601
         content:
-        - unchanged (the rlib member already defines the symbols, so the archive is
+        - model: Inline::Monospace
+          source_line: 601
+          content:
+          - model: TextElement
+            source_line: 601
+            content:
+            - Ceradoc::Native::UNSAFE_VERSIONED_EXTENSIONS
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 601
+          content:
+          - " stays as an empty map so a"
+          line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 602
         content:
-        - never read) while the cross build pulls the member in. The
+        - future (host, ABI) binary that loads and then aborts the VM can still be
         line_break: "\n"
       - model: TextElement
         source_line: 603
         content:
-        - model: Inline::Monospace
-          source_line: 603
-          content:
-          - model: TextElement
-            source_line: 603
-            content:
-            - "-u"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 603
-          content:
-          - "/"
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 603
-          content:
-          - model: TextElement
-            source_line: 603
-            content:
-            - "-exported_symbol"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 603
-          content:
-          - " flags are gone, "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 603
-          content:
-          - model: TextElement
-            source_line: 603
-            content:
-            - nm -u
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 603
-          content:
-          - " lists no "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 603
-          content:
-          - model: TextElement
-            source_line: 603
-            content:
-            - impl_*
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 603
-          content:
-          - " symbol, and"
-          line_break: ''
+        - blocked by name.
         line_break: "\n"
-      - model: TextElement
-        source_line: 604
-        content:
-        - a Ruby 4.1.0 parse runs without abort. Every platform now loads its own
-          4.1
-        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 605
+      content:
       - model: TextElement
         source_line: 605
         content:
-        - model: TextElement
-          source_line: 605
-          content:
-          - 'binary, and '
-          line_break: ''
         - model: Inline::Monospace
           source_line: 605
           content:
           - model: TextElement
             source_line: 605
             content:
-            - smoke-macos-ruby41
+            - lutaml
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 605
           content:
-          - " — the leg that catches a broken cross-built"
+          - " 0.12.49 ships the matching fixed darwin 4.1 binary; the gem floor"
           line_break: ''
         line_break: "\n"
       - model: TextElement
@@ -16331,7 +16280,7 @@ sections:
         - model: TextElement
           source_line: 606
           content:
-          - 'bundle — gates '
+          - "("
           line_break: ''
         - model: Inline::Monospace
           source_line: 606
@@ -16339,92 +16288,17 @@ sections:
           - model: TextElement
             source_line: 606
             content:
-            - release.yml
+            - "~> 0.12.48"
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 606
           content:
-          - "'s publish job."
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 607
-        content:
-        - model: Inline::Monospace
-          source_line: 607
-          content:
-          - model: TextElement
-            source_line: 607
-            content:
-            - Ceradoc::Native::UNSAFE_VERSIONED_EXTENSIONS
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 607
-          content:
-          - " stays as an empty map so a"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 608
-        content:
-        - future (host, ABI) binary that loads and then aborts the VM can still be
-        line_break: "\n"
-      - model: TextElement
-        source_line: 609
-        content:
-        - blocked by name.
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Paragraph
-      source_line: 611
-      content:
-      - model: TextElement
-        source_line: 611
-        content:
-        - model: Inline::Monospace
-          source_line: 611
-          content:
-          - model: TextElement
-            source_line: 611
-            content:
-            - lutaml
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 611
-          content:
-          - " 0.12.49 ships the matching fixed darwin 4.1 binary; the gem floor"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 612
-        content:
-        - model: TextElement
-          source_line: 612
-          content:
-          - "("
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 612
-          content:
-          - model: TextElement
-            source_line: 612
-            content:
-            - "~> 0.12.48"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 612
-          content:
           - ") resolves it. On an older lutaml, route its KV lane to the"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 613
+        source_line: 607
         content:
         - 'pure-Ruby implementation before any conversion:'
         line_break: "\n"
@@ -16432,11 +16306,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 615
+      source_line: 609
       title:
       attributes:
         model: AttributeList
-        source_line: 615
+        source_line: 609
         positional:
         - model: AttributeListAttribute
           value: source
@@ -16447,12 +16321,12 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 617
+        source_line: 611
         content:
         - require 'lutaml'
         line_break: "\n"
       - model: TextElement
-        source_line: 618
+        source_line: 612
         content:
         - Lutaml::Model::Config.native_kv_lane = :ruby
         line_break: "\n"
