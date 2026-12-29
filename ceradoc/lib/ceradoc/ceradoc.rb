@@ -106,6 +106,10 @@ module Ceradoc
       Diff.compare(old_document, new_document, from_a: from_a, from_b: from_b, context: context)
     end
 
+    # Check a document set for cross-reference, anchor, include and image
+    # integrity (#762). See Ceradoc::Refs.
+    def refs(sources, **) = Refs.check(sources, **)
+
     # ---- Formats (delegates to the Context) ----
 
     def registry = context.registry

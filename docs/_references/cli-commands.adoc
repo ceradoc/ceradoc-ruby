@@ -548,6 +548,52 @@ ceradoc diff --exit-code --from-a asciidoc --from-b markdown manual.adoc manual.
 
 ---
 
+=== refs
+
+Check a set of documents for broken references: an unresolved
+cross-reference (`<<anchor>>` or `xref:target[]`), an unresolvable `include::`
+directive, a duplicate explicit anchor (`[[id]]` / `[#id]`), or a missing
+image. Anchors are collected from every document in the set and from the
+files they include; cross-document references resolve through the document
+set and the source graph. Includes resolve with the same resolver and
+base-directory rules as `ceradoc convert`; relative image paths resolve
+against the assembled document's root directory (honouring `imagesdir`).
+
+.Syntax
+----
+ceradoc refs FILE... [OPTIONS]
+----
+
+.Arguments
+[horizontal]
+`FILE...`:: One or more document paths forming the document set
+
+.Options
+[horizontal]
+`--format`:: Output channel: `text` (default, findings grouped by document) or `json` (the typed `Ceradoc::Refs::Report`)
+`--exit-code`:: Exit 1 when any finding exists; 0 when the set is clean
+`--base-dir DIR`:: Base directory for root include resolution (default: dirname of each FILE)
+`--allow-unsafe-includes`:: Disable path-traversal protection for include resolution
+
+.Examples
+----
+# Report broken references in a document set
+ceradoc refs manual.adoc glossary.adoc
+
+# Machine-readable typed report
+ceradoc refs --format json manual.adoc glossary.adoc
+
+# CI gate: fail the build on any integrity finding
+ceradoc refs --exit-code manual.adoc glossary.adoc
+----
+
+.Exit Codes
+[horizontal]
+`0`:: No findings, or findings without `--exit-code`
+`1`:: Findings found with `--exit-code`, or an error
+
+---
+
 === mcp
 
 Run the Model Context Protocol server on stdio.
