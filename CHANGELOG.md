@@ -57,6 +57,15 @@
   collections already have — so every sealed vector serializes and loads back
   equal (#736).
 
+- AsciiDoc bibliography entries keep their inline markup in the CoreModel.
+  The parser flattened an entry's reference text to a string, so emphasis,
+  links, code and spans were lost. `CoreModel::BibliographyEntry` now carries
+  the typed inline runs as `children` (the same `TextContent` /
+  `InlineElement` mixed content other nodes use) alongside the flattened
+  `ref_text`, the AsciiDoc model keeps the runs in `content`, and parse →
+  serialize → parse reproduces `_…_`, `*…*`, `` `…` ``, links and
+  `[role]#…#` spans (#750).
+
 - A Selagraph document opened with `= Title` no longer loses its body: the
   blocks the parser nests under the title are lifted to the document body, so a
   titled document reaches CoreModel — and every other format — intact (#626).

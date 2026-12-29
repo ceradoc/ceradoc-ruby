@@ -15,7 +15,12 @@ module Ceradoc
       #   @return [String, nil] The document identifier
       #
       # @!attribute [r] ref_text
-      #   @return [String, nil] The reference text/citation
+      #   @return [String, nil] The reference text/citation, flattened
+      #
+      # @!attribute [r] content
+      #   @return [Array<String, Model::TextElement, Model::Inline::Base>]
+      #     the reference text's typed inline runs (its markup preserved);
+      #     the AsciiDoc-model twin of CoreModel::BibliographyEntry#children
       #
       # @!attribute [r] line_break
       #   @return [String] Line break character (default: "")
@@ -31,6 +36,19 @@ module Ceradoc
         attribute :anchor_name, :string
         attribute :document_id, :string
         attribute :ref_text, :string
+        # Typed inline runs of the reference text (ceradoc-ruby#750):
+        # TextElement / Inline::* members dispatched through the shared
+        # model-class map, with a bare String member the same way a
+        # TableCell / Paragraph content collection admits one.
+        attribute :content,
+                  Ceradoc::AsciiDoc::Model::Base,
+                  collection: true,
+                  initialize_empty: true,
+                  polymorphic_class: true,
+                  polymorphic: [
+                    Lutaml::Model::Type::String,
+                    Ceradoc::AsciiDoc::Model::Base
+                  ]
         attribute :line_break, :string, default: -> { '' }
 
         # Coerce a raw parser AST value into the canonical ref_text string.
