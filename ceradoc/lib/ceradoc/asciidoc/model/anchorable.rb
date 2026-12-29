@@ -51,7 +51,7 @@ module Ceradoc
         def gen_anchor(inline: false)
           return '' if anchor.nil?
 
-          anchor_str = anchor.to_adoc
+          anchor_str = anchor.is_a?(String) ? anchor : anchor.to_adoc.to_s
           if anchor_str.empty?
             ''
           else
