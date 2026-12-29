@@ -33,4 +33,34 @@ RSpec.describe Ceradoc::CoreModel::BibliographyEntry do
       expect(entry.display_text).to eq('')
     end
   end
+
+  describe 'inline children' do
+    let(:entry) do
+      described_class.new(
+        anchor_name: 'ISO712',
+        children: [
+          Ceradoc::CoreModel::TextContent.new(text: 'Cereals and '),
+          Ceradoc::CoreModel::ItalicElement.new(content: 'cereal products')
+        ]
+      )
+    end
+
+    it 'keeps the typed inline children alongside ref_text' do
+      expect(entry.children.map(&:class))
+        .to eq([Ceradoc::CoreModel::TextContent, Ceradoc::CoreModel::ItalicElement])
+    end
+
+    it 'flattens the children to the entry text' do
+      expect(entry.flat_text).to eq('Cereals and cereal products')
+      expect(entry.display_text).to eq('ISO712: Cereals and cereal products')
+    end
+
+    it 'round-trips the typed children through JSON' do
+      rebuilt = described_class.from_json(entry.to_json)
+
+      expect(rebuilt.children.map(&:class))
+        .to eq([Ceradoc::CoreModel::TextContent, Ceradoc::CoreModel::ItalicElement])
+      expect(rebuilt.flat_text).to eq('Cereals and cereal products')
+    end
+  end
 end

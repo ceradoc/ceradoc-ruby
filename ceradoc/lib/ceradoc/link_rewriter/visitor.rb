@@ -40,6 +40,7 @@ module Ceradoc
         Ceradoc::CoreModel::DefinitionList => :items,
         Ceradoc::CoreModel::Toc => :entries,
         Ceradoc::CoreModel::Bibliography => :entries,
+        Ceradoc::CoreModel::BibliographyEntry => :children,
         Ceradoc::CoreModel::AnnotationBlock => :children
       }.freeze
 

@@ -42,5 +42,17 @@ RSpec.describe Ceradoc::AsciiDoc::Model::BibliographyEntry do
     it 'defaults line_break to empty string' do
       expect(described_class.new.line_break).to eq('')
     end
+
+    it 'defaults the inline content runs to an empty collection' do
+      expect(described_class.new.content).to eq([])
+    end
+
+    it 'keeps typed inline content runs and serializes their markup' do
+      italic = Ceradoc::AsciiDoc::Model::Inline::Italic.new(content: 'Title', unconstrained: false)
+      entry = described_class.new(anchor_name: 'smith2023', ref_text: 'Title', content: [italic])
+
+      expect(entry.content.map(&:class)).to eq([Ceradoc::AsciiDoc::Model::Inline::Italic])
+      expect(entry.to_adoc).to eq('* [[[smith2023]]], _Title_')
+    end
   end
 end

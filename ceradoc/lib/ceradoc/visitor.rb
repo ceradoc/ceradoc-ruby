@@ -147,9 +147,10 @@ module Ceradoc
         visit_children(element.entries)
       end
 
-      # Visit a bibliography entry
+      # Visit a bibliography entry — it may carry typed inline children
+      # for its reference text (#750).
       def visit_bibliography_entry(element)
-        # BibliographyEntry is typically a leaf node
+        visit_children(element.children)
       end
 
       # Visit a table of contents

@@ -122,7 +122,7 @@ dependencies = [
 [[package]]
 name = "ceradoc"
 version = "0.1.4"
-source = "git+https://github.com/ceradoc/ceradoc-rs?rev=0f37bb6091c2eaf290e2c4315745f436982dd023#0f37bb6091c2eaf290e2c4315745f436982dd023"
+source = "git+https://github.com/ceradoc/ceradoc-rs?rev=f6ef2283989afa688e8ee8e6272b289f7b15a258#f6ef2283989afa688e8ee8e6272b289f7b15a258"
 dependencies = [
  "flate2",
  "leptris",
@@ -554,14 +554,21 @@ dependencies = [
 
 [[package]]
 name = "leptris"
-version = "1.10.8"
+version = "1.10.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ccaabc1ee0fe9f02274eb7c842ce9ea9e2a8cbc88650cd44c11a13cefd31aea2"
+checksum = "41cc766e02572d98891b8ee691caee98381115d76f0bdde83d828d4204e1db90"
 dependencies = [
  "cc",
  "js-sys",
+ "leptris-descriptor",
  "wasm-bindgen",
 ]
+
+[[package]]
+name = "leptris-descriptor"
+version = "1.9.381"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "884b873390fd3b5b0751a749c38a2f53f5a6b9a569a33e1ef691347f2b6150e8"
 
 [[package]]
 name = "libc"

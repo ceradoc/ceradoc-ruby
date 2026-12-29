@@ -15,6 +15,7 @@ module Ceradoc
         autoload :Citation, 'ceradoc/asciidoc/model/inline/citation'
         autoload :Monospace, 'ceradoc/asciidoc/model/inline/monospace'
         autoload :Link, 'ceradoc/asciidoc/model/inline/link'
+        autoload :Macro, 'ceradoc/asciidoc/model/inline/macro'
         autoload :Quotation, 'ceradoc/asciidoc/model/inline/quotation'
         autoload :Highlight, 'ceradoc/asciidoc/model/inline/highlight'
         autoload :Subscript, 'ceradoc/asciidoc/model/inline/subscript'

@@ -78,6 +78,10 @@ module Ceradoc
           model.text.to_s
         end
 
+        def visit_inline_macro(model)
+          model.text.to_s
+        end
+
         def visit_list(model)
           visit_array(model.items)
         end
@@ -150,6 +154,7 @@ module Ceradoc
           when Model::Image::Core then visit_adoc_image(model)
           when CoreModel::ListBlock then visit_core_model_list(model)
           when Model::Inline::Span then visit_inline_span(model)
+          when Model::Inline::Macro then visit_inline_macro(model)
           when Model::List::Core then visit_list(model)
           when Model::List::Definition then visit_list(model)
           when Model::List::DefinitionItem then visit_definition_item(model)

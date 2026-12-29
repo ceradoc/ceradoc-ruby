@@ -32,6 +32,20 @@
 
 ### Fixed
 
+- The Metanorma inline macros in AsciiDoc — `span:class[text]`,
+  `term:name[display]`, `index:term[display]`, the term-designation macros
+  `alt:`/`admitted:`/`deprecated:`/`domain:`/`preferred:`, `lang:code[text]`
+  and `autonumber:type[text]` — become typed CoreModel inline elements
+  (a span carrying its class attribute, a term reference, an index, a
+  designation, a language wrapper and an autonumber marker) instead of
+  staying literal paragraph text (#754).
+
+- `[stem]` blocks take their notation from the block style/positional
+  argument or the document `:stem:` attribute (default AsciiMath), and
+  `[stem%unnumbered]` becomes a `StemBlock` that keeps its `%option`
+  shorthand and residual block attributes instead of degrading to a
+  `PassBlock` (#755).
+
 - DOCX `parse_to_core` is deterministic for packages carrying an inline image
   or footnote reference: `OrderedContent#extract_plain_text` flattened those
   children through `Object#to_s`, embedding a heap address in the enclosing
@@ -56,6 +70,15 @@
   the same shape `Paragraph`/`TextElement` content and the block `lines`
   collections already have — so every sealed vector serializes and loads back
   equal (#736).
+
+- AsciiDoc bibliography entries keep their inline markup in the CoreModel.
+  The parser flattened an entry's reference text to a string, so emphasis,
+  links, code and spans were lost. `CoreModel::BibliographyEntry` now carries
+  the typed inline runs as `children` (the same `TextContent` /
+  `InlineElement` mixed content other nodes use) alongside the flattened
+  `ref_text`, the AsciiDoc model keeps the runs in `content`, and parse →
+  serialize → parse reproduces `_…_`, `*…*`, `` `…` ``, links and
+  `[role]#…#` spans (#750).
 
 - A Selagraph document opened with `= Title` no longer loses its body: the
   blocks the parser nests under the title are lifted to the document body, so a

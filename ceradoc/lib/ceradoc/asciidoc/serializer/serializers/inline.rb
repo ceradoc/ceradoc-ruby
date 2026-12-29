@@ -15,6 +15,7 @@ module Ceradoc
           autoload :HardLineBreak, 'ceradoc/asciidoc/serializer/serializers/inline/hard_line_break'
           autoload :Wrap, 'ceradoc/asciidoc/serializer/serializers/inline/wrap'
           autoload :Link, 'ceradoc/asciidoc/serializer/serializers/inline/link'
+          autoload :Macro, 'ceradoc/asciidoc/serializer/serializers/inline/macro'
           autoload :Quotation, 'ceradoc/asciidoc/serializer/serializers/inline/quotation'
           autoload :Span, 'ceradoc/asciidoc/serializer/serializers/inline/span'
           autoload :Stem, 'ceradoc/asciidoc/serializer/serializers/inline/stem'

@@ -16,6 +16,7 @@ RSpec.describe Ceradoc::CoreModel::HasChildren do
     [Ceradoc::CoreModel::BoldElement, true],      # via InlineElement
     [Ceradoc::CoreModel::TableCell, true],
     [Ceradoc::CoreModel::ListItem, true],
+    [Ceradoc::CoreModel::BibliographyEntry, true], # via ChildrenContent (#750)
     [Ceradoc::CoreModel::StructuralElement, true],
     [Ceradoc::CoreModel::DocumentElement, true],  # via StructuralElement
     [Ceradoc::CoreModel::SectionElement, true]    # via StructuralElement
