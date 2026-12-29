@@ -38,14 +38,16 @@ module Ceradoc
       #           (ceradoc-rs#40 for RST, #675 for LaTeX and Selagraph)
       #   hub     the hub layer: the engine carries the format's
       #           CoreModel transform and serializer (ceradoc-rs#41 for
-      #           LaTeX and Selagraph, ceradoc-rs#42 for RST; HTML's lane
-      #           is moxml/leptris rather than a PARG artifact, so HTML has
-      #           a hub lane and no format-model lane). The container
-      #           formats sit here only (ceradoc-rs#57): ODT is input-only,
-      #           so its hub lane is parse-to-CoreModel (the Ruby lane has
-      #           no writer either); DOCX's hub lane is parse + package
-      #           serializer. Neither has a +.parg+ format-model grammar,
-      #           so both state +parse: false+ and seal hub vectors only.
+      #           LaTeX and Selagraph, ceradoc-rs#42 for RST, ceradoc-rs#58
+      #           for CHAM; HTML's lane is moxml/leptris rather than a PARG
+      #           artifact, so HTML has a hub lane and no format-model lane;
+      #           OSCAL's is serializer-only — CoreModel -> OSCAL catalog,
+      #           with no parse lane). The container formats sit here only
+      #           (ceradoc-rs#57): ODT is input-only, so its hub lane is
+      #           parse-to-CoreModel (the Ruby lane has no writer either);
+      #           DOCX's hub lane is parse + package serializer. Neither has
+      #           a +.parg+ format-model grammar, so both state +parse:
+      #           false+ and seal hub vectors only.
       #   mirror  the serializer-only lane: the engine projects the
       #           CoreModel hub to the ProseMirror-compatible Mirror node
       #           tree (ceradoc-rs#31). There is no Mirror parse lane, so
@@ -91,6 +93,10 @@ module Ceradoc
             html: {
               parse: ->(text) { Ceradoc.parse(text, format: :html) },
               root: 'Ceradoc::CoreModel::DocumentElement'
+            },
+            cham: {
+              parse: ->(text) { Ceradoc.parse(text, format: :cham) },
+              root: 'Ceradoc::CoreModel::DocumentElement'
             }
           },
           'format-model' => {
@@ -113,6 +119,10 @@ module Ceradoc
             selagraph: {
               parse: ->(text) { Ceradoc::Selagraph.parse(text) },
               root: 'Ceradoc::Selagraph::Model::Document'
+            },
+            cham: {
+              parse: ->(text) { Ceradoc::Cham.parse(text) },
+              root: 'Ceradoc::Cham::Model::Document'
             }
           },
           # Serializer-side lane: the source format parses to the CoreModel
@@ -177,13 +187,21 @@ module Ceradoc
         # The reach of the native engine per (format, layer), in the order
         # the manifest states it (sorted by format). See the module
         # comment for what a +false+ means.
+        # The serializer-only formats: no parse lane, only a CoreModel ->
+        # output serializer in the engine. OSCAL's lane is recorded as
+        # parse=false, hub=true and carries no corpus vectors — the shared
+        # OSCAL fixture in native_shadow_spec.rb proves it.
+        SERIALIZER_ONLY_FORMATS = %i[oscal].freeze
+
         NATIVE_REACH = {
           asciidoc: { parse: true, hub: true, mirror: true },
+          cham: { parse: true, hub: true },
           docx: { parse: false, hub: true },
           html: { parse: false, hub: true, mirror: true },
           latex: { parse: true, hub: true },
           markdown: { parse: true, hub: true, mirror: true },
           odt: { parse: false, hub: true },
+          oscal: { parse: false, hub: true },
           rst: { parse: true, hub: true },
           selagraph: { parse: true, hub: true }
         }.freeze
@@ -216,7 +234,7 @@ module Ceradoc
           NATIVE_REACH.keys.select do |format|
             reach = NATIVE_REACH.fetch(format)
             reach[:parse] && reach[:hub] && reach.fetch(:mirror, true)
-          end
+          end.sort
         end
 
         # @return [Array<String>] the reach statement, one line per

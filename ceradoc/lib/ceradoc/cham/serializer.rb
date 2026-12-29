@@ -19,7 +19,7 @@ module Ceradoc
         text = serialize_text_blocks(model)
         parts << text unless text.empty?
 
-        model.sections.each do |section|
+        Array(model.sections).each do |section|
           parts << ''
           parts << serialize_section(section, representation)
         end

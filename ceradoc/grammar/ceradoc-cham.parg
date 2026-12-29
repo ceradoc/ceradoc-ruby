@@ -14,6 +14,6 @@ grammar CeradocCham version "0.1.0" {
   metadata = (("@" (*line_char) line_ending) as metadata)
   line = (((*line_char) line_ending) as line)
   token = (fence / structural / annotation_adoc / annotation_md / metadata / line)
-  document = (1*token)
+  document = ((1*token) as document)
   entry document: document
 }

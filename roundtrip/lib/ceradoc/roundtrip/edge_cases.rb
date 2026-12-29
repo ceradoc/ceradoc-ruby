@@ -138,12 +138,25 @@ module Ceradoc
         'empty' => ''
       }.freeze
 
+      CHAM = {
+        'empty' => '',
+        'blank-lines-only' => "\n\n\n",
+        'paragraph-no-trailing-newline' => 'Just text',
+        'unicode' => "---\nid: '1'\ntitle: Ünïcødé\n---\n\nSnowman ☃ and 日本語 and emoji 🙂.\n",
+        'frontmatter-only' => "---\nid: '7'\ntitle: 詩\n---\n",
+        'text-sections' => "---\n--- {}\n---\n\n### 卷:一\n\n{1}abc{/1}",
+        'annotations' => "---\nid: '1'\n---\n\n{1}abc{/1}\n\n\n\n## 注釋\n\n@title commentary [題解]",
+        'diagnostics' => "---\nid: '1'\n---\n\n{1}abc\n\n## 注釋\n@bogus commentary [題解]",
+        'adoc-representation' => "---\nid: '1'\n---\n\n{1}abc{/1}\n\n\n\n== 注釋\n\n@title commentary [題解]",
+        'markers-only' => "---\nid: '1'\n---\n\n{1}abc{/1} def {2}gh{/2}"
+      }.freeze
+
       module_function
 
       # @return [Array<Case>]
       def all
         { asciidoc: ASCIIDOC, markdown: MARKDOWN, html: HTML, latex: LATEX, rst: RST,
-          selagraph: SELAGRAPH }.flat_map do |format, table|
+          selagraph: SELAGRAPH, cham: CHAM }.flat_map do |format, table|
           table.map { |name, text| Case.new("#{format}:edge/#{name}", format, text, 'edge case') }
         end
       end

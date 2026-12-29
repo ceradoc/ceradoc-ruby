@@ -6,6 +6,9 @@ native_reach:
     parse: true
     hub: true
     mirror: true
+  cham:
+    parse: true
+    hub: true
   docx:
     parse: false
     hub: true
@@ -23,6 +26,9 @@ native_reach:
   odt:
     parse: false
     hub: true
+  oscal:
+    parse: false
+    hub: true
   rst:
     parse: true
     hub: true
@@ -31,17 +37,20 @@ native_reach:
     hub: true
 native_lane_formats:
 - asciidoc
+- cham
 - latex
 - markdown
 - rst
 - selagraph
 counts:
   format-model/asciidoc: 124
+  format-model/cham: 19
   format-model/latex: 27
   format-model/markdown: 250
   format-model/rst: 38
   format-model/selagraph: 28
   hub/asciidoc: 124
+  hub/cham: 19
   hub/docx: 10
   hub/html: 6
   hub/latex: 27
@@ -52,7 +61,7 @@ counts:
   mirror/asciidoc: 12
   mirror/html: 5
   mirror/markdown: 13
-  total: 982
+  total: 1020
 entries:
   asciidoc:README.Docker.adoc@format-model:
     layer: format-model
@@ -744,9 +753,9 @@ entries:
       json: asciidoc/format-model/docs/_references/feature-matrix.adoc.json
       yaml: asciidoc/format-model/docs/_references/feature-matrix.adoc.yaml
     sha256:
-      input: c881fcd04107fa8e1bf6fac168e0635dbe56fb02dd3de551f980d0d78ff2c594
-      json: dd6bfa5c26373911093972138dd5a08882143b81bf6dbb7c5d4bf9514b499282
-      yaml: 5d5547aa24dae2ea817bebc40ba49bf51b5b33e84ea8e11bb56026cb454f0555
+      input: 232da0716291a2860f187d1602f505d9423538cbf0e4cf9fdca7f0cfe29fd155
+      json: e39efe865e70ea907735dbe3bcc6a43419ae11941ffa29c2cefc4e49aac86abe
+      yaml: 59b4e106cb5aa8316db584e8ed2abbe7743076e29dcc7ca9d58d0a244d4b0c11
   asciidoc:docs/_references/feature-matrix.adoc@hub:
     layer: hub
     format: asciidoc
@@ -755,9 +764,9 @@ entries:
       json: asciidoc/hub/docs/_references/feature-matrix.adoc.json
       yaml: asciidoc/hub/docs/_references/feature-matrix.adoc.yaml
     sha256:
-      input: c881fcd04107fa8e1bf6fac168e0635dbe56fb02dd3de551f980d0d78ff2c594
-      json: 0e02f1ed3f6c881e76aa36a5fb27bfb5f130b43928b325bd4689dcdadbaca256
-      yaml: 345ce94261bc249032b8a9e38f10128c2cc62dfbec1fe92f6c69a21bc973ae0c
+      input: 232da0716291a2860f187d1602f505d9423538cbf0e4cf9fdca7f0cfe29fd155
+      json: 67dc0ebeb367def1aa13cfbe009b7bedf8091dcae95a4141b43a2aeac5b880ba
+      yaml: 97e4f6c5daf842700f2723de45ddb5b60317d7f8be0142f69f7896d9fdd4cb97
   asciidoc:docs/_references/fidelity-report.adoc@format-model:
     layer: format-model
     format: asciidoc
@@ -942,9 +951,9 @@ entries:
       json: asciidoc/format-model/docs/_references/model-bindings.adoc.json
       yaml: asciidoc/format-model/docs/_references/model-bindings.adoc.yaml
     sha256:
-      input: b52370d44cabf1d417738a432a6ac723de4cd11d5c1bc011fc11446c89c6eafe
-      json: 1fb8365a9fc71c204a817ca1c638ff4f09a369be3d5d691ea8ff87345b231850
-      yaml: 4bcfbdd72c4b380ff2b0c4c1062109f206940b828460664c035054513315a9f7
+      input: 52feaaec34d43152920799573045f938326ec292e253a81601fa64a1d6525c77
+      json: a580cb3f69f95f76b928cf10a54a8ddda37c569caa8c86f7704b002de753cca3
+      yaml: fb5ca5bf8718d86047cbb783973695013becb9ce8470834039d797bc8c457f25
   asciidoc:docs/_references/model-bindings.adoc@hub:
     layer: hub
     format: asciidoc
@@ -953,9 +962,9 @@ entries:
       json: asciidoc/hub/docs/_references/model-bindings.adoc.json
       yaml: asciidoc/hub/docs/_references/model-bindings.adoc.yaml
     sha256:
-      input: b52370d44cabf1d417738a432a6ac723de4cd11d5c1bc011fc11446c89c6eafe
-      json: 6d40406fc5ad5b6e359fc987d3a61b49701db60642084ae53c730d3ac3b4e472
-      yaml: 0d9cef35f28b8ed5767450fd41206d6205d009863e14ba7f3f41c931f5d6ce8b
+      input: 52feaaec34d43152920799573045f938326ec292e253a81601fa64a1d6525c77
+      json: 8cbb4ebe0329ba43cc0283a9ea088606e3fe61351ff524729ff6b812c68ca725
+      yaml: 42a2930b4828a55daec8fac1f55774caf110e90a3d623007771d09eeee823b42
   asciidoc:docs/_references/model-classes.adoc@format-model:
     layer: format-model
     format: asciidoc
@@ -1008,9 +1017,9 @@ entries:
       json: asciidoc/format-model/docs/_references/parity-vectors.adoc.json
       yaml: asciidoc/format-model/docs/_references/parity-vectors.adoc.yaml
     sha256:
-      input: e6ad3a4620884f41573d223fe62f26dd3d4f7916daa93cc00369b1a05b26ab6b
-      json: 1212be90d9680b91228a3bee638b7adca5771bcb32486f0276178676504c8938
-      yaml: 996bf8bfdf2a08d6eb1aac86dc4d4c80e026e43a02c0c5f459edf548b71afe93
+      input: 9b176d7d414bc5c162d72def31960f6c3fea096d7a8407871aefd723adf6f087
+      json: 8db49c8ac3fbd57847d4afba795b7ad8a0e5e3bfd42912dbdf79bc8d9b33b6f9
+      yaml: 3b171e924f5c7141422728f195cd0bc39763fb9108b1194f8bb2c7f3043449bc
   asciidoc:docs/_references/parity-vectors.adoc@hub:
     layer: hub
     format: asciidoc
@@ -1019,9 +1028,9 @@ entries:
       json: asciidoc/hub/docs/_references/parity-vectors.adoc.json
       yaml: asciidoc/hub/docs/_references/parity-vectors.adoc.yaml
     sha256:
-      input: e6ad3a4620884f41573d223fe62f26dd3d4f7916daa93cc00369b1a05b26ab6b
-      json: 8ec53b8b3e0e6db9f708f0bb6994cc2f94c87dc43345829f99c6c9215fc339e4
-      yaml: 9d067142b1052312d2f7bbd6370f44b385357aeb75155ef0bc34187ae5443048
+      input: 9b176d7d414bc5c162d72def31960f6c3fea096d7a8407871aefd723adf6f087
+      json: 36636ba4429a220f4d158b0ae3a749cb4c7c4253ee0592c3ca1c4a797b59a9e8
+      yaml: c2d39718566d556b69a08038b320ca4d237aa680ca194963da5d4d27768d369e
   asciidoc:docs/_references/performance.adoc@format-model:
     layer: format-model
     format: asciidoc
@@ -2914,6 +2923,424 @@ entries:
       input: c31fc69b609d48085f99d73edb07684685753950dae30aaa32a25cf3f3c20c84
       json: 393aa88c93d81483d39ddf3547b979039006333fd749581d7f7420aa389a5c6d
       yaml: '070875c1f68ec200eb388f1095fd4e85ee21df722b28b58da10455748c39041c'
+  cham:adversarial/annotation-kinds@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/adversarial/annotation-kinds.input
+    sealed:
+      json: cham/format-model/adversarial/annotation-kinds.json
+      yaml: cham/format-model/adversarial/annotation-kinds.yaml
+    sha256:
+      input: f4e63ef115e49b4f0e6886e1ce8c4907c0238583e6b5546fa6ef483642952a5e
+      json: 1b8d8e26a4a84509a95e5c8f624c0010f46489ddddd90a877e0f5d312b0b9d07
+      yaml: 65d50f89f50fe91fd9f85241728af0bbe98818bf8cb40e00283174f3dceaa52f
+  cham:adversarial/annotation-kinds@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/adversarial/annotation-kinds.input
+    sealed:
+      json: cham/hub/adversarial/annotation-kinds.json
+      yaml: cham/hub/adversarial/annotation-kinds.yaml
+    sha256:
+      input: f4e63ef115e49b4f0e6886e1ce8c4907c0238583e6b5546fa6ef483642952a5e
+      json: 5cfa6503998e1f560e786dd9f805ac82e7c9e5034885a0751521c7f10ecddab2
+      yaml: 8fbf639ecede9b1338de9643ccf7476207af44a3243e9987996670b6c58a169f
+  cham:adversarial/cjk-text-section@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/adversarial/cjk-text-section.input
+    sealed:
+      json: cham/format-model/adversarial/cjk-text-section.json
+      yaml: cham/format-model/adversarial/cjk-text-section.yaml
+    sha256:
+      input: ba52d953be76101a84bb1343ac11b6964a0320599ae9b1c2494ea3c1fc7fb018
+      json: 13317438b21e0ec868234db23938613f87409a9073df3667483c4fbd52800161
+      yaml: 469407dbb3431154e8c326f08e9108f095c466a4f0e495ed900d3a289deaf678
+  cham:adversarial/cjk-text-section@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/adversarial/cjk-text-section.input
+    sealed:
+      json: cham/hub/adversarial/cjk-text-section.json
+      yaml: cham/hub/adversarial/cjk-text-section.yaml
+    sha256:
+      input: ba52d953be76101a84bb1343ac11b6964a0320599ae9b1c2494ea3c1fc7fb018
+      json: 4035cbe93614b2844750f924baff57a485ed51576afafa3cd000fc1962920057
+      yaml: 8da68b24bd2b7e3d8c6f8d1fb826e3f4f8773b89c77c2fcaea9d002a8f5322dd
+  cham:adversarial/headword-and-multiline@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/adversarial/headword-and-multiline.input
+    sealed:
+      json: cham/format-model/adversarial/headword-and-multiline.json
+      yaml: cham/format-model/adversarial/headword-and-multiline.yaml
+    sha256:
+      input: 15cf4103aba9fae9ec8409de03f1f8d40103eef99082a60ed210749c358745ce
+      json: 23a23e99d83da02538ec731df0e5f184ecc2f04b24403c64b4876f148abf4aa1
+      yaml: 46de459e793bef132aeafb537bf562db65a4f34c352ae9ae9f01c82bdfd64df8
+  cham:adversarial/headword-and-multiline@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/adversarial/headword-and-multiline.input
+    sealed:
+      json: cham/hub/adversarial/headword-and-multiline.json
+      yaml: cham/hub/adversarial/headword-and-multiline.yaml
+    sha256:
+      input: 15cf4103aba9fae9ec8409de03f1f8d40103eef99082a60ed210749c358745ce
+      json: 1db9a34b6e9f081351e50d38a78ca56bbebcb5e9b89e3c4ffc6972ce792d1fd0
+      yaml: ad592787a48feba341e1ed0533bbb0412cb44bf578d352efb069ff239dc88732
+  cham:adversarial/multiple-blocks@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/adversarial/multiple-blocks.input
+    sealed:
+      json: cham/format-model/adversarial/multiple-blocks.json
+      yaml: cham/format-model/adversarial/multiple-blocks.yaml
+    sha256:
+      input: 947c7256844b196d06edadf39effa99dba15d0118ba0ffda52681c3ed1cba28d
+      json: d76543c12d48e354e3edf23e0dbd416f099a856a96302684e0c1d0d55d4475c8
+      yaml: fa682d0de17b3066634cad4e3271b2f70cd2e381a70342330ca57537c9d28a0e
+  cham:adversarial/multiple-blocks@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/adversarial/multiple-blocks.input
+    sealed:
+      json: cham/hub/adversarial/multiple-blocks.json
+      yaml: cham/hub/adversarial/multiple-blocks.yaml
+    sha256:
+      input: 947c7256844b196d06edadf39effa99dba15d0118ba0ffda52681c3ed1cba28d
+      json: 4dbe2bd3be723d69a2181f121310838ae23aaab2bd1d3b1792d55733831628ec
+      yaml: 0c3347dfdebf4d5abb42ef7cf8bf061246e0f74e2db711188eb4a421607eaa5e
+  cham:ceradoc/spec/fixtures/cham/adoc.cham.adoc@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/ceradoc/spec/fixtures/cham/adoc.cham.adoc.input
+    sealed:
+      json: cham/format-model/ceradoc/spec/fixtures/cham/adoc.cham.adoc.json
+      yaml: cham/format-model/ceradoc/spec/fixtures/cham/adoc.cham.adoc.yaml
+    sha256:
+      input: e5a77d2b7ed6b6ea98e036b34f9d35c002c1d6c1b78131dc92ff03632a57fd62
+      json: 8775bc790926b6839e07da40c77543efe4f51623eb92050171b483bf284a86f6
+      yaml: b541bf7d9f7ef6b2895506c0de29bbf104b4b54a560b0e9a48ccefae45d82b73
+  cham:ceradoc/spec/fixtures/cham/adoc.cham.adoc@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/ceradoc/spec/fixtures/cham/adoc.cham.adoc.input
+    sealed:
+      json: cham/hub/ceradoc/spec/fixtures/cham/adoc.cham.adoc.json
+      yaml: cham/hub/ceradoc/spec/fixtures/cham/adoc.cham.adoc.yaml
+    sha256:
+      input: e5a77d2b7ed6b6ea98e036b34f9d35c002c1d6c1b78131dc92ff03632a57fd62
+      json: b6e96d8cf0525e2b13f01ecd9a08a5dc5948b06c72eba52d9cd907a74a1c967f
+      yaml: 0d9c8526b37c1e8d689bcbaf54b58de7013025e235362b76e9af92d7b57c7790
+  cham:ceradoc/spec/fixtures/cham/annotations.cham@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/ceradoc/spec/fixtures/cham/annotations.cham.input
+    sealed:
+      json: cham/format-model/ceradoc/spec/fixtures/cham/annotations.cham.json
+      yaml: cham/format-model/ceradoc/spec/fixtures/cham/annotations.cham.yaml
+    sha256:
+      input: 06d0d892bad2395d5024f5671e8cca28daa8399b7151c21cb5bc010a46c9c161
+      json: d421c04bf007da27c34cfb8ebb41b00e960fecfb23c1984492ab077d4d77a6f9
+      yaml: e7bda2ab1f0ab0c942b894ba6122b58e9d812da75842d38b80450d319df0ded3
+  cham:ceradoc/spec/fixtures/cham/annotations.cham@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/ceradoc/spec/fixtures/cham/annotations.cham.input
+    sealed:
+      json: cham/hub/ceradoc/spec/fixtures/cham/annotations.cham.json
+      yaml: cham/hub/ceradoc/spec/fixtures/cham/annotations.cham.yaml
+    sha256:
+      input: 06d0d892bad2395d5024f5671e8cca28daa8399b7151c21cb5bc010a46c9c161
+      json: cf7eccb14385892db92f006d2ea6d3c5c13414106b97e7d41b2e391f1fecc016
+      yaml: 2884a8fa041f6a0221861d36f6579224df6e01094a543998144ffca47a71a39f
+  cham:ceradoc/spec/fixtures/cham/frontmatter.cham@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/ceradoc/spec/fixtures/cham/frontmatter.cham.input
+    sealed:
+      json: cham/format-model/ceradoc/spec/fixtures/cham/frontmatter.cham.json
+      yaml: cham/format-model/ceradoc/spec/fixtures/cham/frontmatter.cham.yaml
+    sha256:
+      input: 1ca641b545a394efd1a564833eb77dbb5cfefa4d461b7d78aa759ebd05354d8b
+      json: b00f8048b566d13d0de34c4e073cc799c2d4de2349812152128270474a1986e6
+      yaml: 821db035ad642d0c2f2c0e6c80851ba75dff08285fd6a0436fa4f343d92a0b0f
+  cham:ceradoc/spec/fixtures/cham/frontmatter.cham@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/ceradoc/spec/fixtures/cham/frontmatter.cham.input
+    sealed:
+      json: cham/hub/ceradoc/spec/fixtures/cham/frontmatter.cham.json
+      yaml: cham/hub/ceradoc/spec/fixtures/cham/frontmatter.cham.yaml
+    sha256:
+      input: 1ca641b545a394efd1a564833eb77dbb5cfefa4d461b7d78aa759ebd05354d8b
+      json: 9fb183bbdafc225eb0fac9404354fd26ecc01899e1fda9977023a0bfe8e5a1b6
+      yaml: 257a7ca94484b073d2ddfd3856f6e4695feb3ad449b6c57355cb0fe0088dd12a
+  cham:ceradoc/spec/fixtures/cham/poem.cham@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/ceradoc/spec/fixtures/cham/poem.cham.input
+    sealed:
+      json: cham/format-model/ceradoc/spec/fixtures/cham/poem.cham.json
+      yaml: cham/format-model/ceradoc/spec/fixtures/cham/poem.cham.yaml
+    sha256:
+      input: e812b6836a9892cdd5dfe1c502c992955763c2d15c98c13f5a1b2368a24588de
+      json: 68102d017df146a250fab19733ee10b330f7be64f9ba8502d5cc18d7b9a05f3a
+      yaml: 5ede1c2103e7b4f2d5590bfd077463d67bf1f832705ee4a6bbe96373ce28242f
+  cham:ceradoc/spec/fixtures/cham/poem.cham@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/ceradoc/spec/fixtures/cham/poem.cham.input
+    sealed:
+      json: cham/hub/ceradoc/spec/fixtures/cham/poem.cham.json
+      yaml: cham/hub/ceradoc/spec/fixtures/cham/poem.cham.yaml
+    sha256:
+      input: e812b6836a9892cdd5dfe1c502c992955763c2d15c98c13f5a1b2368a24588de
+      json: 78fd592ba1625edc75e2da125cc49c17bd6acd91174a882818e0485625d9dcf3
+      yaml: 865e529182043505438e3013df1eb50ccc57bac349bd80eb2fd6a520d3f991f8
+  cham:ceradoc/spec/fixtures/cham/text-sections.cham@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/ceradoc/spec/fixtures/cham/text-sections.cham.input
+    sealed:
+      json: cham/format-model/ceradoc/spec/fixtures/cham/text-sections.cham.json
+      yaml: cham/format-model/ceradoc/spec/fixtures/cham/text-sections.cham.yaml
+    sha256:
+      input: d3003be828e8f08dffd7b90726a27303ce6ca53ac53d8a6175ce6c6e1f584701
+      json: 3e5bfcf632bceb5340224f31fab301d60fae3b8d4e70bd4468cba582a85ff9ab
+      yaml: 46444f415fdc6befeeb73863b8dceb60f122fe08c557e734556e398190090fe1
+  cham:ceradoc/spec/fixtures/cham/text-sections.cham@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/ceradoc/spec/fixtures/cham/text-sections.cham.input
+    sealed:
+      json: cham/hub/ceradoc/spec/fixtures/cham/text-sections.cham.json
+      yaml: cham/hub/ceradoc/spec/fixtures/cham/text-sections.cham.yaml
+    sha256:
+      input: d3003be828e8f08dffd7b90726a27303ce6ca53ac53d8a6175ce6c6e1f584701
+      json: d2f464334d2c6467063db42ed9869a9d4cd21322e53cc5039bfd4c03d236ddfe
+      yaml: 9323fb02209bed36ddbe1d6462ca2315e0b27e6cbd79dbdc916af8b180f0ed8f
+  cham:edge/adoc-representation@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/edge/adoc-representation.input
+    sealed:
+      json: cham/format-model/edge/adoc-representation.json
+      yaml: cham/format-model/edge/adoc-representation.yaml
+    sha256:
+      input: e5a77d2b7ed6b6ea98e036b34f9d35c002c1d6c1b78131dc92ff03632a57fd62
+      json: 8775bc790926b6839e07da40c77543efe4f51623eb92050171b483bf284a86f6
+      yaml: b541bf7d9f7ef6b2895506c0de29bbf104b4b54a560b0e9a48ccefae45d82b73
+  cham:edge/adoc-representation@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/edge/adoc-representation.input
+    sealed:
+      json: cham/hub/edge/adoc-representation.json
+      yaml: cham/hub/edge/adoc-representation.yaml
+    sha256:
+      input: e5a77d2b7ed6b6ea98e036b34f9d35c002c1d6c1b78131dc92ff03632a57fd62
+      json: b6e96d8cf0525e2b13f01ecd9a08a5dc5948b06c72eba52d9cd907a74a1c967f
+      yaml: 0d9c8526b37c1e8d689bcbaf54b58de7013025e235362b76e9af92d7b57c7790
+  cham:edge/annotations@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/edge/annotations.input
+    sealed:
+      json: cham/format-model/edge/annotations.json
+      yaml: cham/format-model/edge/annotations.yaml
+    sha256:
+      input: c500b2b973049c0b2d7855a8bb4fc18c76a55dd8bc3df06a081008e925ed0567
+      json: a631034cc1758ebc46c16c0c7d3c1c29fe6c766329d6349ab50fc8466492c284
+      yaml: 266492b61c4241ddbd44806703d22184786179f5b5f822b1970324b1db032d71
+  cham:edge/annotations@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/edge/annotations.input
+    sealed:
+      json: cham/hub/edge/annotations.json
+      yaml: cham/hub/edge/annotations.yaml
+    sha256:
+      input: c500b2b973049c0b2d7855a8bb4fc18c76a55dd8bc3df06a081008e925ed0567
+      json: b6e96d8cf0525e2b13f01ecd9a08a5dc5948b06c72eba52d9cd907a74a1c967f
+      yaml: 0d9c8526b37c1e8d689bcbaf54b58de7013025e235362b76e9af92d7b57c7790
+  cham:edge/blank-lines-only@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/edge/blank-lines-only.input
+    sealed:
+      json: cham/format-model/edge/blank-lines-only.json
+      yaml: cham/format-model/edge/blank-lines-only.yaml
+    sha256:
+      input: 6a3cf5192354f71615ac51034b3e97c20eda99643fcaf5bbe6d41ad59bd12167
+      json: 0c32aba8eac52ec4cce2d3726f5ac013529fdcea8b91c26913acde362018c949
+      yaml: 2967e591d93b041bd777a8385215bd9012a87e9c1671cafab61dd35dadaee098
+  cham:edge/blank-lines-only@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/edge/blank-lines-only.input
+    sealed:
+      json: cham/hub/edge/blank-lines-only.json
+      yaml: cham/hub/edge/blank-lines-only.yaml
+    sha256:
+      input: 6a3cf5192354f71615ac51034b3e97c20eda99643fcaf5bbe6d41ad59bd12167
+      json: 6434b278c956ace18bc2954ddd32f67088d8fc6247ed9842fdfe83a9a3ab85bb
+      yaml: ff6bd43571b149c15aeb7d5ae4a1bb87df819fca9a67132f408ea7f0245feb38
+  cham:edge/diagnostics@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/edge/diagnostics.input
+    sealed:
+      json: cham/format-model/edge/diagnostics.json
+      yaml: cham/format-model/edge/diagnostics.yaml
+    sha256:
+      input: 7c4c0713ffdf38f196857746486ebc1ef586d58929a6d3121f0772ea86b524b1
+      json: 246202ebeeb0edb0121ef1c27ad498485b9c35da304e12956cc458fcd910db8a
+      yaml: 6f0767dc4013bbc1e78b454cdb62bab5b78ecb1013ad5ed57a406fa1693978f0
+  cham:edge/diagnostics@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/edge/diagnostics.input
+    sealed:
+      json: cham/hub/edge/diagnostics.json
+      yaml: cham/hub/edge/diagnostics.yaml
+    sha256:
+      input: 7c4c0713ffdf38f196857746486ebc1ef586d58929a6d3121f0772ea86b524b1
+      json: ed33696a18e7a29a7b676be6b27d716701e90727489391b48dc1fd7de84fb4f5
+      yaml: fd93e479528d3efe260ddb31f149d5483584dccc62233e4e63f310290adf234f
+  cham:edge/empty@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/edge/empty.input
+    sealed:
+      json: cham/format-model/edge/empty.json
+      yaml: cham/format-model/edge/empty.yaml
+    sha256:
+      input: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      json: 0c32aba8eac52ec4cce2d3726f5ac013529fdcea8b91c26913acde362018c949
+      yaml: 2967e591d93b041bd777a8385215bd9012a87e9c1671cafab61dd35dadaee098
+  cham:edge/empty@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/edge/empty.input
+    sealed:
+      json: cham/hub/edge/empty.json
+      yaml: cham/hub/edge/empty.yaml
+    sha256:
+      input: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      json: 6434b278c956ace18bc2954ddd32f67088d8fc6247ed9842fdfe83a9a3ab85bb
+      yaml: ff6bd43571b149c15aeb7d5ae4a1bb87df819fca9a67132f408ea7f0245feb38
+  cham:edge/frontmatter-only@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/edge/frontmatter-only.input
+    sealed:
+      json: cham/format-model/edge/frontmatter-only.json
+      yaml: cham/format-model/edge/frontmatter-only.yaml
+    sha256:
+      input: 6e699d0bcb822907ac611c10541133c31b8773ecb63e58f7cc27bf834415d957
+      json: 9e58a7e5118f01c604e5b825dfb7a54d0c19545655af1b7d1d8a80e4eae92e33
+      yaml: '097ab45a327d6ca8e4827a18bf6af03b8af202ce9a70fbcee17ecd2b57f1f9f9'
+  cham:edge/frontmatter-only@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/edge/frontmatter-only.input
+    sealed:
+      json: cham/hub/edge/frontmatter-only.json
+      yaml: cham/hub/edge/frontmatter-only.yaml
+    sha256:
+      input: 6e699d0bcb822907ac611c10541133c31b8773ecb63e58f7cc27bf834415d957
+      json: 5c5b4bfe18aa81c0b370f998ecbb04e056604cbfa402b835f2ada639e506d2c9
+      yaml: b7d4d624a509942e9f3a163d5dd99a9380710f8baec293d6c65ad20557e2d5db
+  cham:edge/markers-only@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/edge/markers-only.input
+    sealed:
+      json: cham/format-model/edge/markers-only.json
+      yaml: cham/format-model/edge/markers-only.yaml
+    sha256:
+      input: 3766256149a5d3f78ad95ce3d39be1085309626b10e0e5eea4a8caf6126be42a
+      json: 793bfe0758ae207a467438958a00e5ca3767f17fd13e21e1c9e20e3932c38dc7
+      yaml: dd30f529450c81287871f80c2380e7d80b2e76b205210c3f44a7f6622e39a0fd
+  cham:edge/markers-only@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/edge/markers-only.input
+    sealed:
+      json: cham/hub/edge/markers-only.json
+      yaml: cham/hub/edge/markers-only.yaml
+    sha256:
+      input: 3766256149a5d3f78ad95ce3d39be1085309626b10e0e5eea4a8caf6126be42a
+      json: bc4aadf9b561047cd2180c6593de4282702eee862b88e56727e80bd21df7e97b
+      yaml: 49ec0d90496bf7a50e1597945c305c4099ac4b9fd633f6639e7ad4c4297cfc7f
+  cham:edge/paragraph-no-trailing-newline@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/edge/paragraph-no-trailing-newline.input
+    sealed:
+      json: cham/format-model/edge/paragraph-no-trailing-newline.json
+      yaml: cham/format-model/edge/paragraph-no-trailing-newline.yaml
+    sha256:
+      input: 24caeaa8bf1a53e07a040ec866f680c7af019ffa1a4a9b545bd4dcc609395722
+      json: 0ee9569c575e80367d9c262346b9c33ce15e417eba96242421282656ad35bb07
+      yaml: '0780a93c9e0b8552679453bfc753ba9145eba064e459383af87ca3d207364c30'
+  cham:edge/paragraph-no-trailing-newline@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/edge/paragraph-no-trailing-newline.input
+    sealed:
+      json: cham/hub/edge/paragraph-no-trailing-newline.json
+      yaml: cham/hub/edge/paragraph-no-trailing-newline.yaml
+    sha256:
+      input: 24caeaa8bf1a53e07a040ec866f680c7af019ffa1a4a9b545bd4dcc609395722
+      json: c8bf66160c901dc57aaa5c8fb31a61d4939d8ead037e3d9f3c40332c4fd9d83d
+      yaml: 40457b24c940bc041f0b3f652d36ccf3a9530ed1cc4661c75cf1301b7c6a2ca7
+  cham:edge/text-sections@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/edge/text-sections.input
+    sealed:
+      json: cham/format-model/edge/text-sections.json
+      yaml: cham/format-model/edge/text-sections.yaml
+    sha256:
+      input: d3003be828e8f08dffd7b90726a27303ce6ca53ac53d8a6175ce6c6e1f584701
+      json: 3e5bfcf632bceb5340224f31fab301d60fae3b8d4e70bd4468cba582a85ff9ab
+      yaml: 46444f415fdc6befeeb73863b8dceb60f122fe08c557e734556e398190090fe1
+  cham:edge/text-sections@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/edge/text-sections.input
+    sealed:
+      json: cham/hub/edge/text-sections.json
+      yaml: cham/hub/edge/text-sections.yaml
+    sha256:
+      input: d3003be828e8f08dffd7b90726a27303ce6ca53ac53d8a6175ce6c6e1f584701
+      json: d2f464334d2c6467063db42ed9869a9d4cd21322e53cc5039bfd4c03d236ddfe
+      yaml: 9323fb02209bed36ddbe1d6462ca2315e0b27e6cbd79dbdc916af8b180f0ed8f
+  cham:edge/unicode@format-model:
+    layer: format-model
+    format: cham
+    input: cham/format-model/edge/unicode.input
+    sealed:
+      json: cham/format-model/edge/unicode.json
+      yaml: cham/format-model/edge/unicode.yaml
+    sha256:
+      input: 4bf40ca494b486de6ae40944252c94ba92be3315630e3441aabb038658366b2b
+      json: a43db057e0fb8aadacd4ecf512141e1fee9023ba4a8bfefdcec2edaf0b78a1ae
+      yaml: 071f1e051f857c767b1a078a3e87e9085d6c0cbe44e9020908184c46ceb8386e
+  cham:edge/unicode@hub:
+    layer: hub
+    format: cham
+    input: cham/hub/edge/unicode.input
+    sealed:
+      json: cham/hub/edge/unicode.json
+      yaml: cham/hub/edge/unicode.yaml
+    sha256:
+      input: 4bf40ca494b486de6ae40944252c94ba92be3315630e3441aabb038658366b2b
+      json: 6e5098c5b8bcb5d555149e1a52cd5a771ba06b90ab80b1a09f7f5f7d242df95d
+      yaml: f55944bd45ca8d1865d618892e9ae9766eb097846950ebfb9fc4b09e70df4a9a
   docx:ceradoc/spec/fixtures/docx/docx_complex.docx@hub:
     layer: hub
     format: docx
