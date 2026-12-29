@@ -42,6 +42,27 @@ RSpec.describe Ceradoc::Util::AsciiDoc do
     end
   end
 
+  describe '.escape_text_delimiters' do
+    it 'escapes a hash pair that could open highlight markup' do
+      expect(described_class.escape_text_delimiters('prose # one # two'))
+        .to eq('prose \\# one \\# two')
+    end
+
+    it 'leaves a lone hash untouched' do
+      expect(described_class.escape_text_delimiters('See #376 and #744'))
+        .to eq('See #376 and #744')
+    end
+
+    it 'escapes an unconstrained double hash pair' do
+      expect(described_class.escape_text_delimiters('literal ##text## here'))
+        .to eq('literal \\#\\#text\\#\\# here')
+    end
+
+    it 'leaves an unpaired double hash untouched' do
+      expect(described_class.escape_text_delimiters('## Heading')).to eq('## Heading')
+    end
+  end
+
   describe '.unescape_characters' do
     it 'returns empty string for nil input' do
       expect(described_class.unescape_characters(nil)).to eq('')

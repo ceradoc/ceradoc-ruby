@@ -86,7 +86,9 @@ RSpec.describe 'Definition list inline formatting on the default lane', type: :i
   let(:core) { Ceradoc.parse(source, format: :asciidoc) }
 
   it 'keeps the inline marks of the term and the definition' do
-    expect(Ceradoc.serialize(core, to: :markdown)).to eq("`message`\n: **String** - Error message")
+    expect(Ceradoc.serialize(core, to: :markdown)).to eq(
+      "`message`\n: **String** - Error message\n\n{:positional=\"horizontal\"}"
+    )
   end
 
   it 'carries the typed inline nodes into the Markdown model' do

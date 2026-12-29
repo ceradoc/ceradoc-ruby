@@ -59,7 +59,8 @@ module Ceradoc
       def self.escape_text_delimiters(text)
         return '' if text.nil?
 
-        text.to_s.gsub(/(?<!\\)[`*_~^]+/) do |run|
+        text = escape_hash_delimiters(text.to_s)
+        text.gsub(/(?<!\\)[`*_~^]+/) do |run|
           match = Regexp.last_match
           dangerous =
             case run[0]
@@ -105,6 +106,86 @@ module Ceradoc
       def self.punctuation?(char)
         !char.nil? && char.match?(PUNCT_CHAR)
       end
+
+      # Escape plain-text `#` characters that could form AsciiDoc highlight
+      # markup on re-parse (ceradoc-ruby#719): `##text##` for a run of two
+      # or more paired with a later `##` run on the same line, and `#text#`
+      # when the opener is not preceded by a word character, the content is
+      # not empty, and the closer is not followed by a word character. A
+      # lone `#` with no partner (e.g. `#376`) is left untouched.
+      def self.escape_hash_delimiters(text)
+        chars = text.chars
+        dangerous = Array.new(chars.length, false)
+        i = 0
+        while i < chars.length
+          unless chars[i] == '#' && (i.zero? || chars[i - 1] != '\\')
+            i += 1
+            next
+          end
+
+          stop = i
+          stop += 1 while stop < chars.length && chars[stop] == '#'
+          if stop - i >= 2
+            closing = hash_unconstrained_close(chars, stop)
+            if closing
+              (i...stop).each { |k| dangerous[k] = true }
+              (closing...hash_run_end(chars, closing)).each { |k| dangerous[k] = true }
+            end
+          elsif i.zero? || !word?(chars[i - 1])
+            closer = hash_pair_closer(chars, i)
+            if closer
+              dangerous[i] = true
+              dangerous[closer] = true
+            end
+          end
+          i = stop
+        end
+
+        chars.each_with_index.map do |char, index|
+          dangerous[index] ? "\\#{char}" : char
+        end.join
+      end
+
+      # The index of the unescaped closing `#` that pairs with the opening
+      # `#` at +index+, or nil when the `#` opens no constrained highlight
+      # pair on the same line.
+      def self.hash_pair_closer(chars, index)
+        first = chars[index + 1]
+        return nil if first.nil? || first == '#' || first == "\n"
+
+        closer = index + 2
+        closer += 1 while closer < chars.length && chars[closer] != "\n" && chars[closer] != '#'
+        return nil unless closer < chars.length && chars[closer] == '#'
+        return nil if chars[closer - 1] == '\\'
+        return nil unless closer > index + 1
+
+        after = chars[closer + 1]
+        return nil if after == '#' || (!after.nil? && word?(after))
+
+        closer
+      end
+
+      def self.hash_run_end(chars, start)
+        stop = start
+        stop += 1 while stop < chars.length && chars[stop] == '#'
+        stop
+      end
+
+      # The start of the `##` run that closes the unconstrained highlight
+      # opened at the run ending at +stop+, or nil when no closing run
+      # follows on the same line.
+      def self.hash_unconstrained_close(chars, stop)
+        return nil if stop >= chars.length || chars[stop] == "\n"
+
+        k = stop
+        k += 1 while k < chars.length && chars[k] != "\n" && chars[k] != '#'
+        return nil unless k < chars.length && chars[k] == '#'
+        return nil if k.positive? && chars[k - 1] == '\\'
+        return nil unless hash_run_end(chars, k) - k >= 2
+
+        k
+      end
+      private_class_method :hash_pair_closer, :hash_run_end, :hash_unconstrained_close
 
       # Unescape AsciiDoc characters in content
       #

@@ -3,11 +3,11 @@
 require 'spec_helper'
 
 # Round-trip mutation-fuzz findings ceradoc/ceradoc-ruby#719, #720, #721,
-# #722, #723 and #727 (plus the mid-line table cell spec #739 they exposed):
-# `parse -> serialize -> parse` must yield the same CoreModel, in both
-# serializer lanes — the engine lane and the pure-Ruby serializer — and the
-# serialized AsciiDoc must read back the same way.
-RSpec.describe 'AsciiDoc round-trip fuzz fixes (#719-#723, #727)' do
+# #722, #723, #727 and #740 (plus the mid-line table cell spec #739 they
+# exposed): `parse -> serialize -> parse` must yield the same CoreModel, in
+# both serializer lanes — the engine lane and the pure-Ruby serializer — and
+# the serialized AsciiDoc must read back the same way.
+RSpec.describe 'AsciiDoc round-trip fuzz fixes (#719-#723, #727, #740)' do
   def parse(text)
     Ceradoc.parse(text, format: :asciidoc)
   end
@@ -229,6 +229,75 @@ RSpec.describe 'AsciiDoc round-trip fuzz fixes (#719-#723, #727)' do
       expect(cells.last.colspan).to eq(4)
       expect(cells.first.rowspan).to eq(2)
       expect(cells.first.vertical_alignment).to eq('middle')
+    end
+  end
+
+  describe '#740 a bare // line inside a line comment block' do
+    it 'parses and round-trips the empty comment line' do
+      source = "== Section\n\n// note one\n//\n// note two\n\nText.\n"
+      core, text = expect_round_trip(source)
+
+      comments = Array(core.children.first.children).select do |child|
+        child.is_a?(Ceradoc::CoreModel::CommentLine)
+      end
+      expect(comments.map(&:text)).to eq(['note one', '', 'note two'])
+      expect(text).to include("// note one\n//\n// note two\n")
+    end
+  end
+
+  describe '#719 a dangling attribute line at EOF' do
+    it 'reads the line as paragraph text inside the section' do
+      core, text = expect_round_trip("== T\n\ntext\n\n[cols=\"1,3\"]\n")
+
+      paragraphs = Array(core.children.first.children).select do |child|
+        child.is_a?(Ceradoc::CoreModel::ParagraphBlock)
+      end
+      expect(paragraphs.map(&:content)).to eq(['text', '[cols="1,3"]'])
+      expect(text).to include('[cols="1,3"]')
+    end
+
+    it 'reads a dangling [source,bash] line at EOF' do
+      core, = expect_round_trip("== Starting the server\n\n[source,bash]\n")
+
+      paragraphs = Array(core.children.first.children).select do |child|
+        child.is_a?(Ceradoc::CoreModel::ParagraphBlock)
+      end
+      expect(paragraphs.map(&:content)).to eq(['[source,bash]'])
+    end
+  end
+
+  describe '#719 literal hash markup in paragraph text' do
+    it 'escapes a hash pair so it does not re-read as highlight' do
+      core, text = expect_round_trip("prose \\# one \\# two\n")
+
+      expect(core.children.first.content).to eq('prose # one # two')
+      expect(text).to include('\# one \#')
+    end
+
+    it 'leaves a lone hash untouched' do
+      _, text = expect_round_trip("See #376 and #744\n")
+
+      expect(text).to eq('See #376 and #744')
+    end
+
+    it 'escapes an unconstrained double hash' do
+      core, text = expect_round_trip("literal \\#\\#text\\#\\# here\n")
+
+      expect(core.children.first.content).to eq('literal ##text## here')
+      expect(text).to include('\#\#text\#\#')
+    end
+  end
+
+  describe '#719 list block attributes survive the round trip' do
+    it 'keeps list attributes so two definition lists stay separate' do
+      source = "[horizontal]\na:: one\nb:: two\n[quote]\nc:: three\n"
+      core, text = expect_round_trip(source)
+
+      dlists = core.children.select { |child| child.is_a?(Ceradoc::CoreModel::DefinitionList) }
+      expect(dlists.size).to eq(2)
+      expect(dlists.map { |list| list.element_attributes.map(&:value) }).to eq([['horizontal'], ['quote']])
+      expect(text).to include("[horizontal]\na:: one")
+      expect(text).to include("[quote]\nc:: three")
     end
   end
 end
