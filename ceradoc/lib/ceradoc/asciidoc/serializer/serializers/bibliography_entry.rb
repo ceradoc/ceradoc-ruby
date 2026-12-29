@@ -6,16 +6,30 @@ module Ceradoc
       module Serializers
         class BibliographyEntry < Base
           def to_adoc(model, _options = {})
-            text = serialize_children(model.ref_text) if model.ref_text
+            text = serialize_text(model)
             adoc = "* [[[#{model.anchor_name}"
             adoc << ",#{model.document_id}" if model.document_id
             adoc << ']]]'
-            if model.ref_text && !text.to_s.empty?
+            unless text.empty?
               adoc << ', '
-              adoc << text.to_s
+              adoc << text
             end
             adoc << (model.line_break || "\n")
             adoc
+          end
+
+          private
+
+          # The structured inline runs carry the markup (#750); ref_text
+          # stays the flattened fallback for entries built without them.
+          def serialize_text(model)
+            content = model.content
+            text = if content && !(content.is_a?(Array) && content.empty?)
+                     serialize_children(content)
+                   elsif model.ref_text
+                     serialize_children(model.ref_text)
+                   end
+            text.to_s
           end
         end
       end

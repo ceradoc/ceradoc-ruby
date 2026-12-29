@@ -199,9 +199,15 @@ RSpec.describe 'AsciiDoc round-trip fuzz fixes (#719-#723, #727, #740)' do
 
       entry = core.children.first.entries.first
       expect(entry.anchor_name).to eq('pdf-archival')
-      expect(entry.ref_text).to include('span:organization[PDF Association]')
-      expect(entry.ref_text).to include('span:title[PDF/A information]')
+      # `span:` is a Metanorma inline macro now (#754): the flattened ref_text
+      # carries the rendered text and the children carry the typed span.
+      expect(entry.ref_text).to include('PDF Association')
+      expect(entry.ref_text).to include('PDF/A information')
+      classes = entry.children.grep(Ceradoc::CoreModel::SpanElement)
+                     .map { |span| span.element_attributes.first.value }
+      expect(classes).to include('organization', 'title')
       expect(text).to include('* [[[pdf-archival,1]]], span:organization[PDF Association]')
+      expect(text).to include('span:title[PDF/A information]')
     end
   end
 

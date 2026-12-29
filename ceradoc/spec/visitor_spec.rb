@@ -366,6 +366,15 @@ RSpec.describe Ceradoc::Visitor do
       expect(visitor.items).to contain_exactly(entry1, entry2)
     end
 
+    it 'visits the inline children of a bibliography entry' do
+      italic = Ceradoc::CoreModel::ItalicElement.new(content: 'Title')
+      entry = Ceradoc::CoreModel::BibliographyEntry.new(children: [italic])
+      visitor = Ceradoc::Visitor::Collector.new(Ceradoc::CoreModel::ItalicElement)
+      entry.accept(visitor)
+
+      expect(visitor.items).to contain_exactly(italic)
+    end
+
     it 'visits definition list items' do
       item1 = Ceradoc::CoreModel::DefinitionItem.new(term: 'A')
       item2 = Ceradoc::CoreModel::DefinitionItem.new(term: 'B')

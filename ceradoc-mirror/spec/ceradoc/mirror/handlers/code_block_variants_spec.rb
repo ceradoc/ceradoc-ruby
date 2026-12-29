@@ -29,11 +29,11 @@ RSpec.describe 'Code-block variants (source / literal / pass / stem)', :asciidoc
     expect(attrs['passthrough']).to be(true)
   end
 
-  it '[stem] emits type=stem with language=latex' do
+  it '[stem] emits type=stem with the default AsciiMath language' do
     adoc = "[stem]\n++++\nx^2\n++++\n"
     type, attrs = first_node_type(adoc)
     expect(type).to eq('stem')
-    expect(attrs['language']).to eq('latex')
+    expect(attrs['language']).to eq('asciimath')
   end
 
   it '[latexmath] emits type=stem with language=latex' do
