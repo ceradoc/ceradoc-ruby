@@ -51,6 +51,27 @@ module Ceradoc
         check(rules, format_module.parse(text), anchor)
       end
 
+      # The mechanical fixes the format's rule set offers for in-memory
+      # text (#764). Rules opt in by overriding {Rule#fixes}; text that
+      # does not parse offers no fixes rather than raising.
+      #
+      # @param text [String] the source text
+      # @param format [Symbol] the source format
+      # @param anchor [String] the diagnostic anchor
+      # @return [Array<Ceradoc::Lint::Fix>]
+      def fixes_text(text, format:, anchor:)
+        rules = rules_for(format)
+        return [] if rules.empty?
+
+        format_module = @context.get_format(format)
+        return [] if format_module.nil?
+
+        tree = format_module.parse(text)
+        rules.flat_map { |rule| rule.new.fixes(tree, anchor) }
+      rescue StandardError
+        []
+      end
+
       private
 
       def build_graph(sources)

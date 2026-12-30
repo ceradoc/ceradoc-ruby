@@ -14,7 +14,18 @@
   text|json` (findings grouped by document, or the typed JSON report) and
   `--exit-code` for CI gating. `xref:target[]` macros are read from prose
   alongside `<<anchor>>` nodes.
-
+- The language server navigates (`ceradoc lsp`, #764):
+  `textDocument/definition` resolves the `<<anchor>>` / `xref:target[]`
+  under the cursor to its anchor line in the same document, an included
+  file or another open document; `textDocument/documentLink` makes
+  `include::`, `image::` and local `link:` targets clickable;
+  `textDocument/references` lists the xrefs pointing at an anchor across
+  the workspace; `textDocument/prepareRename` and `textDocument/rename`
+  rename an anchor and update its xrefs as a `WorkspaceEdit`; and
+  `textDocument/codeAction` offers the formatter diff and any lint rule
+  fix. `initialize` advertises `definitionProvider`, `documentLinkProvider`,
+  `referencesProvider`, `renameProvider` (with `prepareProvider`) and
+  `codeActionProvider`.
 - Selagraph is a model-authoring language with an interpretive mode. A
   preamble directive states the mode — `mode: markup` is the default, so every
   existing document stays valid and inert, with `{`, `(` and the tilde sigils

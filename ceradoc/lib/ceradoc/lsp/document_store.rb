@@ -51,6 +51,12 @@ module Ceradoc
       def uris
         @documents.keys
       end
+
+      # @return [Array<Ceradoc::Lsp::Document>] the open documents, in
+      #   open order — the workspace navigation index (#764) starts here
+      def documents
+        @documents.values
+      end
     end
   end
 end

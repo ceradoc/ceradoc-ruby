@@ -50,6 +50,17 @@ module Ceradoc
       rescue URI::InvalidURIError
         nil
       end
+
+      # The directory of a file URI's path; nil for anything else.
+      def dir_of(uri)
+        path = path_of(uri)
+        path && File.dirname(path)
+      end
+
+      # The file URI of an absolute (or current-directory-relative) path.
+      def uri_of(path)
+        "file://#{URI::DEFAULT_PARSER.escape(File.expand_path(path))}"
+      end
     end
   end
 end
