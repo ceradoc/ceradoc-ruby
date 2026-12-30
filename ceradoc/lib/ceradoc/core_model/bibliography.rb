@@ -32,6 +32,11 @@ module Ceradoc
     #   )
     #
     class Bibliography < Base
+      # An intro paragraph between the section title and the entry list
+      # (AsciiDoc `[bibliography]` sections): its typed inline runs, the
+      # same mixed-content shape BibliographyEntry#children carries.
+      attribute :children, Base, collection: true, polymorphic_class: true
+
       attribute :id, :string
       attribute :title, :string
       attribute :level, :integer

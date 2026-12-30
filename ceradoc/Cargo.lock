@@ -121,8 +121,8 @@ dependencies = [
 
 [[package]]
 name = "ceradoc"
-version = "0.1.4"
-source = "git+https://github.com/ceradoc/ceradoc-rs?rev=8f33f4583f5de20df38ac295a0dd5fa3c99a936b#8f33f4583f5de20df38ac295a0dd5fa3c99a936b"
+version = "0.1.5"
+source = "git+https://github.com/ceradoc/ceradoc-rs?rev=38db5f06aceab4f05db9cf575f4d2fe47a56e3e5#38db5f06aceab4f05db9cf575f4d2fe47a56e3e5"
 dependencies = [
  "flate2",
  "leptris",

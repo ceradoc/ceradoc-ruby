@@ -30,6 +30,16 @@ module Ceradoc
 
         attribute :id, :string
         attribute :title, :string
+        # The optional intro paragraph between the section title and the
+        # entry list (ITU-T P.Imp863-201912): its inline runs.
+        attribute :content,
+                  Lutaml::Model::Serializable,
+                  collection: true,
+                  initialize_empty: true,
+                  polymorphic: [
+                    Lutaml::Model::Type::String,
+                    Ceradoc::AsciiDoc::Model::TextElement
+                  ]
         attribute :entries, Ceradoc::AsciiDoc::Model::BibliographyEntry, collection: true
       end
     end

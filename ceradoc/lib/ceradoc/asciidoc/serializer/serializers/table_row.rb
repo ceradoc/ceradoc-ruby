@@ -7,7 +7,11 @@ module Ceradoc
         class TableRow < Base
           def to_adoc(model, _options = {})
             @model = model
-            delim = @model.asciidoc? ? "\n" : ' '
+            # Cells stay on one line so the first row keeps its cell count
+            # (and hence the table's column count) when the table is parsed
+            # again; an AsciiDoc-style cell's own content still starts on
+            # the following line (ceradoc/ceradoc-rs#77).
+            delim = ' '
             result = "#{@model.columns.map(&:to_adoc).join(delim)}\n"
 
             # Add extra newline for header or asciidoc rows
