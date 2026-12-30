@@ -13,5 +13,5 @@ name = "ceradoc"
 crate-type = ["cdylib"]
 
 [dependencies]
-ceradoc = { git = "https://github.com/ceradoc/ceradoc-rs", rev = "24305c56fd163f43f5846ce7817e0f885cfd586d", features = ["lml"] }
+ceradoc = { git = "https://github.com/ceradoc/ceradoc-rs", rev = "8960f63c8b38356ee7a7afaa9aafbb1c7fe4c9c3", features = ["lml"] }
 serde_json = "1.0"
