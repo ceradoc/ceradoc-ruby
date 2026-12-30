@@ -2,6 +2,19 @@
 
 ### Added
 
+- `ceradoc refs FILE...` (#762): a cross-reference, anchor, include and
+  image integrity report over a document set. `Ceradoc::Refs.check(sources)`
+  returns a typed lutaml `Ceradoc::Refs::Report` whose findings are
+  `unresolved_xref`, `unresolved_include`, `duplicate_anchor` and
+  `missing_image`, each carrying its kind, source document, source line,
+  target and message. Anchors resolve across the same file, included files
+  and the source graph; includes resolve with the same `IncludeResolver`
+  rules as `ceradoc convert`; relative image paths follow the assembled
+  document's root directory and `imagesdir`. The CLI adds `--format
+  text|json` (findings grouped by document, or the typed JSON report) and
+  `--exit-code` for CI gating. `xref:target[]` macros are read from prose
+  alongside `<<anchor>>` nodes.
+
 - Selagraph is a model-authoring language with an interpretive mode. A
   preamble directive states the mode — `mode: markup` is the default, so every
   existing document stays valid and inert, with `{`, `(` and the tilde sigils
