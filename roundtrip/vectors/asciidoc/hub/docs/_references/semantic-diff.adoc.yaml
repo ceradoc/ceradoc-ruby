@@ -29,6 +29,9 @@ children:
   title: Semantic Diff
   level: 0
   content: Semantic Diff
+  title_children:
+  - type: TextContent
+    text: Semantic Diff
 - type: ParagraphBlock
   source_line: 3
   children:
@@ -278,6 +281,12 @@ children:
         parent''s own attributes, so a changed paragraph is one change at the paragraph
         path, never a change per text run.'
       callouts: []
+    title_children:
+    - type: TextContent
+      text: How elements are matched
+  title_children:
+  - type: TextContent
+    text: What it compares
 - type: SectionElement
   id: _path_grammar
   title: Path grammar
@@ -558,6 +567,9 @@ children:
     - Ceradoc::Diff.resolve(document, path) returns the element a path addresses,
       so a path can be turned back into the model node it names.
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Path grammar
 - type: SectionElement
   id: _text_and_json_output
   title: Text and JSON output
@@ -722,6 +734,9 @@ children:
     - The JSON parses back into the model (Ceradoc::Diff::Report.from_json(report.to_json)
       == report).
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Text and JSON output
 - type: SectionElement
   id: _ruby_api
   title: Ruby API
@@ -795,6 +810,9 @@ children:
       text with from_a: / from_b:, or a file path; a path is parsed by its detected
       format unless a format is given.'
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Ruby API
 - type: SectionElement
   id: _crossformat_comparison
   title: Cross-format comparison
@@ -841,6 +859,9 @@ children:
       so the header is reported as removed. Comparing across formats therefore also
       measures what a conversion downgraded.'
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Cross-format comparison
 - type: SectionElement
   id: _ci_usage
   title: CI usage
@@ -883,6 +904,9 @@ children:
       manual.md"
     language: yaml
     callouts: []
+  title_children:
+  - type: TextContent
+    text: CI usage
 - type: SectionElement
   id: _fingerprints
   title: Fingerprints
@@ -1096,6 +1120,9 @@ children:
       — gives a different fingerprint: the fingerprint follows the same hub equality
       the diff tests.'
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Fingerprints
 - type: SectionElement
   id: _limitations
   title: Limitations
@@ -1141,5 +1168,8 @@ children:
       marker: "*"
       content: Only the CoreModel is compared, so a construct a format's parser drops
         is not visible to the diff.
+  title_children:
+  - type: TextContent
+    text: Limitations
 attributes:
   type: Metadata
