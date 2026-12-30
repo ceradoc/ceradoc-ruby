@@ -16,7 +16,7 @@ the generic document model, the superset principle, one superset
 specification each for AsciiDoc, Markdown, LaTeX and reStructuredText, and the
 runtimes. The Selagraph language is specified separately in its own collection,
 the Selagraph specifications, published at
-link:https://www.selagraph.org/docs/[www.selagraph.org/docs/] (the current
+https://www.selagraph.org/docs/ (the current
 Core and Extension series, superseding the edition 4 specification). This
 matrix records only what the implementation supports.
 
@@ -182,7 +182,7 @@ The Selagraph language model layer is the Selagraph engine,
 link:https://github.com/selagraph/selagraph-rs[selagraph-rs]; Ceradoc's
 Selagraph spoke carries a document between its Selagraph syntax and the
 canonical CoreModel. The pipeline is defined in CD 1 of the
-link:https://www.ceradoc.org/docs/[Ceradoc specifications],
+Ceradoc specifications (https://www.ceradoc.org/docs/),
 *The document-graph pipeline*.
 
 === Interpretive mode, implemented
