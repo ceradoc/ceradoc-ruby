@@ -606,6 +606,9 @@ children:
       - resources/templates/list carries ceradoc://docs/{page} (name docs) and ceradoc://document/{path}
         (name document).
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Resources
   - type: SectionElement
     id: _resources_and_prompts_prompts
     title: Prompts
@@ -779,6 +782,9 @@ children:
       - "}"
       language: json
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Prompts
   - type: SectionElement
     id: _resources_and_prompts_resource_and_prompt_errors
     title: Resource and prompt errors
@@ -810,6 +816,12 @@ children:
         - resources/read without a string uri, an unknown prompt name, or a prompts/get
           call with a missing or mistyped argument.
         attached_children: []
+    title_children:
+    - type: TextContent
+      text: Resource and prompt errors
+  title_children:
+  - type: TextContent
+    text: Resources and prompts
 - type: SectionElement
   id: _results_and_errors
   title: Results and errors

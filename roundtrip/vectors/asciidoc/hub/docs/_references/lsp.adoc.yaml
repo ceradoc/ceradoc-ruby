@@ -233,8 +233,8 @@ children:
       terms:
       - textDocument/documentLink
       definitions:
-      - 'One clickable DocumentLink per include::[], image::[] and local-path link:
-        target, resolved against the document''s directory to a file URI.'
+      - One clickable DocumentLink per include::[], image::[] and local-path `link:`
+        target, resolved against the document's directory to a file URI.
       attached_children: []
     - type: DefinitionItem
       source_line: 54
@@ -884,7 +884,13 @@ children:
         default position encoding. Anchor definitions come from the source (
     - type: MonospaceElement
       source_line: 169
-      children: []
+      children:
+      - type: InlineElement
+        source_line: 1
+        children: []
+        format_type: anchor
+        content: ''
+        target: id
       content: "[[id]]"
       constraint: constrained
     - type: TextContent
