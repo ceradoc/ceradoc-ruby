@@ -14,7 +14,12 @@
   text|json` (findings grouped by document, or the typed JSON report) and
   `--exit-code` for CI gating. `xref:target[]` macros are read from prose
   alongside `<<anchor>>` nodes.
-
+- Semantic document fingerprint: `Ceradoc.fingerprint` and
+  `Ceradoc::Fingerprint` hash the canonical CoreModel tree (volatile position
+  attributes removed) to a SHA-256 digest that is stable across formatting
+  and, when the conversion is meaning-preserving, across formats. The CLI
+  `ceradoc hash FILE...` prints `<fingerprint>  <path>` per file, or the
+  typed `Ceradoc::Fingerprint::Report` JSON with `--format json` (#767).
 - Selagraph is a model-authoring language with an interpretive mode. A
   preamble directive states the mode — `mode: markup` is the default, so every
   existing document stays valid and inert, with `{`, `(` and the tilde sigils
