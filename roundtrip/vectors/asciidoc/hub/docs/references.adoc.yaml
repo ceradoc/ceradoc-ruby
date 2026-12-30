@@ -221,6 +221,41 @@ children:
         - type: LinkElement
           source_line: 25
           children: []
+          content: Reference Integrity
+          target: "/ceradoc/references/cli-commands/"
+          edges:
+          - kind: link
+            address:
+              scheme: path
+              target: "/ceradoc/references/cli-commands/"
+            label: Reference Integrity
+            options:
+              type: LinkOptions
+        - type: TextContent
+          text: " - Cross-reference, anchor, include and image integrity report ("
+        - type: MonospaceElement
+          source_line: 25
+          children: []
+          content: ceradoc refs
+          constraint: constrained
+        - type: TextContent
+          text: ", "
+        - type: MonospaceElement
+          source_line: 25
+          children: []
+          content: Ceradoc::Refs
+          constraint: constrained
+        - type: TextContent
+          text: ")"
+        marker: "*"
+        content: Reference Integrity - Cross-reference, anchor, include and image
+          integrity report (ceradoc refs, Ceradoc::Refs)
+      - type: ListItem
+        source_line: 26
+        children:
+        - type: LinkElement
+          source_line: 26
+          children: []
           content: MCP Server
           target: "/ceradoc/references/mcp/"
           edges:
@@ -234,7 +269,7 @@ children:
         - type: TextContent
           text: " - Model Context Protocol server ("
         - type: MonospaceElement
-          source_line: 25
+          source_line: 26
           children: []
           content: ceradoc mcp
           constraint: constrained
@@ -243,10 +278,10 @@ children:
         marker: "*"
         content: MCP Server - Model Context Protocol server (ceradoc mcp) tool reference
       - type: ListItem
-        source_line: 26
+        source_line: 27
         children:
         - type: LinkElement
-          source_line: 26
+          source_line: 27
           children: []
           content: Error Codes
           target: "/ceradoc/references/error-codes/"
@@ -263,10 +298,10 @@ children:
         marker: "*"
         content: Error Codes - Error codes and recovery strategies
       - type: ListItem
-        source_line: 27
+        source_line: 28
         children:
         - type: LinkElement
-          source_line: 27
+          source_line: 28
           children: []
           content: Feature Matrix
           target: "/ceradoc/references/feature-matrix/"
@@ -283,10 +318,10 @@ children:
         marker: "*"
         content: Feature Matrix - Feature support across formats
       - type: ListItem
-        source_line: 28
+        source_line: 29
         children:
         - type: LinkElement
-          source_line: 28
+          source_line: 29
           children: []
           content: Performance Ledger
           target: "/ceradoc/references/performance/"
@@ -303,10 +338,10 @@ children:
         marker: "*"
         content: Performance Ledger - Measured throughput and regression budgets
       - type: ListItem
-        source_line: 29
+        source_line: 30
         children:
         - type: LinkElement
-          source_line: 29
+          source_line: 30
           children: []
           content: Parity Vectors
           target: "/ceradoc/references/parity-vectors/"
@@ -323,10 +358,10 @@ children:
         marker: "*"
         content: Parity Vectors - The sealed round-trip vector corpus
       - type: ListItem
-        source_line: 30
+        source_line: 31
         children:
         - type: LinkElement
-          source_line: 30
+          source_line: 31
           children: []
           content: Round-trip Fuzzing
           target: "/ceradoc/references/fuzzing/"
@@ -344,10 +379,10 @@ children:
         content: Round-trip Fuzzing - The seeded round-trip mutation fuzzer and its
           findings ledger
       - type: ListItem
-        source_line: 31
+        source_line: 32
         children:
         - type: LinkElement
-          source_line: 31
+          source_line: 32
           children: []
           content: Formatting and Linting
           target: "/ceradoc/references/formatting-linting/"
@@ -362,14 +397,14 @@ children:
         - type: TextContent
           text: " - Canonical formatting ("
         - type: MonospaceElement
-          source_line: 31
+          source_line: 32
           children: []
           content: ceradoc fmt
           constraint: constrained
         - type: TextContent
           text: ") and model-driven lint rules ("
         - type: MonospaceElement
-          source_line: 31
+          source_line: 32
           children: []
           content: ceradoc lint
           constraint: constrained
@@ -379,10 +414,10 @@ children:
         content: Formatting and Linting - Canonical formatting (ceradoc fmt) and model-driven
           lint rules (ceradoc lint)
       - type: ListItem
-        source_line: 32
+        source_line: 33
         children:
         - type: LinkElement
-          source_line: 32
+          source_line: 33
           children: []
           content: Semantic Diff
           target: "/ceradoc/references/semantic-diff/"
@@ -397,7 +432,7 @@ children:
         - type: TextContent
           text: " - Semantic document diff ("
         - type: MonospaceElement
-          source_line: 32
+          source_line: 33
           children: []
           content: ceradoc diff
           constraint: constrained
@@ -407,10 +442,10 @@ children:
         content: Semantic Diff - Semantic document diff (ceradoc diff) across formats
           at the CoreModel level
       - type: ListItem
-        source_line: 33
+        source_line: 34
         children:
         - type: LinkElement
-          source_line: 33
+          source_line: 34
           children: []
           content: Language Server
           target: "/ceradoc/references/lsp/"
@@ -425,7 +460,7 @@ children:
         - type: TextContent
           text: " - Language Server Protocol server ("
         - type: MonospaceElement
-          source_line: 33
+          source_line: 34
           children: []
           content: ceradoc lsp
           constraint: constrained
@@ -435,10 +470,38 @@ children:
         content: Language Server - Language Server Protocol server (ceradoc lsp) for
           editors
       - type: ListItem
-        source_line: 34
+        source_line: 35
         children:
         - type: LinkElement
-          source_line: 34
+          source_line: 35
+          children: []
+          content: HTTP API
+          target: "/ceradoc/references/http-api/"
+          edges:
+          - kind: link
+            address:
+              scheme: path
+              target: "/ceradoc/references/http-api/"
+            label: HTTP API
+            options:
+              type: LinkOptions
+        - type: TextContent
+          text: " - HTTP conversion API ("
+        - type: MonospaceElement
+          source_line: 35
+          children: []
+          content: ceradoc serve
+          constraint: constrained
+        - type: TextContent
+          text: ") endpoints and OpenAPI 3.1 description"
+        marker: "*"
+        content: HTTP API - HTTP conversion API (ceradoc serve) endpoints and OpenAPI
+          3.1 description
+      - type: ListItem
+        source_line: 36
+        children:
+        - type: LinkElement
+          source_line: 36
           children: []
           content: Fidelity Report
           target: "/ceradoc/references/fidelity-report/"
@@ -453,14 +516,14 @@ children:
         - type: TextContent
           text: " - What a conversion loses ("
         - type: MonospaceElement
-          source_line: 34
+          source_line: 36
           children: []
           content: ceradoc convert --report
           constraint: constrained
         - type: TextContent
           text: ", "
         - type: MonospaceElement
-          source_line: 34
+          source_line: 36
           children: []
           content: Ceradoc::Fidelity.report
           constraint: constrained
@@ -470,10 +533,10 @@ children:
         content: Fidelity Report - What a conversion loses (ceradoc convert --report,
           Ceradoc::Fidelity.report)
       - type: ListItem
-        source_line: 35
+        source_line: 37
         children:
         - type: LinkElement
-          source_line: 35
+          source_line: 37
           children: []
           content: Watch Mode
           target: "/ceradoc/references/watch-mode/"
@@ -488,7 +551,7 @@ children:
         - type: TextContent
           text: " - Incremental rebuild on save ("
         - type: MonospaceElement
-          source_line: 35
+          source_line: 37
           children: []
           content: ceradoc watch
           constraint: constrained
@@ -498,10 +561,45 @@ children:
         content: Watch Mode - Incremental rebuild on save (ceradoc watch) of changed
           documents and their includers
       - type: ListItem
-        source_line: 36
+        source_line: 38
         children:
         - type: LinkElement
-          source_line: 36
+          source_line: 38
+          children: []
+          content: Conversion Cache
+          target: "/ceradoc/references/conversion-cache/"
+          edges:
+          - kind: link
+            address:
+              scheme: path
+              target: "/ceradoc/references/conversion-cache/"
+            label: Conversion Cache
+            options:
+              type: LinkOptions
+        - type: TextContent
+          text: " - Content-addressed conversion cache ("
+        - type: MonospaceElement
+          source_line: 38
+          children: []
+          content: ceradoc convert --cache
+          constraint: constrained
+        - type: TextContent
+          text: ", "
+        - type: MonospaceElement
+          source_line: 38
+          children: []
+          content: Ceradoc::Cache
+          constraint: constrained
+        - type: TextContent
+          text: ")"
+        marker: "*"
+        content: Conversion Cache - Content-addressed conversion cache (ceradoc convert
+          --cache, Ceradoc::Cache)
+      - type: ListItem
+        source_line: 39
+        children:
+        - type: LinkElement
+          source_line: 39
           children: []
           content: Continuous Integration
           target: "/ceradoc/references/ci/"
@@ -521,19 +619,19 @@ children:
   - type: SectionElement
     id: _overview_model_and_extensions
     title: Model and Extensions
-    source_line: 38
+    source_line: 41
     level: 2
     children:
     - type: ListBlock
-      source_line: 40
+      source_line: 43
       marker_type: unordered
       marker_level: 1
       items:
       - type: ListItem
-        source_line: 40
+        source_line: 43
         children:
         - type: LinkElement
-          source_line: 40
+          source_line: 43
           children: []
           content: Model Classes
           target: "/ceradoc/references/model-classes/"
@@ -550,10 +648,10 @@ children:
         marker: "*"
         content: Model Classes - All model classes catalog
       - type: ListItem
-        source_line: 41
+        source_line: 44
         children:
         - type: LinkElement
-          source_line: 41
+          source_line: 44
           children: []
           content: Model Bindings Table
           target: "/ceradoc/references/model-bindings/"
@@ -570,10 +668,10 @@ children:
         marker: "*"
         content: Model Bindings Table - Grammar rule -> model table schema
       - type: ListItem
-        source_line: 42
+        source_line: 45
         children:
         - type: LinkElement
-          source_line: 42
+          source_line: 45
           children: []
           content: Output Formats
           target: "/ceradoc/references/output-formats/"
@@ -590,10 +688,10 @@ children:
         marker: "*"
         content: Output Formats - Format options and converters
       - type: ListItem
-        source_line: 43
+        source_line: 46
         children:
         - type: LinkElement
-          source_line: 43
+          source_line: 46
           children: []
           content: Extension Points
           target: "/ceradoc/references/extension-points/"
@@ -612,11 +710,11 @@ children:
 - type: SectionElement
   id: _reference_structure
   title: Reference Structure
-  source_line: 45
+  source_line: 48
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 47
+    source_line: 50
     children:
     - type: TextContent
       text: 'Each reference provides:'
@@ -625,15 +723,15 @@ children:
     - 'Each reference provides:'
     callouts: []
   - type: ListBlock
-    source_line: 49
+    source_line: 52
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 49
+      source_line: 52
       children:
       - type: BoldElement
-        source_line: 49
+        source_line: 52
         children: []
         content: Specification
         constraint: unconstrained
@@ -642,10 +740,10 @@ children:
       marker: "*"
       content: Specification - Formal definition
     - type: ListItem
-      source_line: 50
+      source_line: 53
       children:
       - type: BoldElement
-        source_line: 50
+        source_line: 53
         children: []
         content: Parameters
         constraint: unconstrained
@@ -654,10 +752,10 @@ children:
       marker: "*"
       content: Parameters - Method/class parameters
     - type: ListItem
-      source_line: 51
+      source_line: 54
       children:
       - type: BoldElement
-        source_line: 51
+        source_line: 54
         children: []
         content: Returns
         constraint: unconstrained
@@ -666,10 +764,10 @@ children:
       marker: "*"
       content: Returns - Return types and values
     - type: ListItem
-      source_line: 52
+      source_line: 55
       children:
       - type: BoldElement
-        source_line: 52
+        source_line: 55
         children: []
         content: Raises
         constraint: unconstrained
@@ -678,10 +776,10 @@ children:
       marker: "*"
       content: Raises - Exceptions that may be raised
     - type: ListItem
-      source_line: 53
+      source_line: 56
       children:
       - type: BoldElement
-        source_line: 53
+        source_line: 56
         children: []
         content: Examples
         constraint: unconstrained
@@ -690,10 +788,10 @@ children:
       marker: "*"
       content: Examples - Usage examples
     - type: ListItem
-      source_line: 54
+      source_line: 57
       children:
       - type: BoldElement
-        source_line: 54
+        source_line: 57
         children: []
         content: Notes
         constraint: unconstrained
@@ -704,19 +802,19 @@ children:
 - type: SectionElement
   id: _when_to_use_references
   title: When to Use References
-  source_line: 56
+  source_line: 59
   level: 1
   children:
   - type: ListBlock
-    source_line: 58
+    source_line: 61
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 58
+      source_line: 61
       children:
       - type: BoldElement
-        source_line: 58
+        source_line: 61
         children: []
         content: API Reference
         constraint: unconstrained
@@ -725,10 +823,10 @@ children:
       marker: "*"
       content: API Reference - Look up method signatures and parameters
     - type: ListItem
-      source_line: 59
+      source_line: 62
       children:
       - type: BoldElement
-        source_line: 59
+        source_line: 62
         children: []
         content: Model Classes
         constraint: unconstrained
@@ -737,10 +835,10 @@ children:
       marker: "*"
       content: Model Classes - Find model class inheritance and attributes
     - type: ListItem
-      source_line: 60
+      source_line: 63
       children:
       - type: BoldElement
-        source_line: 60
+        source_line: 63
         children: []
         content: Output Formats
         constraint: unconstrained
@@ -749,10 +847,10 @@ children:
       marker: "*"
       content: Output Formats - Understand format options
     - type: ListItem
-      source_line: 61
+      source_line: 64
       children:
       - type: BoldElement
-        source_line: 61
+        source_line: 64
         children: []
         content: Extension Points
         constraint: unconstrained
@@ -763,19 +861,19 @@ children:
 - type: SectionElement
   id: _related_documentation
   title: Related Documentation
-  source_line: 63
+  source_line: 66
   level: 1
   children:
   - type: ListBlock
-    source_line: 65
+    source_line: 68
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 65
+      source_line: 68
       children:
       - type: LinkElement
-        source_line: 65
+        source_line: 68
         children: []
         content: Core Pages
         target: "/ceradoc/pages/"
@@ -792,10 +890,10 @@ children:
       marker: "*"
       content: Core Pages - Conceptual documentation
     - type: ListItem
-      source_line: 66
+      source_line: 69
       children:
       - type: LinkElement
-        source_line: 66
+        source_line: 69
         children: []
         content: Tutorials
         target: "/ceradoc/tutorials/"
@@ -812,10 +910,10 @@ children:
       marker: "*"
       content: Tutorials - Step-by-step learning
     - type: ListItem
-      source_line: 67
+      source_line: 70
       children:
       - type: LinkElement
-        source_line: 67
+        source_line: 70
         children: []
         content: Guides
         target: "/ceradoc/guides/"
