@@ -15,6 +15,17 @@
   `--exit-code` for CI gating. `xref:target[]` macros are read from prose
   alongside `<<anchor>>` nodes.
 
+- `ceradoc serve` runs a dependency-free HTTP/1.1 JSON conversion API over
+  Ruby's stdlib `TCPServer` (#765): `GET /formats`, `GET /version`,
+  `GET /openapi.json` and `POST /convert`, `/parse`, `/lint`, `/fmt`,
+  `/validate`, `/query`, `/diff`, `/fidelity`, each calling the same library
+  operation as the CLI. Errors are JSON `{error: {code, message}}` with the
+  proper status (400 invalid request, 401 missing or wrong bearer token, 422
+  conversion refused); the server binds `127.0.0.1:9292` by default, takes
+  `--host`, `--port` and `--token` (constant-time compare) and a 10 MiB
+  request body limit. `/openapi.json` is an OpenAPI 3.1 description generated
+  from the same endpoint and request-model definitions the server validates
+  with.
 - Selagraph is a model-authoring language with an interpretive mode. A
   preamble directive states the mode — `mode: markup` is the default, so every
   existing document stays valid and inert, with `{`, `(` and the tilde sigils

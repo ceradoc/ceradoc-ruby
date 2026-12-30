@@ -88,6 +88,7 @@ module Ceradoc
   autoload :Mcp, "#{__dir__}/ceradoc/mcp"
   autoload :Lsp, "#{__dir__}/ceradoc/lsp"
   autoload :Watch, "#{__dir__}/ceradoc/watch"
+  autoload :Http, "#{__dir__}/ceradoc/http"
 
   extend Facade
 

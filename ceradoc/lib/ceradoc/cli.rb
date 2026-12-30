@@ -739,3 +739,8 @@ Ceradoc::CLI.register Ceradoc::Watch::Command, 'watch', 'watch GLOB...',
 Ceradoc::CLI.register Ceradoc::Refs::Command, 'refs', 'refs FILE... [OPTIONS]',
                       'Check cross-reference, anchor, include and image integrity (#762)'
 Ceradoc::CLI.prepend(Ceradoc::Refs::CliForwarder)
+
+# `ceradoc serve` is a registered Thor::Group like `ceradoc lsp` and
+# `ceradoc watch` (#765): the HTTP conversion API service.
+Ceradoc::CLI.register Ceradoc::Http::Command, 'serve', 'serve [OPTIONS]',
+                      'Run the HTTP conversion API (OpenAPI 3.1 at /openapi.json) (#765)'
