@@ -92,6 +92,13 @@
 
 ### Fixed
 
+- The TypeScript model generator (`ceradoc/codegen/generate_models.rb`)
+  emits declarations that resolve: a model-typed attribute references its
+  layer-prefixed interface (`SelagraphAttribute`, `LatexMetadata`, ...), a
+  layer without a wire discriminator (CHAM) emits no discriminator line, and
+  `CERADOC_MODELS_OUT` / `CERADOC_TS_MODELS_OUT` point the generated Rust and
+  TypeScript files at a checkout outside this repository.
+
 - The Metanorma inline macros in AsciiDoc — `span:class[text]`,
   `term:name[display]`, `index:term[display]`, the term-designation macros
   `alt:`/`admitted:`/`deprecated:`/`domain:`/`preferred:`, `lang:code[text]`
@@ -167,6 +174,11 @@
 
 ### Changed
 
+- The feature matrix documents the Selagraph LML model-schema import as
+  implemented (the engine's `lml_import` and the `Ceradoc::Native` LML entry
+  points), links the edition 5 Selagraph specification series, and records
+  that a document profile belongs to the Selagraph/Ceradoc layer and is
+  consumed by Metanorma rather than being LutaML LML (#779).
 - Refreshed the feature support matrix: the four runtimes, the parse lane each
   format runs on, per-feature columns for LaTeX, reStructuredText and
   Selagraph, and the limits of each format.
