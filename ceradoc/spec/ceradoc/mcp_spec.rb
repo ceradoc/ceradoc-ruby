@@ -4,17 +4,19 @@ require 'spec_helper'
 require 'ceradoc/mcp'
 require 'json'
 require 'stringio'
+require 'tmpdir'
+require 'uri'
 
 RSpec.describe Ceradoc::Mcp::Server do
   # The tools the server publishes, in `tools/list` order.
   let(:tool_names) { %w[convert parse lint fmt validate query info formats diff fidelity version] }
 
   # Feed the server one message per line and parse every reply line.
-  def serve(*lines)
+  def serve(*lines, roots: nil)
     input = StringIO.new("#{lines.join("\n")}\n")
     output = StringIO.new
 
-    described_class.new(input: input, output: output).run
+    described_class.new(input: input, output: output, roots: roots).run
 
     output.string.each_line.map { |line| JSON.parse(line) }
   end
@@ -41,7 +43,7 @@ RSpec.describe Ceradoc::Mcp::Server do
   end
 
   describe 'the initialize handshake' do
-    it 'answers with the protocol version, the tools capability and the server info' do
+    it 'answers with the protocol version, the tool, resource and prompt capabilities and the server info' do
       response = serve(rpc('initialize', params: { 'protocolVersion' => '2025-06-18' })).first
 
       expect(response).to eq(
@@ -49,7 +51,7 @@ RSpec.describe Ceradoc::Mcp::Server do
         'id' => 1,
         'result' => {
           'protocolVersion' => '2025-06-18',
-          'capabilities' => { 'tools' => {} },
+          'capabilities' => { 'tools' => {}, 'resources' => {}, 'prompts' => {} },
           'serverInfo' => { 'name' => 'ceradoc', 'version' => Ceradoc::VERSION }
         }
       )
@@ -366,12 +368,277 @@ RSpec.describe Ceradoc::Mcp::Server do
     end
   end
 
+  describe 'resources/list' do
+    it 'lists the formats resource and the reference docs pages' do
+      resources = serve(rpc('resources/list')).first.dig('result', 'resources')
+
+      formats = resources.find { |resource| resource['uri'] == 'ceradoc://formats' }
+      expect(formats).to include('name' => 'formats', 'mimeType' => 'application/json')
+      expect(formats['description']).to be_a(String)
+      expect(formats['description']).not_to be_empty
+
+      docs = resources.find { |resource| resource['uri'] == 'ceradoc://docs/mcp' }
+      expect(docs).to include('name' => 'mcp', 'mimeType' => 'text/asciidoc')
+      expect(resources.map { |resource| resource['uri'] }).to include('ceradoc://docs/cli-commands')
+
+      resources.each do |resource|
+        expect(resource.keys).to contain_exactly('uri', 'name', 'description', 'mimeType')
+        expect(resource['description']).not_to be_empty
+      end
+    end
+  end
+
+  describe 'resources/templates/list' do
+    it 'lists the docs and document URI templates' do
+      templates = serve(rpc('resources/templates/list')).first.dig('result', 'resourceTemplates')
+
+      expect(templates.map { |template| template['uriTemplate'] }).to eq(
+        %w[ceradoc://docs/{page} ceradoc://document/{path}]
+      )
+      expect(templates.map { |template| template['name'] }).to eq(%w[docs document])
+      templates.each do |template|
+        expect(template['description']).to be_a(String)
+        expect(template['description']).not_to be_empty
+      end
+    end
+  end
+
+  describe 'resources/read' do
+    def read_resource(uri, roots: nil)
+      serve(rpc('resources/read', params: { 'uri' => uri }), roots: roots).first
+    end
+
+    it 'reads the format catalogue' do
+      response = read_resource('ceradoc://formats')
+      contents = response.dig('result', 'contents')
+
+      expect(contents.length).to eq(1)
+      expect(contents.first).to include('uri' => 'ceradoc://formats',
+                                        'mimeType' => 'application/json')
+
+      formats = JSON.parse(contents.first['text'])['formats']
+      asciidoc = formats.find { |format| format['name'] == 'asciidoc' }
+      expect(asciidoc).to include('parse' => true, 'serialize' => true)
+      expect(asciidoc['extensions']).to include('.adoc')
+      expect(formats.map { |format| format['name'] }).to include('markdown')
+    end
+
+    it 'reads a reference docs page as its source text' do
+      response = read_resource('ceradoc://docs/mcp')
+      content = response.dig('result', 'contents').first
+
+      expect(content).to include('uri' => 'ceradoc://docs/mcp', 'mimeType' => 'text/asciidoc')
+      expect(content['text']).to include('= MCP Server')
+    end
+
+    it 'reads a Markdown reference docs page with its MIME type' do
+      response = read_resource('ceradoc://docs/known-failures-triage')
+      content = response.dig('result', 'contents').first
+
+      expect(content).to include('uri' => 'ceradoc://docs/known-failures-triage',
+                                 'mimeType' => 'text/markdown')
+      expect(content['text']).to include('# Known-failure triage notes')
+    end
+
+    it 'answers an unknown docs page with -32002' do
+      response = read_resource('ceradoc://docs/no-such-page')
+
+      expect(response.dig('error', 'code')).to eq(-32_002)
+      expect(response.dig('error', 'message')).to include('ceradoc://docs/no-such-page')
+    end
+
+    it 'answers an unknown resource with -32002' do
+      response = read_resource('ceradoc://bogus')
+
+      expect(response.dig('error', 'code')).to eq(-32_002)
+      expect(response.dig('error', 'message')).to include('ceradoc://bogus')
+    end
+
+    it 'rejects a missing uri with -32602' do
+      response = serve(rpc('resources/read', params: {})).first
+
+      expect(response.dig('error', 'code')).to eq(-32_602)
+      expect(response.dig('error', 'message')).to include('"uri"')
+    end
+
+    it 'rejects a mistyped uri with -32602' do
+      response = serve(rpc('resources/read', params: { 'uri' => 42 })).first
+
+      expect(response.dig('error', 'code')).to eq(-32_602)
+    end
+
+    context 'with a document root' do
+      def with_document_root(&)
+        Dir.mktmpdir('ceradoc-mcp-document', &)
+      end
+
+      def document_uri(path)
+        "ceradoc://document/#{URI.encode_uri_component(path)}"
+      end
+
+      it 'reads a relative path as the CoreModel JSON' do
+        with_document_root do |root|
+          File.write(File.join(root, 'sample.adoc'), "= Title\n\nHello.\n")
+
+          response = read_resource('ceradoc://document/sample.adoc', roots: [root])
+          content = response.dig('result', 'contents').first
+
+          expect(content).to include('uri' => 'ceradoc://document/sample.adoc',
+                                     'mimeType' => 'application/json')
+          document = JSON.parse(content['text'])
+          expect(document['type']).to eq('DocumentElement')
+          expect(document['title']).to eq('Title')
+        end
+      end
+
+      it 'reads a URL-encoded absolute path inside a root' do
+        with_document_root do |root|
+          path = File.join(root, 'with space.adoc')
+          File.write(path, "= Spaced\n\nBody.\n")
+
+          response = read_resource(document_uri(path), roots: [root])
+          content = response.dig('result', 'contents').first
+
+          expect(content['uri']).to eq(document_uri(path))
+          expect(JSON.parse(content['text'])['title']).to eq('Spaced')
+        end
+      end
+
+      it 'answers a path outside the allowed roots with -32002' do
+        with_document_root do |root|
+          Dir.mktmpdir('ceradoc-mcp-outside') do |outside|
+            File.write(File.join(outside, 'secret.adoc'), "= Secret\n")
+
+            response = read_resource(document_uri(File.join(outside, 'secret.adoc')),
+                                     roots: [root])
+
+            expect(response.dig('error', 'code')).to eq(-32_002)
+            expect(response.dig('error', 'message')).to include('Resource not found')
+          end
+        end
+      end
+
+      it 'answers a symlink escaping the allowed roots with -32002' do
+        with_document_root do |root|
+          Dir.mktmpdir('ceradoc-mcp-outside') do |outside|
+            target = File.join(outside, 'secret.adoc')
+            File.write(target, "= Secret\n")
+            File.symlink(target, File.join(root, 'link.adoc'))
+
+            response = read_resource('ceradoc://document/link.adoc', roots: [root])
+
+            expect(response.dig('error', 'code')).to eq(-32_002)
+          end
+        end
+      end
+
+      it 'answers a missing document with -32002' do
+        with_document_root do |root|
+          response = read_resource('ceradoc://document/missing.adoc', roots: [root])
+
+          expect(response.dig('error', 'code')).to eq(-32_002)
+          expect(response.dig('error', 'message')).to include('ceradoc://document/missing.adoc')
+        end
+      end
+    end
+  end
+
+  describe 'prompts/list' do
+    it 'lists each workflow prompt with its arguments' do
+      prompts = serve(rpc('prompts/list')).first.dig('result', 'prompts')
+
+      expect(prompts.map { |prompt| prompt['name'] }).to eq(
+        %w[convert-document review-diff lint-and-fix]
+      )
+      expect(prompts.to_h { |prompt| [prompt['name'], prompt['arguments'].map { |arg| arg['name'] }] }).to eq(
+        'convert-document' => %w[input to],
+        'review-diff' => %w[old new],
+        'lint-and-fix' => %w[document]
+      )
+      prompts.each do |prompt|
+        expect(prompt['description']).to be_a(String)
+        expect(prompt['description']).not_to be_empty
+        prompt['arguments'].each do |argument|
+          expect(argument).to include('required' => true)
+          expect(argument['description']).not_to be_empty
+        end
+      end
+    end
+  end
+
+  describe 'prompts/get' do
+    def get_prompt(name, arguments)
+      serve(rpc('prompts/get', params: { 'name' => name, 'arguments' => arguments })).first
+    end
+
+    def prompt_text(response)
+      response.dig('result', 'messages').first.dig('content', 'text')
+    end
+
+    it 'renders convert-document' do
+      response = get_prompt('convert-document', { 'input' => "= Title\n\nHello.\n", 'to' => 'markdown' })
+
+      expect(response.dig('result', 'description')).to include('Convert')
+      message = response.dig('result', 'messages').first
+      expect(message).to include('role' => 'user')
+      expect(message.dig('content', 'type')).to eq('text')
+      expect(prompt_text(response)).to include('= Title', 'markdown', '`convert`', '`fidelity`')
+    end
+
+    it 'renders review-diff' do
+      response = get_prompt('review-diff', { 'old' => "= Doc\n\nOld.\n", 'new' => "= Doc\n\nNew.\n" })
+
+      expect(response.dig('result', 'description')).to include('Review')
+      expect(prompt_text(response)).to include('Old.', 'New.', '`diff`', '`fidelity`')
+    end
+
+    it 'renders lint-and-fix' do
+      response = get_prompt('lint-and-fix', { 'document' => "# T\n\nBody.\n" })
+
+      expect(response.dig('result', 'description')).to include('Lint')
+      expect(prompt_text(response)).to include('# T', '`lint`', '`fmt`')
+    end
+
+    it 'answers an unknown prompt with -32602' do
+      response = get_prompt('no-such-prompt', {})
+
+      expect(response.dig('error', 'code')).to eq(-32_602)
+      expect(response.dig('error', 'message')).to include('no-such-prompt')
+    end
+
+    it 'rejects a missing required argument with -32602' do
+      response = get_prompt('convert-document', { 'input' => "= T\n" })
+
+      expect(response.dig('error', 'code')).to eq(-32_602)
+      expect(response.dig('error', 'message')).to include('"to"')
+    end
+
+    it 'rejects a mistyped argument with -32602' do
+      response = get_prompt('lint-and-fix', { 'document' => 42 })
+
+      expect(response.dig('error', 'code')).to eq(-32_602)
+    end
+
+    it 'rejects a missing prompt name with -32602' do
+      response = serve(rpc('prompts/get', params: { 'arguments' => {} })).first
+
+      expect(response.dig('error', 'code')).to eq(-32_602)
+      expect(response.dig('error', 'message')).to include('"name"')
+    end
+
+    it 'rejects non-object arguments with -32602' do
+      response = serve(rpc('prompts/get', params: { 'name' => 'lint-and-fix', 'arguments' => 'none' })).first
+
+      expect(response.dig('error', 'code')).to eq(-32_602)
+    end
+  end
+
   describe 'protocol errors' do
     it 'answers an unknown method with -32601' do
-      response = serve(rpc('resources/list')).first
+      response = serve(rpc('sampling/createMessage')).first
 
       expect(response.dig('error', 'code')).to eq(-32_601)
-      expect(response.dig('error', 'message')).to include('resources/list')
+      expect(response.dig('error', 'message')).to include('sampling/createMessage')
     end
 
     it 'answers a line that is not JSON with -32700 and keeps serving' do
