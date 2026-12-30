@@ -110,6 +110,14 @@ module Ceradoc
     # integrity (#762). See Ceradoc::Refs.
     def refs(sources, **) = Refs.check(sources, **)
 
+    # The semantic fingerprint of a document (#767): a SHA-256 digest of the
+    # CoreModel tree, stable across formatting and (when the conversion is
+    # meaning-preserving) across formats. Each input may be a CoreModel,
+    # source text (with from:) or a file path. See Ceradoc::Fingerprint.
+    def fingerprint(source_or_core, from: nil, context: Ceradoc.context)
+      Fingerprint.of(source_or_core, from: from, context: context)
+    end
+
     # ---- Formats (delegates to the Context) ----
 
     def registry = context.registry

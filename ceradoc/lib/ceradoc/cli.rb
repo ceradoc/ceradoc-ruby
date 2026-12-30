@@ -739,3 +739,8 @@ Ceradoc::CLI.register Ceradoc::Watch::Command, 'watch', 'watch GLOB...',
 Ceradoc::CLI.register Ceradoc::Refs::Command, 'refs', 'refs FILE... [OPTIONS]',
                       'Check cross-reference, anchor, include and image integrity (#762)'
 Ceradoc::CLI.prepend(Ceradoc::Refs::CliForwarder)
+
+# `ceradoc hash` is a registered Thor::Group for the same reason — the
+# class body is at its Metrics/ClassLength budget.
+Ceradoc::CLI.register Ceradoc::Fingerprint::Command, 'hash', 'hash FILE...',
+                      'Semantic document fingerprint: format-independent content identity (#767)'
