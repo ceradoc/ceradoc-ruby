@@ -75,12 +75,12 @@ capabilities alongside `tools`.
 A resource is data an MCP client can list and read without calling a tool.
 
 `resources/list` returns the concrete resources — the format catalogue and
-the reference documentation pages (`_references`) — and
+the reference documentation pages (`docs/_references`) — and
 `resources/templates/list` returns the two URI templates:
 
 [horizontal]
 `ceradoc://formats`:: The format catalogue: a JSON document with a `formats` array, each entry carrying `name`, `extensions`, `parse` and `serialize`.
-`ceradoc://docs/<page>`:: A documentation page as its source text (AsciiDoc or Markdown), e.g. `ceradoc://docs/mcp`. A page is resolved by name in the docs collections (`_references`, `_guides`, `_tutorials`, `_pages`) or by a docs-relative path such as `_references/mcp`. The docs directory is `CERADOC_DOCS_DIR` when set, else the repository's `docs/` directory.
+`ceradoc://docs/<page>`:: A documentation page as its source text (AsciiDoc or Markdown), e.g. `ceradoc://docs/mcp` or `ceradoc://docs/_references/mcp`. A page is resolved by name in the docs collections (`docs/_references`, `docs/_guides`, `docs/_tutorials`, `docs/_pages`) or by a docs-relative path from the docs directory. The docs directory is `CERADOC_DOCS_DIR` when set, else the repository's `docs/` directory.
 `ceradoc://document/<path>`:: A local document parsed to its canonical CoreModel, as the generated JSON. The path is URL-encoded; a relative path resolves against the first allowed root. Reads are confined to the server's allowed roots — the working directory by default — after symlink resolution, so a path outside them answers as an unknown resource.
 
 `resources/read` takes the `uri` and answers one content entry:
