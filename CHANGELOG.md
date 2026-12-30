@@ -29,6 +29,15 @@
   the input model is never mutated and the result carries the derived document,
   the diagnostics and the assertion outcomes. Evaluation works in any Ractor
   (#630).
+- `Ceradoc::Cache` is a content-addressed conversion cache keyed by the input
+  bytes, source and target formats, normalized conversion options, the Ceradoc
+  version and the sealed grammar artifact checksums of the formats involved.
+  Entries live at `DIR/<2 hex>/<digest>.json` and are written atomically;
+  `cache.fetch(key) { ... }` returns the cached value or computes, stores and
+  returns it, with `#lookup`, `#store`, `#clear` and `#stats` beside it.
+  `ceradoc convert --cache DIR` (single file and `--batch`) consults and
+  populates the cache per document with byte-identical output, `--no-cache`
+  disables it and `--stats` reports `hits`/`misses`/`size` on stderr (#763).
 
 ### Fixed
 
