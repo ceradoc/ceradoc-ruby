@@ -27,10 +27,10 @@ RSpec.describe 'AsciiDoc CoreModel inline anchors, macros and title children' do
       expect(section.title).to eq('AnyFeature (from <<iso19109>>)')
       kids = section.title_children
       expect(kids.map(&:class)).to eq([
-        Ceradoc::CoreModel::TextContent,
-        Ceradoc::CoreModel::CrossReferenceElement,
-        Ceradoc::CoreModel::TextContent,
-      ])
+                                        Ceradoc::CoreModel::TextContent,
+                                        Ceradoc::CoreModel::CrossReferenceElement,
+                                        Ceradoc::CoreModel::TextContent
+                                      ])
       expect(kids[1].target).to eq('iso19109')
     end
 
@@ -39,8 +39,8 @@ RSpec.describe 'AsciiDoc CoreModel inline anchors, macros and title children' do
       section = section_of(core)
       expect(section.title).to eq('Plain title')
       expect(section.title_children.map(&:class)).to eq([
-        Ceradoc::CoreModel::TextContent,
-      ])
+                                                          Ceradoc::CoreModel::TextContent
+                                                        ])
       expect(section.title_children.first.text).to eq('Plain title')
     end
 
@@ -50,10 +50,10 @@ RSpec.describe 'AsciiDoc CoreModel inline anchors, macros and title children' do
         c.is_a?(Ceradoc::CoreModel::HeaderElement)
       end
       expect(header.title_children.map(&:class)).to eq([
-        Ceradoc::CoreModel::TextContent,
-        Ceradoc::CoreModel::CrossReferenceElement,
-        Ceradoc::CoreModel::TextContent,
-      ])
+                                                         Ceradoc::CoreModel::TextContent,
+                                                         Ceradoc::CoreModel::CrossReferenceElement,
+                                                         Ceradoc::CoreModel::TextContent
+                                                       ])
     end
   end
 
@@ -62,20 +62,20 @@ RSpec.describe 'AsciiDoc CoreModel inline anchors, macros and title children' do
       core = parse("= T\n\n== S\n\nbefore *bold [[mark]] text* after\n")
       para = paragraph_of(core)
       expect(para.children.map(&:class)).to eq([
-        Ceradoc::CoreModel::TextContent,
-        Ceradoc::CoreModel::BoldElement,
-        Ceradoc::CoreModel::TextContent,
-      ])
+                                                 Ceradoc::CoreModel::TextContent,
+                                                 Ceradoc::CoreModel::BoldElement,
+                                                 Ceradoc::CoreModel::TextContent
+                                               ])
       expect(para.children[0].text).to eq('before ')
       expect(para.children[2].text).to eq(' after')
 
       bold = para.children[1]
       expect(bold.content).to eq('bold [[mark]] text')
       expect(bold.children.map(&:class)).to eq([
-        Ceradoc::CoreModel::TextContent,
-        Ceradoc::CoreModel::InlineElement,
-        Ceradoc::CoreModel::TextContent,
-      ])
+                                                 Ceradoc::CoreModel::TextContent,
+                                                 Ceradoc::CoreModel::InlineElement,
+                                                 Ceradoc::CoreModel::TextContent
+                                               ])
       anchor = bold.children[1]
       expect(anchor.format_type).to eq('anchor')
       expect(anchor.target).to eq('mark')
@@ -90,10 +90,10 @@ RSpec.describe 'AsciiDoc CoreModel inline anchors, macros and title children' do
         c.is_a?(Ceradoc::CoreModel::BoldElement)
       end
       expect(bold.children.map(&:class)).to eq([
-        Ceradoc::CoreModel::TextContent,
-        Ceradoc::CoreModel::StemElement,
-        Ceradoc::CoreModel::TextContent,
-      ])
+                                                 Ceradoc::CoreModel::TextContent,
+                                                 Ceradoc::CoreModel::StemElement,
+                                                 Ceradoc::CoreModel::TextContent
+                                               ])
       expect(bold.children[2].text).to eq(' c')
     end
   end
@@ -124,7 +124,7 @@ RSpec.describe 'AsciiDoc CoreModel inline anchors, macros and title children' do
       expect(elements[4].content).to eq('second (stem:[m])')
 
       text = para.children.grep(Ceradoc::CoreModel::TextContent)
-                  .map(&:text).join
+                 .map(&:text).join
       expect(text).to eq('A  B  C  D  E  end.')
     end
   end
@@ -146,8 +146,8 @@ RSpec.describe 'AsciiDoc CoreModel inline anchors, macros and title children' do
       expect(elements[1].format_type).to eq('inherit')
       expect(elements[1].content).to eq('<<ref1>>')
       expect(elements[1].children.map(&:class)).to eq([
-        Ceradoc::CoreModel::CrossReferenceElement,
-      ])
+                                                        Ceradoc::CoreModel::CrossReferenceElement
+                                                      ])
     end
   end
 
@@ -171,7 +171,7 @@ RSpec.describe 'AsciiDoc CoreModel inline anchors, macros and title children' do
       expect(para).to be_a(Ceradoc::CoreModel::ParagraphBlock)
       expect(para.content).to eq(
         'This Technical Report distinguishes four translation types: ' \
-        '* one way ODF to OOXML translation; * round trip.',
+        '* one way ODF to OOXML translation; * round trip.'
       )
     end
 
