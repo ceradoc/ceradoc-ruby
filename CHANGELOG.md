@@ -92,6 +92,13 @@
 
 ### Fixed
 
+- The TypeScript model generator (`ceradoc/codegen/generate_models.rb`)
+  emits declarations that resolve: a model-typed attribute references its
+  layer-prefixed interface (`SelagraphAttribute`, `LatexMetadata`, ...), a
+  layer without a wire discriminator (CHAM) emits no discriminator line, and
+  `CERADOC_MODELS_OUT` / `CERADOC_TS_MODELS_OUT` point the generated Rust and
+  TypeScript files at a checkout outside this repository.
+
 - The Metanorma inline macros in AsciiDoc — `span:class[text]`,
   `term:name[display]`, `index:term[display]`, the term-designation macros
   `alt:`/`admitted:`/`deprecated:`/`domain:`/`preferred:`, `lang:code[text]`
