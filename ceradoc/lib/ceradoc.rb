@@ -63,6 +63,7 @@ module Ceradoc
   autoload :ResolveSnippets, "#{__dir__}/ceradoc/resolve_snippets"
   autoload :SourceGraph, "#{__dir__}/ceradoc/source_graph"
   autoload :Incremental, "#{__dir__}/ceradoc/incremental"
+  autoload :Cache, "#{__dir__}/ceradoc/cache"
   autoload :Lint, "#{__dir__}/ceradoc/lint"
   autoload :Formatter, "#{__dir__}/ceradoc/formatter"
   autoload :Pipeline, "#{__dir__}/ceradoc/pipeline"
