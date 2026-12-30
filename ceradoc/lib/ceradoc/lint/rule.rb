@@ -32,6 +32,18 @@ module Ceradoc
         self.class.id
       end
 
+      # The mechanical corrections this rule offers for its findings
+      # over +document+ (the parsed format model) and +path+ (#764).
+      # Each entry is a {Ceradoc::Lint::Fix} naming the diagnostic code
+      # it corrects and the range to replace; the default is no fix.
+      #
+      # @param document [Object] the parsed format model tree
+      # @param path [String] the document anchor
+      # @return [Array<Ceradoc::Lint::Fix>]
+      def fixes(_document, _path)
+        []
+      end
+
       # Emit one finding in the diagnostic currency (#377): severity is
       # validated here, at the emit site; message_ref defaults to the
       # rule code until a message catalog resolves refs.
