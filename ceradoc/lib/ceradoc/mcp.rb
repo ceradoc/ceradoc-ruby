@@ -15,7 +15,11 @@ module Ceradoc
   # CLI command makes — there is no second implementation of convert,
   # parse, lint, fmt, validate, query, info, formats, diff, fidelity or
   # version, and the server itself only owns the protocol: the handshake,
-  # the tool catalogue and the error envelopes.
+  # the catalogues and the error envelopes. {Resources} exposes data a
+  # client can read without a tool call (the format catalogue, the
+  # reference docs pages, a local document's CoreModel), and {Prompts}
+  # exposes reusable workflows (`convert-document`, `review-diff`,
+  # `lint-and-fix`) (#766).
   #
   # @example Serving the protocol on the standard streams
   #   Ceradoc::Mcp::Server.new.run
@@ -37,11 +41,19 @@ module Ceradoc
     INVALID_PARAMS = -32_602
     INTERNAL_ERROR = -32_603
 
+    # The MCP error code for an unknown resource (`resources/read`).
+    RESOURCE_NOT_FOUND = -32_002
+
     autoload :Server, "#{__dir__}/mcp/server"
     autoload :Tool, "#{__dir__}/mcp/tool"
     autoload :Tools, "#{__dir__}/mcp/tools"
+    autoload :Resource, "#{__dir__}/mcp/resource"
+    autoload :Resources, "#{__dir__}/mcp/resources"
+    autoload :Prompt, "#{__dir__}/mcp/prompt"
+    autoload :Prompts, "#{__dir__}/mcp/prompts"
     autoload :TempSource, "#{__dir__}/mcp/temp_source"
     autoload :ProtocolError, "#{__dir__}/mcp/errors"
     autoload :InvalidParams, "#{__dir__}/mcp/errors"
+    autoload :ResourceNotFound, "#{__dir__}/mcp/errors"
   end
 end

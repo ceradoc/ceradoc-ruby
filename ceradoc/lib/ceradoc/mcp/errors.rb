@@ -27,5 +27,15 @@ module Ceradoc
         super(INVALID_PARAMS, message)
       end
     end
+
+    # A `resources/read` URI that names no resource (JSON-RPC -32002
+    # Resource not found): an unknown URI, a docs page that does not
+    # exist, or a document path outside the allowed roots.
+    class ResourceNotFound < ProtocolError
+      # @param message [String] the URI that was not found
+      def initialize(message)
+        super(RESOURCE_NOT_FOUND, message)
+      end
+    end
   end
 end

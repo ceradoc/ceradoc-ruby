@@ -2,6 +2,15 @@
 
 ### Added
 
+- `ceradoc mcp` serves MCP resources and prompts alongside its tools (#766).
+  `resources/list`, `resources/read` and `resources/templates/list` expose
+  the format catalogue (`ceradoc://formats`), the reference docs pages
+  (`ceradoc://docs/<page>`) and a local document parsed to its CoreModel
+  (`ceradoc://document/<path>`, confined to the server's allowed roots), and
+  `prompts/list` and `prompts/get` offer the `convert-document`,
+  `review-diff` and `lint-and-fix` workflows. `initialize` advertises the
+  `resources` and `prompts` capabilities.
+
 - `ceradoc refs FILE...` (#762): a cross-reference, anchor, include and
   image integrity report over a document set. `Ceradoc::Refs.check(sources)`
   returns a typed lutaml `Ceradoc::Refs::Report` whose findings are
@@ -20,6 +29,30 @@
   and, when the conversion is meaning-preserving, across formats. The CLI
   `ceradoc hash FILE...` prints `<fingerprint>  <path>` per file, or the
   typed `Ceradoc::Fingerprint::Report` JSON with `--format json` (#767).
+- The language server navigates (`ceradoc lsp`, #764):
+  `textDocument/definition` resolves the `<<anchor>>` / `xref:target[]`
+  under the cursor to its anchor line in the same document, an included
+  file or another open document; `textDocument/documentLink` makes
+  `include::`, `image::` and local `link:` targets clickable;
+  `textDocument/references` lists the xrefs pointing at an anchor across
+  the workspace; `textDocument/prepareRename` and `textDocument/rename`
+  rename an anchor and update its xrefs as a `WorkspaceEdit`; and
+  `textDocument/codeAction` offers the formatter diff and any lint rule
+  fix. `initialize` advertises `definitionProvider`, `documentLinkProvider`,
+  `referencesProvider`, `renameProvider` (with `prepareProvider`) and
+  `codeActionProvider`.
+
+- `ceradoc serve` runs a dependency-free HTTP/1.1 JSON conversion API over
+  Ruby's stdlib `TCPServer` (#765): `GET /formats`, `GET /version`,
+  `GET /openapi.json` and `POST /convert`, `/parse`, `/lint`, `/fmt`,
+  `/validate`, `/query`, `/diff`, `/fidelity`, each calling the same library
+  operation as the CLI. Errors are JSON `{error: {code, message}}` with the
+  proper status (400 invalid request, 401 missing or wrong bearer token, 422
+  conversion refused); the server binds `127.0.0.1:9292` by default, takes
+  `--host`, `--port` and `--token` (constant-time compare) and a 10 MiB
+  request body limit. `/openapi.json` is an OpenAPI 3.1 description generated
+  from the same endpoint and request-model definitions the server validates
+  with.
 - Selagraph is a model-authoring language with an interpretive mode. A
   preamble directive states the mode — `mode: markup` is the default, so every
   existing document stays valid and inert, with `{`, `(` and the tilde sigils
@@ -47,6 +80,15 @@
   the input model is never mutated and the result carries the derived document,
   the diagnostics and the assertion outcomes. Evaluation works in any Ractor
   (#630).
+- `Ceradoc::Cache` is a content-addressed conversion cache keyed by the input
+  bytes, source and target formats, normalized conversion options, the Ceradoc
+  version and the sealed grammar artifact checksums of the formats involved.
+  Entries live at `DIR/<2 hex>/<digest>.json` and are written atomically;
+  `cache.fetch(key) { ... }` returns the cached value or computes, stores and
+  returns it, with `#lookup`, `#store`, `#clear` and `#stats` beside it.
+  `ceradoc convert --cache DIR` (single file and `--batch`) consults and
+  populates the cache per document with byte-identical output, `--no-cache`
+  disables it and `--stats` reports `hits`/`misses`/`size` on stderr (#763).
 
 ### Fixed
 
