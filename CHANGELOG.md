@@ -2,6 +2,15 @@
 
 ### Added
 
+- `ceradoc mcp` serves MCP resources and prompts alongside its tools (#766).
+  `resources/list`, `resources/read` and `resources/templates/list` expose
+  the format catalogue (`ceradoc://formats`), the reference docs pages
+  (`ceradoc://docs/<page>`) and a local document parsed to its CoreModel
+  (`ceradoc://document/<path>`, confined to the server's allowed roots), and
+  `prompts/list` and `prompts/get` offer the `convert-document`,
+  `review-diff` and `lint-and-fix` workflows. `initialize` advertises the
+  `resources` and `prompts` capabilities.
+
 - `ceradoc refs FILE...` (#762): a cross-reference, anchor, include and
   image integrity report over a document set. `Ceradoc::Refs.check(sources)`
   returns a typed lutaml `Ceradoc::Refs::Report` whose findings are
