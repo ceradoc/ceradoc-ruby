@@ -46,7 +46,8 @@ module Ceradoc
         parsed = URI.parse(uri.to_s)
         return nil unless parsed.scheme == 'file' && parsed.path
 
-        URI::DEFAULT_PARSER.unescape(parsed.path)
+        path = URI::DEFAULT_PARSER.unescape(parsed.path)
+        path.sub(%r{\A/([A-Za-z]:)}, '\1')
       rescue URI::InvalidURIError
         nil
       end
@@ -59,7 +60,9 @@ module Ceradoc
 
       # The file URI of an absolute (or current-directory-relative) path.
       def uri_of(path)
-        "file://#{URI::DEFAULT_PARSER.escape(File.expand_path(path))}"
+        expanded = File.expand_path(path).tr('\\', '/')
+        expanded = "/#{expanded}" unless expanded.start_with?('/')
+        "file://#{URI::DEFAULT_PARSER.escape(expanded)}"
       end
     end
   end

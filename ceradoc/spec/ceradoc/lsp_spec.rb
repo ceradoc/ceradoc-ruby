@@ -4,6 +4,7 @@ require 'spec_helper'
 require 'json'
 require 'stringio'
 require 'tmpdir'
+require 'uri'
 
 RSpec.describe Ceradoc::Lsp do
   # ---- framing helpers: the client side of the LSP base protocol ----
@@ -72,6 +73,12 @@ RSpec.describe Ceradoc::Lsp do
 
   def document_params(uri)
     { 'textDocument' => { 'uri' => uri } }
+  end
+
+  def file_uri(path)
+    normalized = path.tr('\\', '/')
+    normalized = "/#{normalized}" unless normalized.start_with?('/')
+    "file://#{URI::DEFAULT_PARSER.escape(normalized)}"
   end
 
   def position_params(uri, line, character)
@@ -414,14 +421,14 @@ RSpec.describe Ceradoc::Lsp do
         main_path = File.join(dir, 'main.adoc')
         part_path = File.join(dir, 'part.adoc')
         File.write(part_path, "[[part-anchor]]\n== Part\n")
-        main_uri = "file://#{main_path}"
+        main_uri = file_uri(main_path)
         main_text = "include::part.adoc[]\n\nSee <<part-anchor>>.\n"
         messages, = serve(did_open(main_uri, 'asciidoc', main_text),
                           request(2, 'textDocument/definition',
                                   position_params(main_uri, 2, 8)))
 
         result = response(messages, 2)['result']
-        expect(result['uri']).to eq("file://#{part_path}")
+        expect(result['uri']).to eq(file_uri(part_path))
         expect(result['range']['start']['line']).to eq(0)
       end
     end
@@ -460,28 +467,30 @@ RSpec.describe Ceradoc::Lsp do
   # ---- navigation: document links ----
 
   describe 'textDocument/documentLink' do
-    let(:uri) { 'file:///tmp/links/main.adoc' }
     let(:text) do
       "include::part.adoc[]\n\nimage::img/diagram.png[Diagram]\n\n" \
         "link:other.adoc[Other]\n\nlink:https://example.com[Web]\n"
     end
 
     it 'resolves includes, images and local links against the document directory' do
-      messages, = serve(did_open(uri, 'asciidoc', text),
-                        request(2, 'textDocument/documentLink',
-                                document_params(uri)))
+      Dir.mktmpdir do |dir|
+        uri = file_uri(File.join(dir, 'main.adoc'))
+        messages, = serve(did_open(uri, 'asciidoc', text),
+                          request(2, 'textDocument/documentLink',
+                                  document_params(uri)))
 
-      links = response(messages, 2)['result']
-      expect(links.map { |link| link['target'] }).to eq(
-        %w[file:///tmp/links/part.adoc
-           file:///tmp/links/img/diagram.png
-           file:///tmp/links/other.adoc]
-      )
-      expect(links.map { |link| link['range']['start']['line'] }).to eq([0, 2, 4])
-      expect(links.first['range']).to eq(
-        'start' => { 'line' => 0, 'character' => 0 },
-        'end' => { 'line' => 0, 'character' => 20 }
-      )
+        links = response(messages, 2)['result']
+        expect(links.map { |link| link['target'] }).to eq(
+          [file_uri(File.join(dir, 'part.adoc')),
+           file_uri(File.join(dir, 'img', 'diagram.png')),
+           file_uri(File.join(dir, 'other.adoc'))]
+        )
+        expect(links.map { |link| link['range']['start']['line'] }).to eq([0, 2, 4])
+        expect(links.first['range']).to eq(
+          'start' => { 'line' => 0, 'character' => 0 },
+          'end' => { 'line' => 0, 'character' => 20 }
+        )
+      end
     end
 
     it 'returns an empty list for a document the server does not hold' do
