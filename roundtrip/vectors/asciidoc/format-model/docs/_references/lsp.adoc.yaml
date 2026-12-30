@@ -742,21 +742,7 @@ sections:
         - model: TextElement
           source_line: 52
           content:
-          - " and local-path "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 52
-          content:
-          - model: TextElement
-            source_line: 52
-            content:
-            - 'link:'
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 52
-          content:
-          - " target, resolved against the document's"
+          - " and local-path `link:` target, resolved against the document's"
           line_break: ''
         line_break: "\n"
       - model: TextElement
@@ -1747,7 +1733,7 @@ sections:
       - model: NamedAttribute
         name: cols
         value:
-        - '"1,2,2"'
+        - '1,2,2'
       rejected_positional: []
       rejected_named: []
   - model: LineBreak

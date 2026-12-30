@@ -28,6 +28,16 @@ module Ceradoc
         def apply_mark(inner, mark)     = context.apply_mark(inner, mark)
         def inline_content(element)     = context.inline_content(element)
 
+        # The typed inline children of a structural title. The Mirror node
+        # carries the title as its plain string contract, so the reverse
+        # side rebuilds the title run as a single text child; titles with
+        # inline markup keep the flattened title text.
+        def title_children_for(title)
+          return [] if title.nil? || title.to_s.empty?
+
+          [CoreModel::TextContent.new(text: title.to_s)]
+        end
+
         class << self
           # DSL: declare which Mirror type strings this builder handles.
           # Multiple strings per builder are allowed (e.g. all JS

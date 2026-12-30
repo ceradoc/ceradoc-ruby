@@ -132,6 +132,10 @@ module Ceradoc
       # code internally; legacy `jp` is canonicalized to `ja` on input.
       attribute :lang, :string
 
+      # Typed inline children of the section title (a title is a single
+      # heading line in AsciiDoc; markup in it becomes inline elements).
+      attribute :title_children, Base, collection: true, polymorphic_class: true
+
       def section?
         true
       end
@@ -154,6 +158,9 @@ module Ceradoc
 
     # Header / title block of a document
     class HeaderElement < StructuralElement
+      # Typed inline children of the document title heading.
+      attribute :title_children, Base, collection: true, polymorphic_class: true
+
       def header?
         true
       end

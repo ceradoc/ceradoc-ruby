@@ -146,8 +146,12 @@ children:
               text: ISO/IEC Directives, Part 2, 2021, Clause 13
             marker: "**"
             content: ISO/IEC Directives, Part 2, 2021, Clause 13
+    delimiter_type: "****"
     callouts: []
     annotation_type: reviewer
     annotation_label: ISO
+  title_children:
+  - type: TextContent
+    text: Introduction
 attributes:
   type: Metadata

@@ -422,6 +422,9 @@ children:
     - type: MetadataEntry
       key: heading
       value: Introduction
+  title_children:
+  - type: TextContent
+    text: Introduction
 - type: SectionElement
   id: _domaine_dapplication
   title: Domaine d'application
@@ -466,109 +469,60 @@ children:
     lines:
     - Il n'est pas applicable aux produits cuisinés à base de riz.
     callouts: []
-  attributes:
-    type: Metadata
-    entries:
-    - type: MetadataEntry
-      key: heading
-      value: Scope
-- type: SectionElement
-  id: _rfrences_normatives
-  title: Références normatives
-  source_line: 46
-  level: 1
-  children:
-  - type: ParagraphBlock
-    source_line: 49
+  - type: Bibliography
+    title: Références normatives
+    source_line: 46
     children:
     - type: TextContent
       text: Les documents suivants cités dans le texte constituent, pour tout ou partie
         de leur contenu, des exigences du présent document. Pour les références datées,
         seule l'édition citée s'applique. Pour les références non datées, la dernière
         édition du document de référence s'applique (y compris les éventuels amendements).
-    content: Les documents suivants cités dans le texte constituent, pour tout ou
-      partie de leur contenu, des exigences du présent document. Pour les références
-      datées, seule l'édition citée s'applique. Pour les références non datées, la
-      dernière édition du document de référence s'applique (y compris les éventuels
-      amendements).
-    lines:
-    - Les documents suivants cités dans le texte constituent, pour tout ou partie
-      de leur contenu, des exigences du présent document. Pour les références datées,
-      seule l'édition citée s'applique. Pour les références non datées, la dernière
-      édition du document de référence s'applique (y compris les éventuels amendements).
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 51
-    children:
-    - type: TextContent
-      text: "* [[[ISO712,ISO 712]]]"
-    content: "* [[[ISO712,ISO 712]]]"
-    lines:
-    - "* [[[ISO712,ISO 712]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 53
-    children:
-    - type: TextContent
-      text: "* [[[ISO6646, ISO 6646]]]"
-    content: "* [[[ISO6646, ISO 6646]]]"
-    lines:
-    - "* [[[ISO6646, ISO 6646]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 55
-    children:
-    - type: TextContent
-      text: "* [[[ISO8351-1,ISO 8351-1:1994]]]"
-    content: "* [[[ISO8351-1,ISO 8351-1:1994]]]"
-    lines:
-    - "* [[[ISO8351-1,ISO 8351-1:1994]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 57
-    children:
-    - type: TextContent
-      text: "* [[[ISO8351-2,ISO 8351-2]]]"
-    content: "* [[[ISO8351-2,ISO 8351-2]]]"
-    lines:
-    - "* [[[ISO8351-2,ISO 8351-2]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 59
-    children:
-    - type: TextContent
-      text: "* [[[ISO16634,ISO 16634-2:2016]]]"
-    content: "* [[[ISO16634,ISO 16634-2:2016]]]"
-    lines:
-    - "* [[[ISO16634,ISO 16634-2:2016]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 61
-    children:
-    - type: TextContent
-      text: "* [[[ISO20483,ISO 20483:2013]]]"
-    content: "* [[[ISO20483,ISO 20483:2013]]]"
-    lines:
-    - "* [[[ISO20483,ISO 20483:2013]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 63
-    children:
-    - type: TextContent
-      text: "* [[[ISO24333,ISO 24333:2009]]]"
-    content: "* [[[ISO24333,ISO 24333:2009]]]"
-    lines:
-    - "* [[[ISO24333,ISO 24333:2009]]]"
-    callouts: []
+    entries:
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO712
+      document_id: ISO 712
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO6646
+      document_id: " ISO 6646"
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO8351-1
+      document_id: ISO 8351-1:1994
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO8351-2
+      document_id: ISO 8351-2
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO16634
+      document_id: ISO 16634-2:2016
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO20483
+      document_id: ISO 20483:2013
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO24333
+      document_id: ISO 24333:2009
+      ref_text: ''
   attributes:
     type: Metadata
     entries:
     - type: MetadataEntry
-      key: style
-      value: bibliography
-    - type: MetadataEntry
       key: heading
-      value: Normative references
+      value: Scope
+  title_children:
+  - type: TextContent
+    text: Domaine d'application
 - type: SectionElement
   id: _termes_et_dfinitions
   title: Termes et définitions
@@ -608,6 +562,10 @@ children:
       callouts: []
     - type: ParagraphBlock
       source_line: 74
+      element_attributes:
+      - type: ElementAttribute
+        name: role
+        value: source
       children:
       - type: CrossReferenceElement
         source_line: 75
@@ -625,11 +583,13 @@ children:
         - type: ReferenceArg
           name: clause
           value: '3.1'
-      block_semantic_type: ".source"
       content: ISO7301
       lines:
       - ISO7301
       callouts: []
+    title_children:
+    - type: TextContent
+      text: paddy
   - type: SectionElement
     id: _termes_et_dfinitions_riz_dcortiqu
     title: riz décortiqué
@@ -667,6 +627,10 @@ children:
       callouts: []
     - type: ParagraphBlock
       source_line: 82
+      element_attributes:
+      - type: ElementAttribute
+        name: role
+        value: source
       children:
       - type: CrossReferenceElement
         source_line: 83
@@ -687,13 +651,15 @@ children:
       - type: TextContent
         text: ', Le terme "riz cargo" est représenté comme rejeté. La Note 1 à l''article
           a été supprimée.'
-      block_semantic_type: ".source"
       content: ISO7301, Le terme "riz cargo" est représenté comme rejeté. La Note
         1 à l'article a été supprimée.
       lines:
       - ISO7301, Le terme "riz cargo" est représenté comme rejeté. La Note 1 à l'article
         a été supprimée.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: riz décortiqué
   - type: SectionElement
     id: _termes_et_dfinitions_riz_usin
     title: riz usiné
@@ -720,6 +686,10 @@ children:
       callouts: []
     - type: ParagraphBlock
       source_line: 89
+      element_attributes:
+      - type: ElementAttribute
+        name: role
+        value: source
       children:
       - type: CrossReferenceElement
         source_line: 90
@@ -737,11 +707,13 @@ children:
         - type: ReferenceArg
           name: clause
           value: '3.3'
-      block_semantic_type: ".source"
       content: ISO7301
       lines:
       - ISO7301
       callouts: []
+    title_children:
+    - type: TextContent
+      text: riz usiné
   - type: SectionElement
     id: _termes_et_dfinitions_riz_tuv
     title: riz étuvé
@@ -790,6 +762,9 @@ children:
         riz paddy ou du riz décortiqué suivi d'un traitement à la chaleur, puis d'une
         opération de séchage
       callouts: []
+    title_children:
+    - type: TextContent
+      text: riz étuvé
   - type: SectionElement
     id: _termes_et_dfinitions_riz_gluant
     title: riz gluant
@@ -821,6 +796,9 @@ children:
         Les grains ont tendance à se prendre en masse après cuisson.
       callouts: []
       annotation_type: NOTE
+    title_children:
+    - type: TextContent
+      text: riz gluant
   - type: SectionElement
     id: _termes_et_dfinitions_matire_trangre
     title: matière étrangère
@@ -876,6 +854,9 @@ children:
       lines:
       - Graines étrangères, coques, fibre, sable, poussière.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: matière étrangère
   - type: SectionElement
     id: _termes_et_dfinitions_hdk
     title: HDK
@@ -934,6 +915,9 @@ children:
         lot de riz non étuvé sont également compris dans cette catégorie.
       callouts: []
       annotation_type: NOTE
+    title_children:
+    - type: TextContent
+      text: HDK
   - type: SectionElement
     id: _termes_et_dfinitions_grain_endommag
     title: grain endommagé
@@ -959,6 +943,9 @@ children:
         par l'humidité, les déprédateurs, les maladies ou d'autres causes, mais qui
         n'est pas un HDK
       callouts: []
+    title_children:
+    - type: TextContent
+      text: grain endommagé
   - type: SectionElement
     id: _termes_et_dfinitions_grain_immature
     title: grain immature
@@ -990,6 +977,9 @@ children:
       lines:
       - grain ou partie de grain, non mûre ou sous-développée, ou les deux
       callouts: []
+    title_children:
+    - type: TextContent
+      text: grain immature
   - type: SectionElement
     id: _termes_et_dfinitions_rendement_en_riz_dcortiqu
     title: rendement en riz décortiqué
@@ -1013,6 +1003,10 @@ children:
       callouts: []
     - type: ParagraphBlock
       source_line: 132
+      element_attributes:
+      - type: ElementAttribute
+        name: role
+        value: source
       children:
       - type: CrossReferenceElement
         source_line: 133
@@ -1030,11 +1024,13 @@ children:
         - type: ReferenceArg
           name: clause
           value: '3.1'
-      block_semantic_type: ".source"
       content: ISO6646
       lines:
       - ISO6646
       callouts: []
+    title_children:
+    - type: TextContent
+      text: rendement en riz décortiqué
   - type: SectionElement
     id: _termes_et_dfinitions_teneur_en_azote
     title: teneur en azote
@@ -1082,6 +1078,10 @@ children:
       annotation_type: NOTE
     - type: ParagraphBlock
       source_line: 141
+      element_attributes:
+      - type: ElementAttribute
+        name: role
+        value: source
       children:
       - type: CrossReferenceElement
         source_line: 142
@@ -1101,11 +1101,13 @@ children:
           value: '3.1'
       - type: TextContent
         text: ", Dans la définition, «dans l'ISO 20483» a été ajouté"
-      block_semantic_type: ".source"
       content: ISO20483, Dans la définition, «dans l'ISO 20483» a été ajouté
       lines:
       - ISO20483, Dans la définition, «dans l'ISO 20483» a été ajouté
       callouts: []
+    title_children:
+    - type: TextContent
+      text: teneur en azote
   - type: SectionElement
     id: _termes_et_dfinitions_protines_brutes
     title: protéines brutes
@@ -1145,6 +1147,10 @@ children:
       annotation_type: NOTE
     - type: ParagraphBlock
       source_line: 150
+      element_attributes:
+      - type: ElementAttribute
+        name: role
+        value: source
       children:
       - type: CrossReferenceElement
         source_line: 151
@@ -1164,11 +1170,13 @@ children:
           value: '3.2'
       - type: TextContent
         text: ", Dans la définition, «décrite dans l'ISO 20483» a été ajouté"
-      block_semantic_type: ".source"
       content: ISO20483, Dans la définition, «décrite dans l'ISO 20483» a été ajouté
       lines:
       - ISO20483, Dans la définition, «décrite dans l'ISO 20483» a été ajouté
       callouts: []
+    title_children:
+    - type: TextContent
+      text: protéines brutes
   - type: SectionElement
     id: _termes_et_dfinitions_glatinisation
     title: gélatinisation
@@ -1221,6 +1229,10 @@ children:
       annotation_type: NOTE
     - type: ParagraphBlock
       source_line: 159
+      element_attributes:
+      - type: ElementAttribute
+        name: role
+        value: source
       children:
       - type: CrossReferenceElement
         source_line: 160
@@ -1240,11 +1252,13 @@ children:
           value: '3.1'
       - type: TextContent
         text: ", Note 1 à l'article ajoutée"
-      block_semantic_type: ".source"
       content: ISO14864, Note 1 à l'article ajoutée
       lines:
       - ISO14864, Note 1 à l'article ajoutée
       callouts: []
+    title_children:
+    - type: TextContent
+      text: gélatinisation
   - type: SectionElement
     id: _termes_et_dfinitions_tat_glatinis
     title: état gélatinisé
@@ -1274,6 +1288,10 @@ children:
       callouts: []
     - type: ParagraphBlock
       source_line: 166
+      element_attributes:
+      - type: ElementAttribute
+        name: role
+        value: source
       children:
       - type: CrossReferenceElement
         source_line: 167
@@ -1291,11 +1309,13 @@ children:
         - type: ReferenceArg
           name: clause
           value: '3.2'
-      block_semantic_type: ".source"
       content: ISO14864
       lines:
       - ISO14864
       callouts: []
+    title_children:
+    - type: TextContent
+      text: état gélatinisé
   - type: SectionElement
     id: _termes_et_dfinitions_temps_de_glatinisation
     title: temps de gélatinisation
@@ -1334,6 +1354,10 @@ children:
       callouts: []
     - type: ParagraphBlock
       source_line: 175
+      element_attributes:
+      - type: ElementAttribute
+        name: role
+        value: source
       children:
       - type: CrossReferenceElement
         source_line: 176
@@ -1360,17 +1384,22 @@ children:
         stem_type: stem
       - type: TextContent
         text: ", ajouté à l'entrée du terme"
-      block_semantic_type: ".source"
       content: ISO14864, terme admis, t_"90", ajouté à l'entrée du terme
       lines:
       - ISO14864, terme admis, t_"90", ajouté à l'entrée du terme
       callouts: []
+    title_children:
+    - type: TextContent
+      text: temps de gélatinisation
   attributes:
     type: Metadata
     entries:
     - type: MetadataEntry
       key: heading
       value: Terms and definitions
+  title_children:
+  - type: TextContent
+    text: Termes et définitions
 - type: SectionElement
   id: _spcifications
   title: Spécifications
@@ -1427,6 +1456,9 @@ children:
         convient que cela soit déterminé avant séparation de l'échantillon global
         en échantillons pour essai.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Caractéristiques générales, organoleptiques et sanitaires
   - type: SectionElement
     id: _spcifications_caractristiques_physiques_et_chimiques
     title: Caractéristiques physiques et chimiques
@@ -1582,6 +1614,12 @@ children:
           et du stockage. Pour plus de détails, voir l'ISO6322-1, l'ISO6322-2 et l'ISO6322-3.
         callouts: []
         annotation_type: NOTE
+      title_children:
+      - type: InlineElement
+        children: []
+        format_type: attribute_reference
+        content: "{blank}"
+        target: blank
     - type: SectionElement
       id: _spcifications_caractristiques_physiques_et_chimiques_blank
       title: "{blank}"
@@ -2539,6 +2577,18 @@ children:
           dans le présent tableau.
         callouts: []
         annotation_type: NOTE
+      title_children:
+      - type: InlineElement
+        children: []
+        format_type: attribute_reference
+        content: "{blank}"
+        target: blank
+    title_children:
+    - type: TextContent
+      text: Caractéristiques physiques et chimiques
+  title_children:
+  - type: TextContent
+    text: Spécifications
 - type: SectionElement
   id: clause5
   title: Échantillonnage
@@ -2572,6 +2622,9 @@ children:
     lines:
     - L'échantillonnage doit être effectué conformément à l'ISO24333.
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Échantillonnage
 - type: SectionElement
   id: _mthodes_dessai
   title: Méthodes d'essai
@@ -2612,6 +2665,9 @@ children:
       - Déterminer la fraction massique d'eau en utilisant la méthode spécifiée dans
         l'ISO712.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Teneur en eau
   - type: SectionElement
     id: _mthodes_dessai_teneur_en_riz_gluant
     title: Teneur en riz gluant
@@ -2645,6 +2701,9 @@ children:
       - Déterminer la fraction massique de riz gluant. L'annexB donne un exemple d'une
         méthode qui convient.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Teneur en riz gluant
   - type: SectionElement
     id: _mthodes_dessai_teneur_en_azote_et_en_protines_brutes
     title: Teneur en azote et en protéines brutes
@@ -2817,6 +2876,9 @@ children:
         spécifié dans l'ISO20483, qui est adapté au type de céréales et de légumineuses
         ref13ref14 et à leur utilisation.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Teneur en azote et en protéines brutes
   - type: SectionElement
     id: _mthodes_dessai_temps_de_glatinisation
     title: Temps de gélatinisation
@@ -2894,6 +2956,9 @@ children:
       lines:
       - Noter les résultats comme spécifié dans l'clause7.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Temps de gélatinisation
   - type: SectionElement
     id: _mthodes_dessai_rendement_en_riz_dcortiqu
     title: Rendement en riz décortiqué
@@ -2947,6 +3012,9 @@ children:
         lines:
         - Déterminer le rendement en riz décortiqué conformément à l'ISO6646.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Détermination
     - type: SectionElement
       id: _mthodes_dessai_rendement_en_riz_dcortiqu_fidlit
       title: Fidélité
@@ -3057,6 +3125,9 @@ children:
               text: équipement.
             marker: "*"
             content: équipement.
+        title_children:
+        - type: TextContent
+          text: Essai interlaboratoires
       - type: SectionElement
         id: cls-6.5.2.2
         title: Répétabilité
@@ -3097,6 +3168,9 @@ children:
           - r = 1 %
           language: asciimath
           callouts: []
+        title_children:
+        - type: TextContent
+          text: Répétabilité
       - type: SectionElement
         id: cls-6.5.2.3
         title: Reproductibilité
@@ -3137,6 +3211,18 @@ children:
           - R = 3 %
           language: asciimath
           callouts: []
+        title_children:
+        - type: TextContent
+          text: Reproductibilité
+      title_children:
+      - type: TextContent
+        text: Fidélité
+    title_children:
+    - type: TextContent
+      text: Rendement en riz décortiqué
+  title_children:
+  - type: TextContent
+    text: Méthodes d'essai
 - type: SectionElement
   id: clause7
   title: Rapport d'essai
@@ -3247,6 +3333,9 @@ children:
         text: la date de l'essai.
       marker: "."
       content: la date de l'essai.
+  title_children:
+  - type: TextContent
+    text: Rapport d'essai
 - type: SectionElement
   id: _emballage
   title: Emballage
@@ -3314,6 +3403,9 @@ children:
     - Si des sacs sont utilisés, ils doivent être conformes aux exigences de l'ISO8351-1,
       ou de l'ISO8351-2, selon le cas.
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Emballage
 - type: SectionElement
   id: _marquage_et_tiquetage
   title: Marquage et étiquetage
@@ -3345,6 +3437,9 @@ children:
     content: Des réglementations nationales peuvent s'appliquer.
     callouts: []
     annotation_type: NOTE
+  title_children:
+  - type: TextContent
+    text: Marquage et étiquetage
 - type: SectionElement
   id: annexA
   title: Détermination des défauts
@@ -3375,6 +3470,9 @@ children:
         riz décortiqué, riz usiné, riz étuvé décortiqué et riz étuvé usiné. Chaque
         type est alors pesé.'
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Principe
   - type: SectionElement
     id: annexA_appareillage
     title: Appareillage
@@ -3433,6 +3531,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Diviseur d'échantillon,
     - type: SectionElement
       id: annexA_appareillage_tamis
       title: Tamis,
@@ -3454,6 +3555,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Tamis,
     - type: SectionElement
       id: annexA_appareillage_brucelles
       title: Brucelles.
@@ -3466,6 +3570,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Brucelles.
     - type: SectionElement
       id: annexA_appareillage_scalpel
       title: Scalpel.
@@ -3478,6 +3585,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Scalpel.
     - type: SectionElement
       id: annexA_appareillage_pinceau
       title: Pinceau.
@@ -3490,6 +3600,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Pinceau.
     - type: SectionElement
       id: annexA-2-6
       title: Coupelles en acier,
@@ -3519,6 +3632,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Coupelles en acier,
     - type: SectionElement
       id: annexA_appareillage_balance
       title: Balance,
@@ -3540,6 +3656,12 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Balance,
+    title_children:
+    - type: TextContent
+      text: Appareillage
   - type: SectionElement
     id: annexA_chantillonnage
     title: Échantillonnage
@@ -3571,6 +3693,9 @@ children:
       lines:
       - L'échantillonnage doit être effectué conformément à l'clause5.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Échantillonnage
   - type: SectionElement
     id: annexA_mode_opratoire
     title: Mode opératoire
@@ -3638,6 +3763,9 @@ children:
             target: images/a1.png
           options:
             type: ImageRefOptions
+      title_children:
+      - type: TextContent
+        text: Préparation de l'échantillon pour essai
     - type: SectionElement
       id: annexA_mode_opratoire_dtermination
       title: Détermination
@@ -3721,6 +3849,12 @@ children:
         lines:
         - Peser, à 0,01 g près, les fractions obtenues ci-dessus.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Détermination
+    title_children:
+    - type: TextContent
+      text: Mode opératoire
   - type: SectionElement
     id: annexA_calcul
     title: Calcul
@@ -3801,6 +3935,9 @@ children:
         definitions:
         - est la masse, en grammes, de l'échantillon pour essai.
         attached_children: []
+    title_children:
+    - type: TextContent
+      text: Calcul
   - type: SectionElement
     id: annexA_rapport_dessai
     title: Rapport d'essai
@@ -3832,6 +3969,9 @@ children:
       lines:
       - Consigner les résultats d'essai comme spécifié dans l'clause7.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Rapport d'essai
   attributes:
     type: Metadata
     entries:
@@ -3841,6 +3981,9 @@ children:
     - type: MetadataEntry
       key: obligation
       value: normative
+  title_children:
+  - type: TextContent
+    text: Détermination des défauts
 - type: SectionElement
   id: annexB
   title: Détermination de la teneur en riz gluant dans le riz étuvé
@@ -3868,6 +4011,9 @@ children:
         sont en contact avec une solution iodée, tandis que les grains de riz non
         gluant prennent une coloration bleue.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Principe
   - type: SectionElement
     id: annexB_appareillage
     title: Appareillage
@@ -3904,6 +4050,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Balance,
     - type: SectionElement
       id: annexB-2-2
       title: Bécher en verre,
@@ -3925,6 +4074,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Bécher en verre,
     - type: SectionElement
       id: annexB-2-3
       title: Petites coupelles blanches,
@@ -3946,6 +4098,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Petites coupelles blanches,
     - type: SectionElement
       id: annexB-2-4
       title: Panier en fil métallique,
@@ -3977,6 +4132,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Panier en fil métallique,
     - type: SectionElement
       id: annexB-2-5
       title: Baguette d'agitation.
@@ -3989,6 +4147,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Baguette d'agitation.
     - type: SectionElement
       id: annexB-2-6
       title: Brucelles ou pincettes.
@@ -4001,6 +4162,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Brucelles ou pincettes.
     - type: SectionElement
       id: annexB-2-7
       title: Papier absorbant.
@@ -4013,6 +4177,12 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Papier absorbant.
+    title_children:
+    - type: TextContent
+      text: Appareillage
   - type: SectionElement
     id: annexB_ractifs
     title: Réactifs
@@ -4075,6 +4245,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Eau déionisée,
     - type: SectionElement
       id: annexB-3-2
       title: Solution mère iodée,
@@ -4099,6 +4272,9 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: Solution mère iodée,
     - type: SectionElement
       id: annexB-3-3
       title: 'Solution de travail iodée:'
@@ -4154,6 +4330,12 @@ children:
         - type: MetadataEntry
           key: style
           value: "%inline-header"
+      title_children:
+      - type: TextContent
+        text: 'Solution de travail iodée:'
+    title_children:
+    - type: TextContent
+      text: Réactifs
   - type: SectionElement
     id: annexB_chantillonnage
     title: Échantillonnage
@@ -4185,6 +4367,9 @@ children:
       lines:
       - L'échantillonnage doit être effectué conformément à l'clause5.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Échantillonnage
   - type: SectionElement
     id: annexB_dtermination
     title: Détermination
@@ -4225,6 +4410,12 @@ children:
         - Peser une prise d'essai de 100 g de riz usiné et la placer dans un bécher
           en verre (annexB-2-2).
         callouts: []
+      title_children:
+      - type: InlineElement
+        children: []
+        format_type: attribute_reference
+        content: "{blank}"
+        target: blank
     - type: SectionElement
       id: annexB_dtermination_blank
       title: "{blank}"
@@ -4278,6 +4469,12 @@ children:
           les grains et remuer (annexB-2-5) jusqu'à ce que les grains soient complètement
           immergés dans la solution. Laisser les grains tremper pendant 30 s.
         callouts: []
+      title_children:
+      - type: InlineElement
+        children: []
+        format_type: attribute_reference
+        content: "{blank}"
+        target: blank
     - type: SectionElement
       id: annexB_dtermination_blank
       title: "{blank}"
@@ -4332,6 +4529,12 @@ children:
           le panier sur un morceau de papier absorbant (annexB-2-7) pour absorber
           l'excès de liquide.
         callouts: []
+      title_children:
+      - type: InlineElement
+        children: []
+        format_type: attribute_reference
+        content: "{blank}"
+        target: blank
     - type: SectionElement
       id: annexB_dtermination_blank
       title: "{blank}"
@@ -4384,6 +4587,12 @@ children:
           ou des pincettes (annexB-2-6), séparer les grains brun rougeâtre de riz
           gluant et les grains bleu foncé de riz non gluant.
         callouts: []
+      title_children:
+      - type: InlineElement
+        children: []
+        format_type: attribute_reference
+        content: "{blank}"
+        target: blank
     - type: SectionElement
       id: annexB_dtermination_blank
       title: "{blank}"
@@ -4415,6 +4624,15 @@ children:
         - Peser la portion de riz gluant (m_1) et la portion de riz non gluant (m_2)
           à 0,1 g près.
         callouts: []
+      title_children:
+      - type: InlineElement
+        children: []
+        format_type: attribute_reference
+        content: "{blank}"
+        target: blank
+    title_children:
+    - type: TextContent
+      text: Détermination
   - type: SectionElement
     id: annexB_calcul
     title: Calcul
@@ -4492,6 +4710,9 @@ children:
         definitions:
         - est la masse, exprimée en grammes, de la portion de riz non gluant.
         attached_children: []
+    title_children:
+    - type: TextContent
+      text: Calcul
   - type: SectionElement
     id: annexB_rapport_dessai
     title: Rapport d'essai
@@ -4541,6 +4762,9 @@ children:
       - Consigner les résultats comme spécifié dans l'clause7, en notant les résultats
         calculés en utilisant la formulaB-1).
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Rapport d'essai
   attributes:
     type: Metadata
     entries:
@@ -4550,6 +4774,9 @@ children:
     - type: MetadataEntry
       key: obligation
       value: informative
+  title_children:
+  - type: TextContent
+    text: Détermination de la teneur en riz gluant dans le riz étuvé
 - type: SectionElement
   id: annexC
   title: Gélatinisation
@@ -4755,6 +4982,7 @@ children:
           target: images/c2-c.png
         options:
           type: ImageRefOptions
+    delimiter_type: "===="
     callouts: []
   attributes:
     type: Metadata
@@ -4765,6 +4993,9 @@ children:
     - type: MetadataEntry
       key: obligation
       value: informative
+  title_children:
+  - type: TextContent
+    text: Gélatinisation
 - type: SectionElement
   id: annexD
   title: Résultats d'un essai interlaboratoires des rendements en riz décortiqué
@@ -5222,6 +5453,241 @@ children:
     - "^"
     - "^"
     - "^"
+  - type: Bibliography
+    title: Bibliographie
+    source_line: 610
+    entries:
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO3696
+      document_id: ISO 3696
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO5725-1
+      document_id: ISO 5725-1
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO5725-2
+      document_id: ISO 5725-2
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO6322-1
+      document_id: ISO 6322-1
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO6322-2
+      document_id: ISO 6322-2
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO6322-3
+      document_id: ISO 6322-3
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO7301
+      document_id: ISO 7301:2021
+      ref_text: ''
+    - type: BibliographyEntry
+      children: []
+      anchor_name: ISO14864
+      document_id: ISO 14864:1998
+      ref_text: ''
+    - type: BibliographyEntry
+      children:
+      - type: SpanElement
+        source_line: 629
+        element_attributes:
+        - type: ElementAttribute
+          name: positional
+          value: smallcap
+        children: []
+        content: Standard No I.C.C 167
+        constraint: constrained
+      - type: TextContent
+        text: ". "
+      - type: ItalicElement
+        source_line: 629
+        children: []
+        content: Determination of the protein content in cereal and cereal products
+          for food and animal feeding stuffs according to the Dumas combustion method
+        constraint: constrained
+      - type: TextContent
+        text: " (see "
+      - type: LinkElement
+        source_line: 629
+        children: []
+        content: http://www.icc.or.at
+        target: http://www.icc.or.at
+        edges:
+        - kind: link
+          address:
+            scheme: url
+            target: http://www.icc.or.at
+          label: http://www.icc.or.at
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: ")"
+      anchor_name: ref10
+      document_id: '9'
+      ref_text: Standard No I.C.C 167. Determination of the protein content in cereal
+        and cereal products for food and animal feeding stuffs according to the Dumas
+        combustion method (see http://www.icc.or.at)
+    - type: BibliographyEntry
+      children:
+      - type: TextContent
+        text: 'Nitrogen-ammonia-protein modified Kjeldahl method -- Titanium oxide
+          and copper sulfate catalyst. '
+      - type: ItalicElement
+        source_line: 631
+        children: []
+        content: Official Methods and Recommended Practices of the AOCS
+        constraint: constrained
+      - type: TextContent
+        text: " (ed. Firestone, D.E.), AOCS Official Method Ba Ai 4-91, 1997, AOCS
+          Press, Champaign, IL"
+      anchor_name: ref11
+      document_id: '10'
+      ref_text: Nitrogen-ammonia-protein modified Kjeldahl method -- Titanium oxide
+        and copper sulfate catalyst. Official Methods and Recommended Practices of
+        the AOCS (ed. Firestone, D.E.), AOCS Official Method Ba Ai 4-91, 1997, AOCS
+        Press, Champaign, IL
+    - type: BibliographyEntry
+      children:
+      - type: SpanElement
+        source_line: 633
+        element_attributes:
+        - type: ElementAttribute
+          name: positional
+          value: smallcap
+        children: []
+        content: Berner D.L., Brown J.
+        constraint: constrained
+      - type: TextContent
+        text: ", Protein nitrogen combustion method collaborative study I. Comparison
+          with Smalley total Kjeldahl nitrogen and combustion results. J. Am. Oil
+          Chem. Soc. 1994, "
+      - type: BoldElement
+        source_line: 633
+        children: []
+        content: '71'
+        constraint: constrained
+      - type: TextContent
+        text: " (11) pp. 1291-1293"
+      anchor_name: ref12
+      document_id: '11'
+      ref_text: Berner D.L., Brown J., Protein nitrogen combustion method collaborative
+        study I. Comparison with Smalley total Kjeldahl nitrogen and combustion results.
+        J. Am. Oil Chem. Soc. 1994, 71 (11) pp. 1291-1293
+    - type: BibliographyEntry
+      children:
+      - type: SpanElement
+        source_line: 635
+        element_attributes:
+        - type: ElementAttribute
+          name: positional
+          value: smallcap
+        children: []
+        content: Buckee G.K.
+        constraint: constrained
+      - type: TextContent
+        text: ", Determination of total nitrogen in barley, malt and beer by Kjeldahl
+          procedures and the Dumas combustion method -- Collaborative trial. J. Inst.
+          Brew. 1994, "
+      - type: BoldElement
+        source_line: 635
+        children: []
+        content: '100'
+        constraint: constrained
+      - type: TextContent
+        text: " (2) pp. 57-64"
+      anchor_name: ref13
+      document_id: '12'
+      ref_text: Buckee G.K., Determination of total nitrogen in barley, malt and beer
+        by Kjeldahl procedures and the Dumas combustion method -- Collaborative trial.
+        J. Inst. Brew. 1994, 100 (2) pp. 57-64
+    - type: BibliographyEntry
+      children:
+      - type: SpanElement
+        source_line: 637
+        element_attributes:
+        - type: ElementAttribute
+          name: positional
+          value: smallcap
+        children: []
+        content: Frister H.
+        constraint: constrained
+      - type: TextContent
+        text: " et al. "
+      - type: ItalicElement
+        source_line: 637
+        children: []
+        content: Direct determination of nitrogen content by Dumas analysis; Interlaboratory
+          study on precision characteristics
+        constraint: constrained
+      - type: TextContent
+        text: ". AOAC International, Europe Section 4th International Symposium, Nyon,
+          Switzerland, 1994, 33 pp"
+      anchor_name: ref14
+      document_id: '13'
+      ref_text: Frister H. et al. Direct determination of nitrogen content by Dumas
+        analysis; Interlaboratory study on precision characteristics. AOAC International,
+        Europe Section 4th International Symposium, Nyon, Switzerland, 1994, 33 pp
+    - type: BibliographyEntry
+      children:
+      - type: SpanElement
+        source_line: 639
+        element_attributes:
+        - type: ElementAttribute
+          name: positional
+          value: smallcap
+        children: []
+        content: Ranghino F.
+        constraint: constrained
+      - type: TextContent
+        text: ", Evaluation of rice resistance to cooking, based on the gelatinization
+          time of kernels. Il Riso. 1966, "
+      - type: BoldElement
+        source_line: 639
+        children: []
+        content: XV
+        constraint: constrained
+      - type: TextContent
+        text: " pp. 117-127"
+      anchor_name: ref15
+      document_id: '14'
+      ref_text: Ranghino F., Evaluation of rice resistance to cooking, based on the
+        gelatinization time of kernels. Il Riso. 1966, XV pp. 117-127
+    - type: BibliographyEntry
+      children:
+      - type: SpanElement
+        source_line: 641
+        element_attributes:
+        - type: ElementAttribute
+          name: positional
+          value: smallcap
+        children: []
+        content: Tkachuk R.
+        constraint: constrained
+      - type: TextContent
+        text: ", Nitrogen-to-protein conversion factors for cereals and oilseed meals.
+          Cereal Chem. 1969, "
+      - type: BoldElement
+        source_line: 641
+        children: []
+        content: '46'
+        constraint: constrained
+      - type: TextContent
+        text: " (4) pp. 419-423"
+      anchor_name: ref16
+      document_id: '15'
+      ref_text: Tkachuk R., Nitrogen-to-protein conversion factors for cereals and
+        oilseed meals. Cereal Chem. 1969, 46 (4) pp. 419-423
   attributes:
     type: Metadata
     entries:
@@ -5231,324 +5697,8 @@ children:
     - type: MetadataEntry
       key: obligation
       value: informative
-- type: SectionElement
-  id: _bibliographie
-  title: Bibliographie
-  source_line: 610
-  level: 1
-  children:
-  - type: ParagraphBlock
-    source_line: 613
-    children:
-    - type: TextContent
-      text: "* [[[ISO3696,ISO 3696]]]"
-    content: "* [[[ISO3696,ISO 3696]]]"
-    lines:
-    - "* [[[ISO3696,ISO 3696]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 615
-    children:
-    - type: TextContent
-      text: "* [[[ISO5725-1,ISO 5725-1]]]"
-    content: "* [[[ISO5725-1,ISO 5725-1]]]"
-    lines:
-    - "* [[[ISO5725-1,ISO 5725-1]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 617
-    children:
-    - type: TextContent
-      text: "* [[[ISO5725-2,ISO 5725-2]]]"
-    content: "* [[[ISO5725-2,ISO 5725-2]]]"
-    lines:
-    - "* [[[ISO5725-2,ISO 5725-2]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 619
-    children:
-    - type: TextContent
-      text: "* [[[ISO6322-1,ISO 6322-1]]]"
-    content: "* [[[ISO6322-1,ISO 6322-1]]]"
-    lines:
-    - "* [[[ISO6322-1,ISO 6322-1]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 621
-    children:
-    - type: TextContent
-      text: "* [[[ISO6322-2,ISO 6322-2]]]"
-    content: "* [[[ISO6322-2,ISO 6322-2]]]"
-    lines:
-    - "* [[[ISO6322-2,ISO 6322-2]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 623
-    children:
-    - type: TextContent
-      text: "* [[[ISO6322-3,ISO 6322-3]]]"
-    content: "* [[[ISO6322-3,ISO 6322-3]]]"
-    lines:
-    - "* [[[ISO6322-3,ISO 6322-3]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 625
-    children:
-    - type: TextContent
-      text: "* [[[ISO7301,ISO 7301:2021]]]"
-    content: "* [[[ISO7301,ISO 7301:2021]]]"
-    lines:
-    - "* [[[ISO7301,ISO 7301:2021]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 627
-    children:
-    - type: TextContent
-      text: "* [[[ISO14864,ISO 14864:1998]]]"
-    content: "* [[[ISO14864,ISO 14864:1998]]]"
-    lines:
-    - "* [[[ISO14864,ISO 14864:1998]]]"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 629
-    children:
-    - type: TextContent
-      text: "* [[[ref10,9]]], "
-    - type: SpanElement
-      source_line: 629
-      element_attributes:
-      - type: ElementAttribute
-        name: positional
-        value: smallcap
-      children: []
-      content: Standard No I.C.C 167
-      constraint: constrained
-    - type: TextContent
-      text: ". "
-    - type: ItalicElement
-      source_line: 629
-      children: []
-      content: Determination of the protein content in cereal and cereal products
-        for food and animal feeding stuffs according to the Dumas combustion method
-      constraint: constrained
-    - type: TextContent
-      text: " (see "
-    - type: LinkElement
-      source_line: 629
-      children: []
-      content: http://www.icc.or.at
-      target: http://www.icc.or.at
-      edges:
-      - kind: link
-        address:
-          scheme: url
-          target: http://www.icc.or.at
-        label: http://www.icc.or.at
-        options:
-          type: LinkOptions
-    - type: TextContent
-      text: ")"
-    content: "* [[[ref10,9]]], Standard No I.C.C 167. Determination of the protein
-      content in cereal and cereal products for food and animal feeding stuffs according
-      to the Dumas combustion method (see http://www.icc.or.at)"
-    lines:
-    - "* [[[ref10,9]]], Standard No I.C.C 167. Determination of the protein content
-      in cereal and cereal products for food and animal feeding stuffs according to
-      the Dumas combustion method (see http://www.icc.or.at)"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 631
-    children:
-    - type: TextContent
-      text: "* [[[ref11,10]]], Nitrogen-ammonia-protein modified Kjeldahl method --
-        Titanium oxide and copper sulfate catalyst. "
-    - type: ItalicElement
-      source_line: 631
-      children: []
-      content: Official Methods and Recommended Practices of the AOCS
-      constraint: constrained
-    - type: TextContent
-      text: " (ed. Firestone, D.E.), AOCS Official Method Ba Ai 4-91, 1997, AOCS Press,
-        Champaign, IL"
-    content: "* [[[ref11,10]]], Nitrogen-ammonia-protein modified Kjeldahl method
-      -- Titanium oxide and copper sulfate catalyst. Official Methods and Recommended
-      Practices of the AOCS (ed. Firestone, D.E.), AOCS Official Method Ba Ai 4-91,
-      1997, AOCS Press, Champaign, IL"
-    lines:
-    - "* [[[ref11,10]]], Nitrogen-ammonia-protein modified Kjeldahl method -- Titanium
-      oxide and copper sulfate catalyst. Official Methods and Recommended Practices
-      of the AOCS (ed. Firestone, D.E.), AOCS Official Method Ba Ai 4-91, 1997, AOCS
-      Press, Champaign, IL"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 633
-    children:
-    - type: TextContent
-      text: "* [[[ref12,11]]], "
-    - type: SpanElement
-      source_line: 633
-      element_attributes:
-      - type: ElementAttribute
-        name: positional
-        value: smallcap
-      children: []
-      content: Berner D.L., Brown J.
-      constraint: constrained
-    - type: TextContent
-      text: ", Protein nitrogen combustion method collaborative study I. Comparison
-        with Smalley total Kjeldahl nitrogen and combustion results. J. Am. Oil Chem.
-        Soc. 1994, "
-    - type: BoldElement
-      source_line: 633
-      children: []
-      content: '71'
-      constraint: constrained
-    - type: TextContent
-      text: " (11) pp. 1291-1293"
-    content: "* [[[ref12,11]]], Berner D.L., Brown J., Protein nitrogen combustion
-      method collaborative study I. Comparison with Smalley total Kjeldahl nitrogen
-      and combustion results. J. Am. Oil Chem. Soc. 1994, 71 (11) pp. 1291-1293"
-    lines:
-    - "* [[[ref12,11]]], Berner D.L., Brown J., Protein nitrogen combustion method
-      collaborative study I. Comparison with Smalley total Kjeldahl nitrogen and combustion
-      results. J. Am. Oil Chem. Soc. 1994, 71 (11) pp. 1291-1293"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 635
-    children:
-    - type: TextContent
-      text: "* [[[ref13,12]]], "
-    - type: SpanElement
-      source_line: 635
-      element_attributes:
-      - type: ElementAttribute
-        name: positional
-        value: smallcap
-      children: []
-      content: Buckee G.K.
-      constraint: constrained
-    - type: TextContent
-      text: ", Determination of total nitrogen in barley, malt and beer by Kjeldahl
-        procedures and the Dumas combustion method -- Collaborative trial. J. Inst.
-        Brew. 1994, "
-    - type: BoldElement
-      source_line: 635
-      children: []
-      content: '100'
-      constraint: constrained
-    - type: TextContent
-      text: " (2) pp. 57-64"
-    content: "* [[[ref13,12]]], Buckee G.K., Determination of total nitrogen in barley,
-      malt and beer by Kjeldahl procedures and the Dumas combustion method -- Collaborative
-      trial. J. Inst. Brew. 1994, 100 (2) pp. 57-64"
-    lines:
-    - "* [[[ref13,12]]], Buckee G.K., Determination of total nitrogen in barley, malt
-      and beer by Kjeldahl procedures and the Dumas combustion method -- Collaborative
-      trial. J. Inst. Brew. 1994, 100 (2) pp. 57-64"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 637
-    children:
-    - type: TextContent
-      text: "* [[[ref14,13]]], "
-    - type: SpanElement
-      source_line: 637
-      element_attributes:
-      - type: ElementAttribute
-        name: positional
-        value: smallcap
-      children: []
-      content: Frister H.
-      constraint: constrained
-    - type: TextContent
-      text: " et al. "
-    - type: ItalicElement
-      source_line: 637
-      children: []
-      content: Direct determination of nitrogen content by Dumas analysis; Interlaboratory
-        study on precision characteristics
-      constraint: constrained
-    - type: TextContent
-      text: ". AOAC International, Europe Section 4th International Symposium, Nyon,
-        Switzerland, 1994, 33 pp"
-    content: "* [[[ref14,13]]], Frister H. et al. Direct determination of nitrogen
-      content by Dumas analysis; Interlaboratory study on precision characteristics.
-      AOAC International, Europe Section 4th International Symposium, Nyon, Switzerland,
-      1994, 33 pp"
-    lines:
-    - "* [[[ref14,13]]], Frister H. et al. Direct determination of nitrogen content
-      by Dumas analysis; Interlaboratory study on precision characteristics. AOAC
-      International, Europe Section 4th International Symposium, Nyon, Switzerland,
-      1994, 33 pp"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 639
-    children:
-    - type: TextContent
-      text: "* [[[ref15,14]]], "
-    - type: SpanElement
-      source_line: 639
-      element_attributes:
-      - type: ElementAttribute
-        name: positional
-        value: smallcap
-      children: []
-      content: Ranghino F.
-      constraint: constrained
-    - type: TextContent
-      text: ", Evaluation of rice resistance to cooking, based on the gelatinization
-        time of kernels. Il Riso. 1966, "
-    - type: BoldElement
-      source_line: 639
-      children: []
-      content: XV
-      constraint: constrained
-    - type: TextContent
-      text: " pp. 117-127"
-    content: "* [[[ref15,14]]], Ranghino F., Evaluation of rice resistance to cooking,
-      based on the gelatinization time of kernels. Il Riso. 1966, XV pp. 117-127"
-    lines:
-    - "* [[[ref15,14]]], Ranghino F., Evaluation of rice resistance to cooking, based
-      on the gelatinization time of kernels. Il Riso. 1966, XV pp. 117-127"
-    callouts: []
-  - type: ParagraphBlock
-    source_line: 641
-    children:
-    - type: TextContent
-      text: "* [[[ref16,15]]], "
-    - type: SpanElement
-      source_line: 641
-      element_attributes:
-      - type: ElementAttribute
-        name: positional
-        value: smallcap
-      children: []
-      content: Tkachuk R.
-      constraint: constrained
-    - type: TextContent
-      text: ", Nitrogen-to-protein conversion factors for cereals and oilseed meals.
-        Cereal Chem. 1969, "
-    - type: BoldElement
-      source_line: 641
-      children: []
-      content: '46'
-      constraint: constrained
-    - type: TextContent
-      text: " (4) pp. 419-423"
-    content: "* [[[ref16,15]]], Tkachuk R., Nitrogen-to-protein conversion factors
-      for cereals and oilseed meals. Cereal Chem. 1969, 46 (4) pp. 419-423"
-    lines:
-    - "* [[[ref16,15]]], Tkachuk R., Nitrogen-to-protein conversion factors for cereals
-      and oilseed meals. Cereal Chem. 1969, 46 (4) pp. 419-423"
-    callouts: []
-  attributes:
-    type: Metadata
-    entries:
-    - type: MetadataEntry
-      key: style
-      value: bibliography
-    - type: MetadataEntry
-      key: heading
-      value: Bibliography
+  title_children:
+  - type: TextContent
+    text: Résultats d'un essai interlaboratoires des rendements en riz décortiqué
 attributes:
   type: Metadata

@@ -29,6 +29,9 @@ children:
   title: References
   level: 0
   content: References
+  title_children:
+  - type: TextContent
+    text: References
 - type: SectionElement
   id: _purpose
   title: Purpose
@@ -47,6 +50,9 @@ children:
     - This section contains technical specifications and detailed reference documentation
       for Ceradoc.
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Purpose
 - type: SectionElement
   id: _overview
   title: Overview
@@ -133,6 +139,9 @@ children:
           text: " - CoreModel type definitions"
         marker: "*"
         content: CoreModel Types - CoreModel type definitions
+    title_children:
+    - type: TextContent
+      text: API References
   - type: SectionElement
     id: _overview_syntax_guides
     title: Syntax Guides
@@ -184,6 +193,9 @@ children:
           text: " - Markdown authoring guide"
         marker: "*"
         content: Markdown Syntax - Markdown authoring guide
+    title_children:
+    - type: TextContent
+      text: Syntax Guides
   - type: SectionElement
     id: _overview_tools_reference
     title: Tools Reference
@@ -616,6 +628,9 @@ children:
         marker: "*"
         content: Continuous Integration - CI lanes, runner-capacity cancellations,
           re-runs
+    title_children:
+    - type: TextContent
+      text: Tools Reference
   - type: SectionElement
     id: _overview_model_and_extensions
     title: Model and Extensions
@@ -707,6 +722,12 @@ children:
           text: " - Extension API specification"
         marker: "*"
         content: Extension Points - Extension API specification
+    title_children:
+    - type: TextContent
+      text: Model and Extensions
+  title_children:
+  - type: TextContent
+    text: Overview
 - type: SectionElement
   id: _reference_structure
   title: Reference Structure
@@ -799,6 +820,9 @@ children:
         text: " - Important considerations"
       marker: "*"
       content: Notes - Important considerations
+  title_children:
+  - type: TextContent
+    text: Reference Structure
 - type: SectionElement
   id: _when_to_use_references
   title: When to Use References
@@ -858,6 +882,9 @@ children:
         text: " - Learn extension APIs"
       marker: "*"
       content: Extension Points - Learn extension APIs
+  title_children:
+  - type: TextContent
+    text: When to Use References
 - type: SectionElement
   id: _related_documentation
   title: Related Documentation
@@ -929,5 +956,8 @@ children:
         text: " - Task-oriented guides"
       marker: "*"
       content: Guides - Task-oriented guides
+  title_children:
+  - type: TextContent
+    text: Related Documentation
 attributes:
   type: Metadata

@@ -29,6 +29,9 @@ children:
   title: CLI Command Reference
   level: 0
   content: CLI Command Reference
+  title_children:
+  - type: TextContent
+    text: CLI Command Reference
 - type: ParagraphBlock
   source_line: 3
   children:
@@ -81,6 +84,9 @@ children:
     - "# => ceradoc 1.0.0"
     language: bash
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Installation
 - type: SectionElement
   id: _global_options
   title: Global Options
@@ -143,6 +149,9 @@ children:
       definitions:
       - Show version information
       attached_children: []
+  title_children:
+  - type: TextContent
+    text: Global Options
 - type: SectionElement
   id: _commands
   title: Commands
@@ -579,6 +588,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: convert
   - type: SectionElement
     id: _commands_convert_batch
     title: convert --batch
@@ -792,6 +804,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: convert --batch
   - type: SectionElement
     id: _commands_parse
     title: parse
@@ -919,6 +934,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: parse
   - type: SectionElement
     id: _commands_formats
     title: formats
@@ -1061,6 +1079,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: formats
   - type: SectionElement
     id: _commands_fmt
     title: fmt
@@ -1272,6 +1293,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: fmt
   - type: SectionElement
     id: _commands_lint
     title: lint
@@ -1493,6 +1517,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: lint
   - type: SectionElement
     id: _commands_validate
     title: validate
@@ -1632,6 +1659,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: validate
   - type: SectionElement
     id: _commands_version
     title: version
@@ -1704,6 +1734,12 @@ children:
       - ceradoc version --short
       - "# => 1.0.0"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: version
+  title_children:
+  - type: TextContent
+    text: Commands
 - type: SectionElement
   id: _configuration_file
   title: Configuration File
@@ -1767,6 +1803,9 @@ children:
     - "  allow_url_includes: false"
     language: yaml
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Configuration File
 - type: SectionElement
   id: _environment_variables
   title: Environment Variables
@@ -1826,6 +1865,9 @@ children:
     - ceradoc convert document.adoc -o output.html
     language: bash
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Environment Variables
 - type: SectionElement
   id: _shell_integration
   title: Shell Integration
@@ -2039,6 +2081,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: diff
   - type: SectionElement
     id: _shell_integration_hash
     title: hash
@@ -2251,6 +2296,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: hash
   - type: SectionElement
     id: _shell_integration_refs
     title: refs
@@ -2300,7 +2348,13 @@ children:
         text: " directive, a duplicate explicit anchor ("
       - type: MonospaceElement
         source_line: 627
-        children: []
+        children:
+        - type: InlineElement
+          source_line: 1
+          children: []
+          format_type: anchor
+          content: ''
+          target: id
         content: "[[id]]"
         constraint: constrained
       - type: TextContent
@@ -2465,6 +2519,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: refs
   - type: SectionElement
     id: _shell_integration_mcp
     title: mcp
@@ -2611,6 +2668,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: mcp
   - type: SectionElement
     id: _shell_integration_lsp
     title: lsp
@@ -2722,6 +2782,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: lsp
   - type: SectionElement
     id: _shell_integration_watch
     title: watch
@@ -2984,6 +3047,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: watch
   - type: SectionElement
     id: _shell_integration_serve
     title: serve
@@ -3259,6 +3325,9 @@ children:
       lines:
       - "---"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: serve
   - type: SectionElement
     id: _shell_integration_bash_completion
     title: Bash Completion
@@ -3289,6 +3358,9 @@ children:
       - eval "$(ceradoc completion bash)"
       language: bash
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Bash Completion
   - type: SectionElement
     id: _shell_integration_zsh_completion
     title: Zsh Completion
@@ -3319,6 +3391,12 @@ children:
       - eval "$(ceradoc completion zsh)"
       language: bash
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Zsh Completion
+  title_children:
+  - type: TextContent
+    text: Shell Integration
 - type: SectionElement
   id: _cicd_integration
   title: CI/CD Integration
@@ -3376,6 +3454,9 @@ children:
       - "          path: build/"
       language: yaml
       callouts: []
+    title_children:
+    - type: TextContent
+      text: GitHub Actions
   - type: SectionElement
     id: _cicd_integration_gitlab_ci
     title: GitLab CI
@@ -3410,6 +3491,9 @@ children:
       - "      - build/"
       language: yaml
       callouts: []
+    title_children:
+    - type: TextContent
+      text: GitLab CI
   - type: SectionElement
     id: _cicd_integration_makefile
     title: Makefile
@@ -3436,6 +3520,12 @@ children:
       - ".PHONY: all clean"
       language: makefile
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Makefile
+  title_children:
+  - type: TextContent
+    text: CI/CD Integration
 - type: SectionElement
   id: _troubleshooting
   title: Troubleshooting
@@ -3535,6 +3625,9 @@ children:
       lines:
       - Fix the document or use --no-validate to skip validation.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Common Errors
   - type: SectionElement
     id: _troubleshooting_debugging
     title: Debugging
@@ -3582,6 +3675,9 @@ children:
       - ceradoc parse input.adoc --show-model
       language: bash
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Debugging
   - type: SectionElement
     id: _troubleshooting_getting_help
     title: Getting Help
@@ -3609,5 +3705,11 @@ children:
       - ceradoc version --all
       language: bash
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Getting Help
+  title_children:
+  - type: TextContent
+    text: Troubleshooting
 attributes:
   type: Metadata

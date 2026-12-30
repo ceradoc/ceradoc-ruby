@@ -11,6 +11,11 @@ module Ceradoc
             adoc << "#{gen_anchor}\n" unless gen_anchor.empty?
             adoc << "[bibliography]\n"
             adoc << "== #{model.title}\n\n"
+            intro = serialize_children(model.content).to_s
+            unless intro.strip.empty?
+              adoc << intro.rstrip
+              adoc << "\n\n"
+            end
             model.entries&.each do |entry|
               serialized = entry.to_adoc.to_s
               adoc << serialized

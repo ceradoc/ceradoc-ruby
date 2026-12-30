@@ -29,6 +29,9 @@ children:
   title: Conversion Cache
   level: 0
   content: Conversion Cache
+  title_children:
+  - type: TextContent
+    text: Conversion Cache
 - type: ParagraphBlock
   source_line: 3
   children:
@@ -196,6 +199,9 @@ children:
       version or artifact gives a different key. Bump the key encoding's VERSION when
       the encoding changes so older entries never match.
     callouts: []
+  title_children:
+  - type: TextContent
+    text: The key
 - type: SectionElement
   id: _storage_layout_and_atomic_writes
   title: Storage layout and atomic writes
@@ -300,6 +306,9 @@ children:
       leave a torn entry. A missing, unreadable or corrupt entry is a miss and is
       recomputed.'
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Storage layout and atomic writes
 - type: SectionElement
   id: _cli
   title: CLI
@@ -430,6 +439,9 @@ children:
       and registered hooks can change the output, so both bypass the cache. --stats
       requires an active --cache.
     callouts: []
+  title_children:
+  - type: TextContent
+    text: CLI
 - type: SectionElement
   id: _ruby_api
   title: Ruby API
@@ -570,5 +582,8 @@ children:
       marker: "*"
       content: The entry record is a lutaml model (Ceradoc::Cache::Entry); its JSON
         mapping and loading are generated from the declarations.
+  title_children:
+  - type: TextContent
+    text: Ruby API
 attributes:
   type: Metadata

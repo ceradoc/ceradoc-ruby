@@ -6,11 +6,13 @@ module Ceradoc
       class Header < Base
         def build(node)
           attrs = node.attrs
+          title = attrs&.title
           CoreModel::HeaderElement.new(
             id: attrs&.id,
-            title: attrs&.title,
+            title: title,
             level: attrs&.level,
-            content: attrs&.title,
+            content: title,
+            title_children: title_children_for(title),
             children: build_content(node)
           )
         end

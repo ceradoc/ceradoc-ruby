@@ -53,6 +53,17 @@ RSpec.describe 'List parse time (#308)' do
     expect(parsed_within?("====\n[%metadata]\n#{items}\n====\n", 20)).to be(true)
   end
 
+  # A definition item with a "+" attached paragraph parsed that paragraph
+  # through line_not_text while the dlist guard's own walk parsed attached
+  # blocks, so the guard re-entered itself and parse time doubled per item
+  # (G.191, 27 such items, hung). The guard walk stops at the attached block.
+  it 'parses a definition list with + attached paragraphs in bounded time' do
+    items = (1..30).map do |i|
+      "`fn#{i}(a)`:: definition #{i}:\n+\n`fn#{i}(a) = code`\n"
+    end
+    expect(parsed_within?("[align=left]\n#{items.join}", 20)).to be(true)
+  end
+
   it 'still stops a definition body at the next definition' do
     doc = Ceradoc::AsciiDoc.parse("a:: one\nb:: two\n")
     list = doc.sections.first

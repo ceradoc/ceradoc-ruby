@@ -29,6 +29,9 @@ children:
   title: MCP Server
   level: 0
   content: MCP Server
+  title_children:
+  - type: TextContent
+    text: MCP Server
 - type: ParagraphBlock
   source_line: 3
   children:
@@ -152,6 +155,9 @@ children:
       answers ping with an empty result, and serves tools/list and tools/call, resources/list,
       resources/read and resources/templates/list, and prompts/list and prompts/get.'
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Starting the server
 - type: SectionElement
   id: _client_configuration
   title: Client configuration
@@ -205,6 +211,9 @@ children:
     - "}"
     language: json
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Client configuration
 - type: SectionElement
   id: _tools
   title: Tools
@@ -354,6 +363,9 @@ children:
     lines:
     - tools/list carries each tool's description and JSON Schema.
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Tools
 - type: SectionElement
   id: _resources_and_prompts
   title: Resources and prompts
@@ -594,6 +606,9 @@ children:
       - resources/templates/list carries ceradoc://docs/{page} (name docs) and ceradoc://document/{path}
         (name document).
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Resources
   - type: SectionElement
     id: _resources_and_prompts_prompts
     title: Prompts
@@ -767,6 +782,9 @@ children:
       - "}"
       language: json
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Prompts
   - type: SectionElement
     id: _resources_and_prompts_resource_and_prompt_errors
     title: Resource and prompt errors
@@ -798,6 +816,12 @@ children:
         - resources/read without a string uri, an unknown prompt name, or a prompts/get
           call with a missing or mistyped argument.
         attached_children: []
+    title_children:
+    - type: TextContent
+      text: Resource and prompt errors
+  title_children:
+  - type: TextContent
+    text: Resources and prompts
 - type: SectionElement
   id: _results_and_errors
   title: Results and errors
@@ -978,5 +1002,8 @@ children:
     lines:
     - A message without an id is a notification and never gets a reply.
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Results and errors
 attributes:
   type: Metadata

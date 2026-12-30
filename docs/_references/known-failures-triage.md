@@ -49,8 +49,9 @@ paragraph on re-parse; the source is not valid nested-listing AsciiDoc.
 
 ## asciidoc-html-conversion
 
-`docs/_tutorials/html-conversion.adoc` contains the same malformed nested
-listing-fence pattern in tutorial code samples.
+Resolved in #778: `docs/_tutorials/html-conversion.adoc` contains the same
+malformed nested listing-fence pattern in tutorial code samples; the grammar
+and serializer now round-trip it, so the case is no longer a known failure.
 
 ## asciidoc-markdown-serialization-spec
 
