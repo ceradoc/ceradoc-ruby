@@ -174,6 +174,11 @@
 
 ### Changed
 
+- The feature matrix documents the Selagraph LML model-schema import as
+  implemented (the engine's `lml_import` and the `Ceradoc::Native` LML entry
+  points), links the edition 5 Selagraph specification series, and records
+  that a document profile belongs to the Selagraph/Ceradoc layer and is
+  consumed by Metanorma rather than being LutaML LML (#779).
 - Refreshed the feature support matrix: the four runtimes, the parse lane each
   format runs on, per-feature columns for LaTeX, reStructuredText and
   Selagraph, and the limits of each format.
