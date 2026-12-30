@@ -20,6 +20,7 @@ module Ceradoc
   module Lint
     autoload :Diagnostic, "#{__dir__}/lint/diagnostic"
     autoload :Diagnostics, "#{__dir__}/lint/diagnostics"
+    autoload :Fix, "#{__dir__}/lint/fix"
     autoload :MessageParam, "#{__dir__}/lint/message_param"
     autoload :PolicyEntry, "#{__dir__}/lint/policy"
     autoload :PolicyLayer, "#{__dir__}/lint/policy"
@@ -67,6 +68,20 @@ module Ceradoc
       def run_text(text, format:, anchor:, only: nil, except: nil)
         Runner.new(only: only, except: except)
               .run_text(text, format: format, anchor: anchor)
+      end
+
+      # The mechanical fixes the format's rules offer for in-memory text
+      # (#764): each {Ceradoc::Lint::Fix} names the diagnostic code it
+      # corrects and the range it replaces. A rule with no mechanical
+      # correction contributes nothing; text that does not parse offers
+      # no fixes.
+      #
+      # @param text [String] the source text
+      # @param format [Symbol] the source format
+      # @param anchor [String] the diagnostic anchor
+      # @return [Array<Fix>]
+      def fixes(text, format:, anchor:)
+        Runner.new.fixes_text(text, format: format, anchor: anchor)
       end
     end
   end

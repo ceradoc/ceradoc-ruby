@@ -21,6 +21,18 @@ module Ceradoc
     #                                 {Ceradoc::Formatter}, or [] when
     #                                 already canonical
     #   textDocument/documentSymbol   the section outline ({Symbols})
+    #   textDocument/definition       where the anchor or xref under the
+    #                                 cursor leads ({Workspace})
+    #   textDocument/documentLink     the includes, images and local links
+    #                                 of a document ({Workspace})
+    #   textDocument/references       the xrefs pointing at an anchor
+    #                                 across the workspace ({Workspace})
+    #   textDocument/prepareRename    the anchor under the cursor and its
+    #                                 placeholder ({Workspace})
+    #   textDocument/rename           anchor and xref edits as a
+    #                                 WorkspaceEdit ({Workspace})
+    #   textDocument/codeAction       quick fixes: the formatter diff and
+    #                                 any lint rule fix ({Ceradoc::Lint})
     #
     # An unknown method answers -32601; a params object that does not
     # match the method's model answers -32602; a frame that is not JSON
@@ -57,7 +69,25 @@ module Ceradoc
                                                  response: Protocol::TextEditsResponse),
         'textDocument/documentSymbol' => Handler.new(params: Protocol::TextDocumentParams,
                                                      handler: :handle_document_symbol,
-                                                     response: Protocol::DocumentSymbolsResponse)
+                                                     response: Protocol::DocumentSymbolsResponse),
+        'textDocument/definition' => Handler.new(params: Protocol::TextDocumentPositionParams,
+                                                 handler: :handle_definition,
+                                                 response: Protocol::LocationResponse),
+        'textDocument/documentLink' => Handler.new(params: Protocol::TextDocumentParams,
+                                                   handler: :handle_document_link,
+                                                   response: Protocol::DocumentLinksResponse),
+        'textDocument/references' => Handler.new(params: Protocol::ReferencesParams,
+                                                 handler: :handle_references,
+                                                 response: Protocol::LocationsResponse),
+        'textDocument/prepareRename' => Handler.new(params: Protocol::TextDocumentPositionParams,
+                                                    handler: :handle_prepare_rename,
+                                                    response: Protocol::PrepareRenameResponse),
+        'textDocument/rename' => Handler.new(params: Protocol::RenameParams,
+                                             handler: :handle_rename,
+                                             response: Protocol::RenameResponse),
+        'textDocument/codeAction' => Handler.new(params: Protocol::CodeActionParams,
+                                                 handler: :handle_code_action,
+                                                 response: Protocol::CodeActionsResponse)
       }.freeze
 
       # @param input [IO] framed message stream, $stdin by default
@@ -118,15 +148,21 @@ module Ceradoc
 
       # ---- Protocol handlers: public so the METHODS table calls them by name ----
 
-      # `initialize`: advertise full-document text sync, formatting and
-      # document symbols. The client's params carry its own capabilities
-      # and are not needed to answer.
+      # `initialize`: advertise full-document text sync, formatting,
+      # document symbols and the navigation capabilities (#764). The
+      # client's params carry its own capabilities and are not needed
+      # to answer.
       def handle_initialize(_params)
         Protocol::InitializeResult.new(
           capabilities: Protocol::ServerCapabilities.new(
             text_document_sync: Protocol::ServerCapabilities::FULL_SYNC,
             document_formatting_provider: true,
-            document_symbol_provider: true
+            document_symbol_provider: true,
+            definition_provider: true,
+            document_link_provider: true,
+            references_provider: true,
+            rename_provider: Protocol::RenameOptions.new(prepare_provider: true),
+            code_action_provider: true
           ),
           server_info: Protocol::ServerInfo.new(name: SERVER_NAME,
                                                 version: Ceradoc::VERSION)
@@ -216,6 +252,83 @@ module Ceradoc
         Symbols.build(core, text: document.text)
       end
 
+      # `textDocument/definition`: the anchor an xref points at, an
+      # anchor itself, or the document a local include/image/link opens
+      # (#764). Location, or null when nothing resolves.
+      def handle_definition(params)
+        uri = params.text_document.uri
+        return nil if @store.fetch(uri).nil?
+
+        target = workspace.definition(uri, params.position)
+        return nil if target.nil?
+
+        location(target)
+      end
+
+      # `textDocument/documentLink`: the document's `include::`,
+      # `image::` and local `link:` targets resolved to file URIs (#764).
+      def handle_document_link(params)
+        uri = params.text_document.uri
+        return [] if @store.fetch(uri).nil?
+
+        workspace.document_links(uri).map do |link|
+          Protocol::DocumentLink.new(range: link.range, target: link.target_uri)
+        end
+      end
+
+      # `textDocument/references`: every xref pointing at the anchor
+      # under the cursor, across the workspace (#764).
+      def handle_references(params)
+        uri = params.text_document.uri
+        return [] if @store.fetch(uri).nil?
+
+        include_declaration =
+          !params.context.nil? && params.context.include_declaration == true
+        workspace.references_at(uri, params.position,
+                                include_declaration: include_declaration)
+                 .map { |target| location(target) }
+      end
+
+      # `textDocument/prepareRename`: the range the rename replaces and
+      # the current anchor name, or null when not renameable (#764).
+      def handle_prepare_rename(params)
+        uri = params.text_document.uri
+        return nil if @store.fetch(uri).nil?
+
+        prepare = workspace.prepare_rename(uri, params.position)
+        return nil if prepare.nil?
+
+        Protocol::PrepareRenameResult.new(range: prepare.range,
+                                          placeholder: prepare.placeholder)
+      end
+
+      # `textDocument/rename`: rename the anchor and update its xrefs
+      # across the workspace as a WorkspaceEdit (#764).
+      def handle_rename(params)
+        uri = params.text_document.uri
+        return nil if @store.fetch(uri).nil?
+
+        edits = workspace.rename(uri, params.position, params.new_name)
+        return nil if edits.nil?
+
+        workspace_edit(edits)
+      end
+
+      # `textDocument/codeAction`: quick fixes for an unformatted
+      # document (the formatter diff) and for lint rules that expose a
+      # mechanical fix (#764).
+      def handle_code_action(params)
+        uri = params.text_document.uri
+        document = @store.fetch(uri)
+        return [] if document.nil?
+
+        actions = []
+        format_action = formatting_code_action(document)
+        actions << format_action if format_action
+        actions.concat(lint_code_actions(document, params))
+        actions
+      end
+
       private
 
       # Answer one request: parse the params into the method's model,
@@ -280,6 +393,82 @@ module Ceradoc
         Ceradoc::Lint.run_text(document.text, format: format, anchor: document.uri)
       rescue StandardError
         []
+      end
+
+      # The navigation index over the open documents and their includes.
+      def workspace
+        Workspace.new(@store.documents)
+      end
+
+      def location(target)
+        Protocol::Location.new(uri: target.uri, range: target.range)
+      end
+
+      # A WorkspaceEdit over typed `documentChanges`: one TextDocumentEdit
+      # per document, carrying the open document version when there is one.
+      def workspace_edit(edits)
+        changes = edits.map do |uri, list|
+          document = @store.fetch(uri)
+          Protocol::TextDocumentEdit.new(
+            text_document: Protocol::OptionalVersionedTextDocumentIdentifier.new(
+              uri: uri, version: document&.version
+            ),
+            edits: list.map do |edit|
+              Protocol::TextEdit.new(range: edit.range, new_text: edit.new_text)
+            end
+          )
+        end
+        Protocol::WorkspaceEdit.new(document_changes: changes)
+      end
+
+      # The formatter quick fix for a document that is not canonical.
+      def formatting_code_action(document)
+        format = Languages.format_for(document)
+        return nil unless format && Ceradoc::Formatter.formats.include?(format)
+
+        canonical = Ceradoc::Formatter.format(document.text, format: format)
+        return nil if canonical == document.text
+
+        edit = Workspace::Edit.new(range: Text.whole_range(document.text),
+                                   new_text: canonical)
+        Protocol::CodeAction.new(
+          title: 'Format document (ceradoc)',
+          kind: 'quickfix',
+          edit: workspace_edit(document.uri => [edit])
+        )
+      end
+
+      # Quick fixes from the lint rules for the diagnostics the client
+      # named in the codeAction context.
+      def lint_code_actions(document, params)
+        format = Languages.format_for(document)
+        return [] if format.nil?
+
+        requested = params.context ? params.context.diagnostics : []
+        return [] if requested.nil? || requested.empty?
+
+        codes = requested.map(&:code).compact
+        Ceradoc::Lint.fixes(document.text, format: format, anchor: document.uri)
+                     .select { |fix| codes.include?(fix.code) }
+                     .map do |fix|
+          matching = requested.select { |diagnostic| diagnostic.code == fix.code }
+          edit = Workspace::Edit.new(range: fix_range(fix),
+                                     new_text: fix.replacement.to_s)
+          Protocol::CodeAction.new(
+            title: fix.title || "Fix #{fix.code}",
+            kind: 'quickfix',
+            diagnostics: matching,
+            edit: workspace_edit(document.uri => [edit])
+          )
+        end
+      end
+
+      def fix_range(fix)
+        line = [fix.line.to_i, 1].max - 1
+        column = fix.column.to_i
+        start = Text.position(line, column)
+        finish = Text.position(line, column + fix.length.to_i)
+        Text.range(start, finish)
       end
 
       # Publish the lint channel's FileDiagnostics entry for one

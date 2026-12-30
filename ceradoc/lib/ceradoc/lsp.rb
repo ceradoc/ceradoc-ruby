@@ -43,6 +43,7 @@ module Ceradoc
     autoload :Document, "#{__dir__}/lsp/document"
     autoload :DocumentStore, "#{__dir__}/lsp/document_store"
     autoload :Symbols, "#{__dir__}/lsp/symbols"
+    autoload :Workspace, "#{__dir__}/lsp/workspace"
     autoload :Protocol, "#{__dir__}/lsp/protocol"
     autoload :Server, "#{__dir__}/lsp/server"
     autoload :Command, "#{__dir__}/lsp/command"

@@ -7,14 +7,20 @@ module Ceradoc
     # Reads newline-delimited JSON-RPC 2.0 from +input+ and writes one
     # reply line per request to +output+ (the MCP stdio transport). The
     # loop serves `initialize`, `notifications/initialized`, `ping`,
-    # `tools/list` and `tools/call`; anything else gets the proper
-    # JSON-RPC error envelope and the loop keeps reading:
+    # `tools/list`, `tools/call`, `resources/list`, `resources/read`,
+    # `resources/templates/list`, `prompts/list` and `prompts/get`;
+    # anything else gets the proper JSON-RPC error envelope and the loop
+    # keeps reading:
     #
     #   -32700  a line that is not JSON (Parse error)
     #   -32600  a message that is not a JSON-RPC 2.0 request object
     #   -32601  an unknown method (Method not found)
-    #   -32602  tools/call params or arguments that do not match the schema
+    #   -32602  tools/call or prompts/get params or arguments that do not
+    #           match the schema, or an unknown prompt
     #   -32603  an unexpected server fault
+    #
+    # A resource read of an unknown URI, a missing docs page or a path
+    # outside the allowed roots answers -32002 Resource not found.
     #
     # A tool failing on the document (a parse error, an unsupported
     # format) is not a protocol error: the call answers with an `isError`
@@ -27,9 +33,12 @@ module Ceradoc
 
       # @param input [IO] message stream, $stdin by default
       # @param output [IO] reply stream, $stdout by default
-      def initialize(input: $stdin, output: $stdout)
+      # @param roots [Array<String>, nil] directories `ceradoc://document/`
+      #   reads are confined to; the working directory by default
+      def initialize(input: $stdin, output: $stdout, roots: nil)
         @input = input
         @output = output
+        @roots = roots
       end
 
       # Serve every line of the input, in order, until it is exhausted.
@@ -91,6 +100,11 @@ module Ceradoc
         when 'ping' then {}
         when 'tools/list' then { 'tools' => Tools.definitions }
         when 'tools/call' then call_tool(params)
+        when 'resources/list' then { 'resources' => Resources.definitions }
+        when 'resources/templates/list' then { 'resourceTemplates' => Resources.templates }
+        when 'resources/read' then read_resource(params)
+        when 'prompts/list' then { 'prompts' => Prompts.definitions }
+        when 'prompts/get' then get_prompt(params)
         else raise ProtocolError.new(METHOD_NOT_FOUND, "Method not found: #{method}")
         end
       end
@@ -98,7 +112,7 @@ module Ceradoc
       def initialize_result(params)
         {
           'protocolVersion' => negotiate_version(params['protocolVersion']),
-          'capabilities' => { 'tools' => {} },
+          'capabilities' => { 'tools' => {}, 'resources' => {}, 'prompts' => {} },
           'serverInfo' => { 'name' => SERVER_NAME, 'version' => Ceradoc::VERSION }
         }
       end
@@ -138,6 +152,31 @@ module Ceradoc
           'content' => Array(text).map { |part| { 'type' => 'text', 'text' => part.to_s } },
           'isError' => error
         }
+      end
+
+      # `resources/read`: the contents entry for one URI; an unknown URI
+      # is the JSON-RPC -32002 Resource not found error.
+      def read_resource(params)
+        uri = params['uri']
+        raise InvalidParams, 'resources/read requires a string "uri"' unless uri.is_a?(String)
+
+        { 'contents' => [Resources.read(uri, roots: @roots)] }
+      end
+
+      # `prompts/get`: an unknown prompt or a missing/mistyped argument
+      # is the JSON-RPC -32602 Invalid params error.
+      def get_prompt(params)
+        name = params['name']
+        raise InvalidParams, 'prompts/get requires a string "name"' unless name.is_a?(String)
+
+        prompt_class = Prompts.find(name)
+        raise InvalidParams, "Unknown prompt: #{name}" unless prompt_class
+
+        arguments = params['arguments']
+        arguments = {} if arguments.nil?
+        raise InvalidParams, 'prompts/get "arguments" must be an object' unless arguments.is_a?(Hash)
+
+        prompt_class.new.call(arguments)
       end
 
       def result_response(id, result)

@@ -3,6 +3,8 @@
 require 'spec_helper'
 require 'json'
 require 'stringio'
+require 'tmpdir'
+require 'uri'
 
 RSpec.describe Ceradoc::Lsp do
   # ---- framing helpers: the client side of the LSP base protocol ----
@@ -73,6 +75,56 @@ RSpec.describe Ceradoc::Lsp do
     { 'textDocument' => { 'uri' => uri } }
   end
 
+  def file_uri(path)
+    normalized = path.tr('\\', '/')
+    normalized = "/#{normalized}" unless normalized.start_with?('/')
+    "file://#{URI::DEFAULT_PARSER.escape(normalized)}"
+  end
+
+  def position_params(uri, line, character)
+    { 'textDocument' => { 'uri' => uri },
+      'position' => { 'line' => line, 'character' => character } }
+  end
+
+  def references_params(uri, line, character, include_declaration: false)
+    position_params(uri, line, character).merge(
+      'context' => { 'includeDeclaration' => include_declaration }
+    )
+  end
+
+  def rename_params(uri, line, character, new_name)
+    position_params(uri, line, character).merge('newName' => new_name)
+  end
+
+  def code_action_params(uri, diagnostics: [])
+    { 'textDocument' => { 'uri' => uri },
+      'range' => { 'start' => { 'line' => 0, 'character' => 0 },
+                   'end' => { 'line' => 0, 'character' => 0 } },
+      'context' => { 'diagnostics' => diagnostics } }
+  end
+
+  # Apply a documentChanges WorkspaceEdit to a uri => text hash, for
+  # ASCII test fixtures (positions equal character indices).
+  def apply_workspace_edit(texts, workspace_edit)
+    result = texts.dup
+    workspace_edit['documentChanges'].each do |change|
+      uri = change['textDocument']['uri']
+      lines = result[uri].lines
+      ordered = change['edits'].sort_by do |edit|
+        [edit['range']['start']['line'], edit['range']['start']['character']]
+      end
+      ordered.reverse_each do |edit|
+        line_no = edit['range']['start']['line']
+        line = lines[line_no]
+        start_char = edit['range']['start']['character']
+        end_char = edit['range']['end']['character']
+        lines[line_no] = line[0...start_char] + edit['newText'] + line[end_char..]
+      end
+      result[uri] = lines.join
+    end
+    result
+  end
+
   def published(messages)
     messages.find { |message| message['method'] == 'textDocument/publishDiagnostics' }
   end
@@ -92,7 +144,12 @@ RSpec.describe Ceradoc::Lsp do
       expect(reply['result']['capabilities']).to eq(
         'textDocumentSync' => 1,
         'documentFormattingProvider' => true,
-        'documentSymbolProvider' => true
+        'documentSymbolProvider' => true,
+        'definitionProvider' => true,
+        'documentLinkProvider' => true,
+        'referencesProvider' => true,
+        'renameProvider' => { 'prepareProvider' => true },
+        'codeActionProvider' => true
       )
       expect(reply['result']['serverInfo']).to eq(
         'name' => 'ceradoc', 'version' => Ceradoc::VERSION
@@ -318,16 +375,292 @@ RSpec.describe Ceradoc::Lsp do
     end
   end
 
+  # ---- navigation: definition ----
+
+  describe 'textDocument/definition' do
+    let(:uri) { 'file:///tmp/nav.adoc' }
+    let(:text) { "= Title\n\n[[sec-a]]\n== Section A\n\nSee <<sec-a>>.\n" }
+
+    it 'resolves an xref to the anchor line in the same document' do
+      messages, = serve(did_open(uri, 'asciidoc', text),
+                        request(2, 'textDocument/definition',
+                                position_params(uri, 5, 8)))
+
+      expect(response(messages, 2)['result']).to eq(
+        'uri' => uri,
+        'range' => { 'start' => { 'line' => 2, 'character' => 2 },
+                     'end' => { 'line' => 2, 'character' => 7 } }
+      )
+    end
+
+    it 'resolves a section id the CoreModel generated for a heading' do
+      auto_text = "== B\n\nSee xref:_b[] and xref:target[Target].\n\n[[target]]\npara\n"
+      messages, = serve(did_open(uri, 'asciidoc', auto_text),
+                        request(2, 'textDocument/definition',
+                                position_params(uri, 2, 10)))
+
+      result = response(messages, 2)['result']
+      expect(result['uri']).to eq(uri)
+      expect(result['range']['start']['line']).to eq(0)
+    end
+
+    it 'resolves an xref macro to the anchor line' do
+      macro_text = "See xref:target[Target].\n\n[[target]]\npara\n"
+      messages, = serve(did_open(uri, 'asciidoc', macro_text),
+                        request(2, 'textDocument/definition',
+                                position_params(uri, 0, 7)))
+
+      result = response(messages, 2)['result']
+      expect(result['uri']).to eq(uri)
+      expect(result['range']['start']['line']).to eq(2)
+      expect(result['range']['start']['character']).to eq(2)
+    end
+
+    it 'resolves an xref into a file the document includes' do
+      Dir.mktmpdir do |dir|
+        main_path = File.join(dir, 'main.adoc')
+        part_path = File.join(dir, 'part.adoc')
+        File.write(part_path, "[[part-anchor]]\n== Part\n")
+        main_uri = file_uri(main_path)
+        main_text = "include::part.adoc[]\n\nSee <<part-anchor>>.\n"
+        messages, = serve(did_open(main_uri, 'asciidoc', main_text),
+                          request(2, 'textDocument/definition',
+                                  position_params(main_uri, 2, 8)))
+
+        result = response(messages, 2)['result']
+        expect(result['uri']).to eq(file_uri(part_path))
+        expect(result['range']['start']['line']).to eq(0)
+      end
+    end
+
+    it 'resolves a document-qualified xref in another open document' do
+      uri_a = 'file:///tmp/docs/a.adoc'
+      uri_b = 'file:///tmp/docs/b.adoc'
+      text_a = "See xref:b.adoc#sec-b[Section B].\n"
+      text_b = "[[sec-b]]\n== Section B\n"
+      messages, = serve(did_open(uri_a, 'asciidoc', text_a),
+                        did_open(uri_b, 'asciidoc', text_b),
+                        request(3, 'textDocument/definition',
+                                position_params(uri_a, 0, 14)))
+
+      result = response(messages, 3)['result']
+      expect(result['uri']).to eq(uri_b)
+      expect(result['range']['start']['line']).to eq(0)
+    end
+
+    it 'answers null when the target does not resolve' do
+      messages, = serve(did_open(uri, 'asciidoc', "See <<missing>>.\n"),
+                        request(2, 'textDocument/definition',
+                                position_params(uri, 0, 8)))
+
+      expect(response(messages, 2)['result']).to be_nil
+    end
+
+    it 'answers null for a document the server does not hold' do
+      messages, = serve(request(2, 'textDocument/definition',
+                                position_params('file:///tmp/none.adoc', 0, 0)))
+
+      expect(response(messages, 2)['result']).to be_nil
+    end
+  end
+
+  # ---- navigation: document links ----
+
+  describe 'textDocument/documentLink' do
+    let(:text) do
+      "include::part.adoc[]\n\nimage::img/diagram.png[Diagram]\n\n" \
+        "link:other.adoc[Other]\n\nlink:https://example.com[Web]\n"
+    end
+
+    it 'resolves includes, images and local links against the document directory' do
+      Dir.mktmpdir do |dir|
+        uri = file_uri(File.join(dir, 'main.adoc'))
+        messages, = serve(did_open(uri, 'asciidoc', text),
+                          request(2, 'textDocument/documentLink',
+                                  document_params(uri)))
+
+        links = response(messages, 2)['result']
+        expect(links.map { |link| link['target'] }).to eq(
+          [file_uri(File.join(dir, 'part.adoc')),
+           file_uri(File.join(dir, 'img', 'diagram.png')),
+           file_uri(File.join(dir, 'other.adoc'))]
+        )
+        expect(links.map { |link| link['range']['start']['line'] }).to eq([0, 2, 4])
+        expect(links.first['range']).to eq(
+          'start' => { 'line' => 0, 'character' => 0 },
+          'end' => { 'line' => 0, 'character' => 20 }
+        )
+      end
+    end
+
+    it 'returns an empty list for a document the server does not hold' do
+      messages, = serve(request(2, 'textDocument/documentLink',
+                                document_params('file:///tmp/none.adoc')))
+
+      expect(response(messages, 2)['result']).to eq([])
+    end
+  end
+
+  # ---- navigation: references and rename ----
+
+  describe 'textDocument/references, prepareRename and rename' do
+    let(:uri_a) { 'file:///tmp/docs/a.adoc' }
+    let(:uri_b) { 'file:///tmp/docs/b.adoc' }
+    let(:text_a) { "[[target]]\n== Target\n" }
+    let(:text_b) { "See xref:a.adoc#target[] and <<a.adoc#target>>.\n\nAlso <<target>>.\n" }
+
+    it 'lists the xrefs pointing at an anchor across the workspace' do
+      messages, = serve(did_open(uri_a, 'asciidoc', text_a),
+                        did_open(uri_b, 'asciidoc', text_b),
+                        request(3, 'textDocument/references',
+                                references_params(uri_a, 0, 3)))
+
+      locations = response(messages, 3)['result']
+      expect(locations.length).to eq(3)
+      expect(locations.map { |l| l['uri'] }).to all(eq(uri_b))
+      expect(locations.map { |l| l['range']['start']['line'] }).to eq([0, 0, 2])
+    end
+
+    it 'includes the declaration when the client asks for it' do
+      messages, = serve(did_open(uri_a, 'asciidoc', text_a),
+                        did_open(uri_b, 'asciidoc', text_b),
+                        request(3, 'textDocument/references',
+                                references_params(uri_a, 0, 3,
+                                                  include_declaration: true)))
+
+      locations = response(messages, 3)['result']
+      expect(locations.length).to eq(4)
+      declaration = locations.find { |l| l['uri'] == uri_a }
+      expect(declaration['range']).to eq(
+        'start' => { 'line' => 0, 'character' => 2 },
+        'end' => { 'line' => 0, 'character' => 8 }
+      )
+    end
+
+    it 'answers prepareRename with the anchor range and placeholder' do
+      messages, = serve(did_open(uri_a, 'asciidoc', text_a),
+                        request(2, 'textDocument/prepareRename',
+                                position_params(uri_a, 0, 3)))
+
+      expect(response(messages, 2)['result']).to eq(
+        'range' => { 'start' => { 'line' => 0, 'character' => 2 },
+                     'end' => { 'line' => 0, 'character' => 8 } },
+        'placeholder' => 'target'
+      )
+    end
+
+    it 'answers prepareRename from a reference with the target name range' do
+      messages, = serve(did_open(uri_a, 'asciidoc', text_a),
+                        did_open(uri_b, 'asciidoc', text_b),
+                        request(3, 'textDocument/prepareRename',
+                                position_params(uri_b, 0, 18)))
+
+      expect(response(messages, 3)['result']).to eq(
+        'range' => { 'start' => { 'line' => 0, 'character' => 16 },
+                     'end' => { 'line' => 0, 'character' => 22 } },
+        'placeholder' => 'target'
+      )
+    end
+
+    it 'renames the anchor and every xref to it across the workspace' do
+      messages, = serve(did_open(uri_a, 'asciidoc', text_a),
+                        did_open(uri_b, 'asciidoc', text_b),
+                        request(3, 'textDocument/rename',
+                                rename_params(uri_a, 0, 3, 'renamed')))
+
+      workspace_edit = response(messages, 3)['result']
+      changes = workspace_edit['documentChanges']
+      expect(changes.map { |change| change['textDocument']['uri'] })
+        .to contain_exactly(uri_a, uri_b)
+
+      edited = apply_workspace_edit(
+        { uri_a => text_a, uri_b => text_b }, workspace_edit
+      )
+      expect(edited[uri_a]).to eq("[[renamed]]\n== Target\n")
+      expect(edited[uri_b]).to eq(
+        "See xref:a.adoc#renamed[] and <<a.adoc#renamed>>.\n\nAlso <<renamed>>.\n"
+      )
+    end
+
+    it 'renames from a reference in another document' do
+      messages, = serve(did_open(uri_a, 'asciidoc', text_a),
+                        did_open(uri_b, 'asciidoc', text_b),
+                        request(3, 'textDocument/rename',
+                                rename_params(uri_b, 0, 18, 'renamed')))
+
+      workspace_edit = response(messages, 3)['result']
+      edited = apply_workspace_edit(
+        { uri_a => text_a, uri_b => text_b }, workspace_edit
+      )
+      expect(edited[uri_a]).to include('[[renamed]]')
+      expect(edited[uri_b]).to include('xref:a.adoc#renamed[]')
+    end
+
+    it 'answers null when the position names no anchor' do
+      messages, = serve(did_open(uri_a, 'asciidoc', "plain text\n"),
+                        request(2, 'textDocument/prepareRename',
+                                position_params(uri_a, 0, 1)),
+                        request(3, 'textDocument/rename',
+                                rename_params(uri_a, 0, 1, 'renamed')))
+
+      expect(response(messages, 2)['result']).to be_nil
+      expect(response(messages, 3)['result']).to be_nil
+    end
+  end
+
+  # ---- code actions ----
+
+  describe 'textDocument/codeAction' do
+    let(:uri) { 'file:///tmp/rough.md' }
+    let(:rough_text) { "#  Title\n\n\n\n\ntext   \n" }
+
+    it 'offers the formatter diff as a quick fix for an unformatted document' do
+      messages, = serve(did_open(uri, 'markdown', rough_text),
+                        request(2, 'textDocument/codeAction',
+                                code_action_params(uri)))
+
+      actions = response(messages, 2)['result']
+      action = actions.find { |candidate| candidate['title'].include?('Format') }
+      expect(action).not_to be_nil
+      expect(action['kind']).to eq('quickfix')
+
+      change = action['edit']['documentChanges'].first
+      expect(change['textDocument']['uri']).to eq(uri)
+      edit = change['edits'].first
+      expect(edit['newText'])
+        .to eq(Ceradoc::Formatter.format(rough_text, format: :markdown))
+      expect(edit['range']).to eq(
+        'start' => { 'line' => 0, 'character' => 0 },
+        'end' => { 'line' => 6, 'character' => 0 }
+      )
+    end
+
+    it 'offers no formatter action for a canonical document' do
+      messages, = serve(did_open(uri, 'markdown', "# Title\n\ntext\n"),
+                        request(2, 'textDocument/codeAction',
+                                code_action_params(uri)))
+
+      expect(response(messages, 2)['result']).to eq([])
+    end
+
+    it 'returns an empty list for a document the server does not hold' do
+      messages, = serve(request(2, 'textDocument/codeAction',
+                                code_action_params('file:///tmp/none.md')))
+
+      expect(response(messages, 2)['result']).to eq([])
+    end
+  end
+
   # ---- error handling ----
 
   describe 'malformed input' do
     it 'answers an unknown method with -32601 Method not found' do
-      messages, = serve(request(5, 'textDocument/definition', {}))
+      messages, = serve(request(5, 'textDocument/unknownMethod', {}))
 
       expect(response(messages, 5)).to eq(
         'jsonrpc' => '2.0', 'id' => 5,
         'error' => { 'code' => -32_601,
-                     'message' => 'Method not found: textDocument/definition' }
+                     'message' => 'Method not found: textDocument/unknownMethod' }
       )
     end
 

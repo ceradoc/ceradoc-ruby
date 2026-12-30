@@ -31,6 +31,31 @@ module Ceradoc
       autoload :DidOpenParams, "#{__dir__}/protocol/did_open_params"
       autoload :DidChangeParams, "#{__dir__}/protocol/did_change_params"
       autoload :TextDocumentParams, "#{__dir__}/protocol/text_document_params"
+      autoload :TextDocumentPositionParams,
+               "#{__dir__}/protocol/text_document_position_params"
+      autoload :Location, "#{__dir__}/protocol/location"
+      autoload :LocationResponse, "#{__dir__}/protocol/location_response"
+      autoload :LocationsResponse, "#{__dir__}/protocol/locations_response"
+      autoload :DocumentLink, "#{__dir__}/protocol/document_link"
+      autoload :DocumentLinksResponse,
+               "#{__dir__}/protocol/document_links_response"
+      autoload :ReferenceContext, "#{__dir__}/protocol/reference_context"
+      autoload :ReferencesParams, "#{__dir__}/protocol/references_params"
+      autoload :PrepareRenameResult, "#{__dir__}/protocol/prepare_rename_result"
+      autoload :PrepareRenameResponse,
+               "#{__dir__}/protocol/prepare_rename_response"
+      autoload :RenameParams, "#{__dir__}/protocol/rename_params"
+      autoload :RenameOptions, "#{__dir__}/protocol/rename_options"
+      autoload :RenameResponse, "#{__dir__}/protocol/rename_response"
+      autoload :OptionalVersionedTextDocumentIdentifier,
+               "#{__dir__}/protocol/optional_versioned_text_document_identifier"
+      autoload :TextDocumentEdit, "#{__dir__}/protocol/text_document_edit"
+      autoload :WorkspaceEdit, "#{__dir__}/protocol/workspace_edit"
+      autoload :CodeActionContext, "#{__dir__}/protocol/code_action_context"
+      autoload :CodeActionParams, "#{__dir__}/protocol/code_action_params"
+      autoload :CodeAction, "#{__dir__}/protocol/code_action"
+      autoload :CodeActionsResponse,
+               "#{__dir__}/protocol/code_actions_response"
     end
   end
 end

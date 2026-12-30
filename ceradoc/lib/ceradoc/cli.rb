@@ -15,6 +15,8 @@ module Ceradoc
       true
     end
 
+    include Ceradoc::Cache::CLI
+
     desc 'convert FILE', 'Convert a document (or a --batch of documents) from one format to another'
     option :to, aliases: '-t', desc: 'Target format (adoc, html, md)', type: :string
     option :output, aliases: '-o', desc: 'Output file path (default: stdout)', type: :string
@@ -51,6 +53,7 @@ module Ceradoc
     option :require_lossless, desc: 'Exit 1 when the conversion dropped or downgraded anything (#708)',
                               type: :boolean, default: false
     def convert(file = nil)
+      validate_cache_options!
       if options[:batch]
         if options[:report] || options[:require_lossless]
           error 'Error: --report and --require-lossless apply to a single-file conversion, not --batch.'
@@ -80,18 +83,10 @@ module Ceradoc
       verbose_log "Converting #{file} (#{source_format}) to #{target_format}"
 
       reporting = options[:report] || options[:require_lossless]
-      if !reporting && (fast = native_convert_result(file, source_format, target_format))
-        write_output(fast, options[:output])
-        return
-      end
-
-      doc = Ceradoc.parse_file(file, format: source_format)
-      doc = resolve_includes!(doc, file) if options[:resolve_includes]
-
-      opts = build_convert_options
-      result = Ceradoc.serialize(doc, to: target_format, **opts)
+      doc, result = convert_cached(file, source_format, target_format, reporting)
       write_output(result, options[:output])
       report_fidelity(doc, result, source_format, target_format) if reporting
+      report_cache_stats
     rescue Ceradoc::Error => e
       error "Error: #{e.message}"
       exit 1
@@ -678,9 +673,10 @@ module Ceradoc
       batch = Ceradoc::Batch.new(workers: options[:workers])
       verbose_log "Converting #{inputs.size} documents (#{from || 'auto'} -> #{to}) with up to #{batch.workers} workers"
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      results = batch.convert_all(inputs, from: from, to: to)
+      results = convert_batch_cached(batch, inputs, from: from, to: to)
       write_batch_outputs(results, outputs, to) if options[:output_dir]
       report_batch(results, batch, to, Process.clock_gettime(Process::CLOCK_MONOTONIC) - started)
+      report_cache_stats
 
       exit 1 if results.any? { |result| !result.ok? }
     end
@@ -744,3 +740,8 @@ Ceradoc::CLI.prepend(Ceradoc::Refs::CliForwarder)
 # class body is at its Metrics/ClassLength budget.
 Ceradoc::CLI.register Ceradoc::Fingerprint::Command, 'hash', 'hash FILE...',
                       'Semantic document fingerprint: format-independent content identity (#767)'
+
+# `ceradoc serve` is a registered Thor::Group like `ceradoc lsp` and
+# `ceradoc watch` (#765): the HTTP conversion API service.
+Ceradoc::CLI.register Ceradoc::Http::Command, 'serve', 'serve [OPTIONS]',
+                      'Run the HTTP conversion API (OpenAPI 3.1 at /openapi.json) (#765)'
