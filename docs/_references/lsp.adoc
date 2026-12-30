@@ -49,7 +49,7 @@ the session without one.
   section (kind 3, Namespace), named by its title, ranging from the heading's
   source line to the next section at the same or a shallower level, with the
   subsections nested under it.
-`textDocument/definition`:: The target of the `<<anchor>>` or `xref:target[]`
+`textDocument/definition`:: The target of the +<<anchor>>+ or `xref:target[]`
   under the cursor — the anchor's document and line, whether it is in the
   same document, an included file, or another document in the workspace. An
   anchor definition under the cursor answers with itself, and a local
@@ -62,7 +62,7 @@ the session without one.
   anchor definition itself.
 `textDocument/prepareRename` / `textDocument/rename`:: Rename an anchor and
   update every xref to it across the workspace (the anchor definition and
-  each `<<target>>`, `xref:target[]` or `target#anchor` fragment) as a
+  each +<<target>>+, `xref:target[]` or `target#anchor` fragment) as a
   `WorkspaceEdit` carried in typed `documentChanges`.
 `textDocument/codeAction`:: Quick fixes with a mechanical edit: the
   formatter diff as a whole-document action when the document is not
