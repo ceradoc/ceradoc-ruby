@@ -9,10 +9,12 @@ module Ceradoc
       class Section < Base
         def build(node)
           attrs = node.attrs
+          title = attrs&.title
           CoreModel::SectionElement.new(
-            title: attrs&.title,
+            title: title,
             level: attrs&.level,
             id: attrs&.id,
+            title_children: title_children_for(title),
             children: build_content(node)
           )
         end
