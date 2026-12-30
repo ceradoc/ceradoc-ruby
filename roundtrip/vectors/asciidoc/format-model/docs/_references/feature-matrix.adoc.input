@@ -168,14 +168,18 @@ repeatable and runs in any Ractor.
 
 Selagraph is a syntax, Ceradoc is the processor for multiple syntaxes, and
 Metanorma is the publishing document, model and graph toolchain. A *document
-profile* — the Metanorma flavour document scheme that determines what a
-document can or cannot contain, such as the `iso-standard` clauses, figures,
-tables and bibliographic items of a Metanorma ISO document — belongs to the
-Selagraph/Ceradoc layer (authored as a Selagraph module, or declared by the
-`type:` lines of a typed document) and is consumed within Metanorma. A
-document profile is not LutaML LML: LML is the model-schema language the
-engine's `lml_import` lane compiles, and no LutaML parser reads Selagraph
-profile syntax. The Selagraph language engine is
+profile* is the Metanorma flavour document scheme — the labels that say what
+a node means for downstream processing — assigned at the Ceradoc layer
+whatever syntax the document arrived in: an AsciiDoc section heading
+`Bibliography` (or the `[bibliography]` style) labels the section
+`bibliography`, a `NOTE:` admonition labels the block `note`, an example
+block labels it `example`, and a Selagraph typed section carries the same
+kind of label (`type: iso-standard.section.scope`). Downstream processing
+(Metanorma) consumes the labels from the CoreModel instead of re-reading the
+source syntax; the cross-syntax label layer itself is tracked in
+ceradoc-ruby#783. A document profile is not LutaML LML: LML is the
+model-schema language the engine's `lml_import` lane compiles, and no LutaML
+parser reads Selagraph profile syntax. The Selagraph language engine is
 https://github.com/selagraph/selagraph-rs[`selagraph-rs`]; Ceradoc's
 Selagraph spoke carries a document between its Selagraph syntax and the
 canonical CoreModel.
