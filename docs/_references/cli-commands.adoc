@@ -781,6 +781,55 @@ ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --once --lint --fail
 
 ---
 
+=== serve
+
+Run the HTTP conversion API: an HTTP/1.1 JSON service over Ruby's `socket`
+standard library (`TCPServer`, no extra gem) that exposes the same library
+operations as the CLI and the MCP server. See
+link:/ceradoc/references/http-api/[HTTP API] for the endpoints, request and
+response shapes, and the OpenAPI 3.1 description.
+
+.Syntax
+----
+ceradoc serve [--host 127.0.0.1] [--port 9292] [--token TOKEN]
+----
+
+.Options
+[horizontal]
+`--host ADDR`:: Bind address (default: `127.0.0.1`, loopback only)
+`--port PORT`:: TCP port to listen on (default: `9292`; `0` lets the kernel choose)
+`--token TOKEN`:: Require `Authorization: Bearer TOKEN` on every request (compared in constant time)
+
+The service answers `GET /formats`, `GET /version`, `GET /openapi.json` and
+`POST /convert`, `/parse`, `/lint`, `/fmt`, `/validate`, `/query`, `/diff`
+and `/fidelity`. Errors are JSON `{error: {code, message}}` with the proper
+status: `400` invalid request, `401` missing or wrong token, `422` conversion
+refused. Request bodies are limited to 10 MiB.
+
+.Examples
+----
+# Serve locally on the default 127.0.0.1:9292
+ceradoc serve
+
+# Require a bearer token
+ceradoc serve --port 8080 --token secret
+
+# Convert a document over HTTP
+curl -sS -X POST http://127.0.0.1:9292/convert \
+  -H 'Content-Type: application/json' \
+  -d '{"input":"= Title\n\nHello *world*.\n","from":"asciidoc","to":"markdown"}'
+
+# Fetch the OpenAPI 3.1 description
+curl -sS http://127.0.0.1:9292/openapi.json
+----
+
+.Exit Codes
+[horizontal]
+`0`:: Success, or Ctrl-C (SIGINT)
+`1`:: The server could not bind (for example the port is in use) or an error
+
+---
+
 === Bash Completion
 
 Add to `~/.bashrc`:

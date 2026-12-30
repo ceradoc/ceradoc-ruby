@@ -740,3 +740,8 @@ Ceradoc::CLI.prepend(Ceradoc::Refs::CliForwarder)
 # class body is at its Metrics/ClassLength budget.
 Ceradoc::CLI.register Ceradoc::Fingerprint::Command, 'hash', 'hash FILE...',
                       'Semantic document fingerprint: format-independent content identity (#767)'
+
+# `ceradoc serve` is a registered Thor::Group like `ceradoc lsp` and
+# `ceradoc watch` (#765): the HTTP conversion API service.
+Ceradoc::CLI.register Ceradoc::Http::Command, 'serve', 'serve [OPTIONS]',
+                      'Run the HTTP conversion API (OpenAPI 3.1 at /openapi.json) (#765)'
