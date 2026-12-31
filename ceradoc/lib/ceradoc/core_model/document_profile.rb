@@ -49,18 +49,20 @@ module Ceradoc
       }.freeze
 
       # Conventional section headings and the label they state.
-      HEADING_LABELS = [
-        [/\Aforeword\b/i, 'foreword'],
-        [/\Aintroduction\b/i, 'introduction'],
-        [/\Ascope\b/i, 'scope'],
-        [/\Anormative references\b/i, 'normref'],
-        [/\Aterms and definitions\b/i, 'terms'],
-        [/\Aterms & definitions\b/i, 'terms'],
-        [/\Aterms\z/i, 'terms'],
-        [/\Abibliography\b/i, 'bibliography'],
-        [/\Aannex\b/i, 'annex'],
-        [/\Aappendix\b/i, 'annex']
-      ].freeze
+      HEADING_LABELS = Ractor.make_shareable(
+        [
+          [/\Aforeword\b/i, 'foreword'],
+          [/\Aintroduction\b/i, 'introduction'],
+          [/\Ascope\b/i, 'scope'],
+          [/\Anormative references\b/i, 'normref'],
+          [/\Aterms and definitions\b/i, 'terms'],
+          [/\Aterms & definitions\b/i, 'terms'],
+          [/\Aterms\z/i, 'terms'],
+          [/\Abibliography\b/i, 'bibliography'],
+          [/\Aannex\b/i, 'annex'],
+          [/\Aappendix\b/i, 'annex']
+        ].freeze
+      )
 
       ADMONITION_TYPES = %w[note tip warning important caution].freeze
 
