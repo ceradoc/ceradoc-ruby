@@ -71,6 +71,11 @@ Metrics/ModuleLength:
 Metrics/PerceivedComplexity:
   Max: 28
 
+# Offense count: 1
+Naming/FileName:
+  Exclude:
+    - 'ceradoc-adoc/lib/ceradoc-adoc.rb'
+
 # Offense count: 41
 RSpec/MultipleDescribes:
   Enabled: false
