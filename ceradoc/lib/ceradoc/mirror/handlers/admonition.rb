@@ -18,7 +18,8 @@ module Ceradoc
               admonition_type: element.annotation_type,
               title: element.title,
               label: element.annotation_label,
-              id: element.id
+              id: element.id,
+              document_profile: element.document_profile
             ),
             content: content
           )

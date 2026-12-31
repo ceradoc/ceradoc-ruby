@@ -210,6 +210,26 @@ RSpec.describe 'AsciiDoc CoreModel parser gaps (#756)' do
       expect(note.children.map(&:class))
         .to eq([Ceradoc::CoreModel::ParagraphBlock, Ceradoc::CoreModel::ListBlock])
     end
+
+    it 'stops a paragraph run at a nested block boundary inside the block' do
+      core = parse(<<~ADOC)
+        = T
+
+        [NOTE]
+        ====
+        paragraph
+        [example]
+        ====
+        nested example
+        ====
+        ====
+      ADOC
+      note = core.children.find { |c| c.is_a?(Ceradoc::CoreModel::AnnotationBlock) }
+      expect(note.children.map(&:class))
+        .to eq([Ceradoc::CoreModel::ParagraphBlock, Ceradoc::CoreModel::ExampleBlock])
+      expect(note.children.first.content).to eq('paragraph')
+      expect(note.children.last.content).to eq('nested example')
+    end
   end
 
   describe '7. page break' do

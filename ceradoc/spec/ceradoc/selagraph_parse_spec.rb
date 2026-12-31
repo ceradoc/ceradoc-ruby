@@ -478,18 +478,17 @@ RSpec.describe Ceradoc::Selagraph do
       it 'parses the whole of rice.sel without dropping constructs' do
         doc = described_class.parse(rice)
         classes = model_classes(doc).uniq
-        expect(classes).to include(Ceradoc::Selagraph::Model::ReviewAnnotation,
+        expect(classes).to include(Ceradoc::Selagraph::Model::TypedBlock,
+                                   Ceradoc::Selagraph::Model::TypedNode,
                                    Ceradoc::Selagraph::Model::MetadataBlock,
                                    Ceradoc::Selagraph::Model::ModuleConfig,
                                    Ceradoc::Selagraph::Model::ModuleImport,
-                                   Ceradoc::Selagraph::Model::Term,
                                    Ceradoc::Selagraph::Model::Interpolation,
-                                   Ceradoc::Selagraph::Model::Insertion,
-                                   Ceradoc::Selagraph::Model::CrossReference,
-                                   Ceradoc::Selagraph::Model::Bibliography,
-                                   Ceradoc::Selagraph::Model::Table,
-                                   Ceradoc::Selagraph::Model::Admonition,
-                                   Ceradoc::Selagraph::Model::DelimitedBlock)
+                                   Ceradoc::Selagraph::Model::Section,
+                                   Ceradoc::Selagraph::Model::Paragraph,
+                                   Ceradoc::Selagraph::Model::List,
+                                   Ceradoc::Selagraph::Model::AssertStatement,
+                                   Ceradoc::Selagraph::Model::CommentLine)
       end
 
       it 'finds every typed section the corpus declares' do
@@ -500,8 +499,8 @@ RSpec.describe Ceradoc::Selagraph do
           'iso-standard.section.introduction' => 1,
           'iso-standard.section.scope' => 1,
           'iso-standard.section.normref' => 1,
-          'iso-standard.section.terms_and_defs' => 1,
-          'iso-standard.section.clause' => 33,
+          'iso-standard.section.terms' => 1,
+          'iso-standard.section.clause' => 51,
           'iso-standard.section.annex' => 5,
           'iso-standard.section.bibliography' => 1
         )

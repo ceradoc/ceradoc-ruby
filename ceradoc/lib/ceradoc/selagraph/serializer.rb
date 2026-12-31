@@ -47,6 +47,9 @@ module Ceradoc
       end
 
       def serialize_node(node)
+        simple = serialize_simple_node(node)
+        return attach_header(node, simple) unless simple.nil?
+
         body =
           case node
           when Model::Section then serialize_section(node)
@@ -54,30 +57,21 @@ module Ceradoc
           when Model::Term then serialize_term(node)
           when Model::ReviewAnnotation then serialize_review(node)
           when Model::Admonition then serialize_admonition(node)
-          when Model::CommentLine then "//#{node.text}"
-          when Model::CommentBlock
-            "////\n#{node.text}\n////"
-          when Model::Image then "image::#{node.target}[#{node.attributes}]"
           when Model::Table then serialize_table(node)
           when Model::List then serialize_list(node)
           when Model::Bibliography then serialize_bibliography(node)
           when Model::Definition then serialize_definition(node)
           when Model::DelimitedBlock then serialize_delimited(node)
-          when Model::Insertion then "<#{node.target}>"
-          when Model::Interpolation then "{ #{node.path} }"
           when Model::ModuleImport then serialize_module_import(node)
           when Model::Preamble then "`#{node.directive}"
           when *INTERPRETIVE_NODES then serialize_interpretive(node)
-          when Model::Shebang then "#!#{node.text}"
-          when Model::Assignment then "#{node.name} = #{node.expression}"
           when Model::Attribute then serialize_attribute(node)
-          when Model::DocumentAttribute
-            node.value ? ":#{node.key}: #{node.value}" : ":#{node.key}:"
           when Model::MetadataBlock
             # `meta { … }` is the document-level block; a namespaced one is
             # spelled `<namespace>.meta { … }`.
             serialize_brace_block(node, [node.namespace, 'meta'].compact.join('.'))
           when Model::ModuleConfig then serialize_brace_block(node, node.module_name)
+          when Model::TypedBlock then serialize_typed_block(node)
           when Model::MethodCall then serialize_method_call(node)
           else
             # Inline nodes share this entry point; serialize_inline raises
@@ -86,6 +80,21 @@ module Ceradoc
           end
 
         attach_header(node, body)
+      end
+
+      def serialize_simple_node(node)
+        case node
+        when Model::CommentLine then "//#{node.text}"
+        when Model::CommentBlock
+          "////\n#{node.text}\n////"
+        when Model::Image then "image::#{node.target}[#{node.attributes}]"
+        when Model::Insertion then "<#{node.target}>"
+        when Model::Interpolation then "{ #{node.path} }"
+        when Model::Shebang then "#!#{node.text}"
+        when Model::Assignment then "#{node.name} = #{node.expression}"
+        when Model::DocumentAttribute
+          node.value ? ":#{node.key}: #{node.value}" : ":#{node.key}:"
+        end
       end
 
       def serialize_interpretive(node)
@@ -183,6 +192,7 @@ module Ceradoc
         when Model::Superscript then wrap(node, '^')
         when Model::Subscript then wrap(node, '~')
         when Model::Link then node.target.to_s
+        when Model::TypedNode then serialize_typed_node(node)
         else
           raise ArgumentError, "Unknown Selagraph inline: #{node.class}"
         end
@@ -319,13 +329,46 @@ module Ceradoc
         Array(entries).map do |entry|
           pad = ' ' * indent
           if Array(entry.entries).any?
-            "#{pad}#{entry.key} {\n#{serialize_entries(entry.entries, indent + 2)}#{pad}}\n"
+            opener = entry.map_value ? "#{entry.key}: {" : "#{entry.key} {"
+            "#{pad}#{opener}\n#{serialize_entries(entry.entries, indent + 2)}#{pad}}\n"
+          elsif entry.map_value
+            "#{pad}#{entry.key}: {\n#{pad}}\n"
           elsif entry.value.nil? || entry.value.to_s.empty?
             "#{pad}#{entry.key}:\n"
           else
             "#{pad}#{entry.key}: #{entry.value}\n"
           end
         end.join
+      end
+
+      # Edition 5 typed brace block (`{ type: … }`; ceradoc-ruby#781). The
+      # type line leads, the remaining entries follow at the block's own
+      # indentation, then the body run verbatim (nested typed blocks and
+      # blank lines in source order).
+      def serialize_typed_block(block)
+        out = +"{\n"
+        out << "type: #{block.type_name}\n" if block.type_name
+        out << serialize_entries(block.entries, 0)
+        Array(block.body).each do |item|
+          if item.is_a?(Model::TypedBlock)
+            out << serialize_typed_block(item)
+          elsif item.is_a?(Model::Text)
+            out << item.text.to_s << "\n"
+          else
+            out << serialize_node(item).chomp << "\n"
+          end
+        end
+        out << "}\n"
+        out
+      end
+
+      # Edition 5 typed brace inline node (`{ type: … | … }`).
+      def serialize_typed_node(node)
+        head = "type: #{node.type_name}"
+        Array(node.fields).each { |field| head << ", #{field.name}: #{field.value}" }
+        body = node.content.to_s
+        body = serialize_inlines(node.inlines) if body.empty?
+        body.empty? ? "{ #{head} | }" : "{ #{head} | #{body} }"
       end
 
       def serialize_method_call(call)

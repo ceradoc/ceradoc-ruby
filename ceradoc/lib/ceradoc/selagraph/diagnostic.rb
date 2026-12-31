@@ -10,7 +10,8 @@ module Ceradoc
     class Diagnostic
       CODES = %i[unresolved_path unknown_function unknown_type unknown_module
                  import_failed duplicate_import
-                 expression_error rule_depth_exceeded schema_violation].freeze
+                 expression_error rule_depth_exceeded schema_violation
+                 materialization_failed].freeze
 
       attr_reader :code, :message, :path
 

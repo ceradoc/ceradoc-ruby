@@ -43,6 +43,13 @@ module Ceradoc
       #   @return [String, nil] title of the element
       attribute :title, :string
 
+      # Syntax-neutral document-profile label (ceradoc-ruby#783): what the
+      # node means for downstream processing (bibliography, note, example,
+      # scope, terms, clause, annex, …), assigned after the parse → CoreModel
+      # transform by {DocumentProfile.assign!}. nil when the node has no
+      # document-profile meaning.
+      attribute :document_profile, :string
+
       # 1-indexed source line where this element begins, when known.
       # Populated by format transformers (e.g., AsciiDoc's SourceLineExtractor)
       # so consumers can map AST nodes back to the source text. nil for
@@ -251,7 +258,7 @@ module Ceradoc
       #
       # @return [Array<Symbol>] list of attribute names to compare
       def comparable_attributes
-        %i[id title]
+        %i[id title document_profile]
       end
 
       # Compare a single attribute between this model and another

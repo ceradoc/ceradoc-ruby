@@ -141,12 +141,18 @@ RSpec.describe Ceradoc::Selagraph::Serializer do
     end
 
     it 'writes a hard-break cell as re-parseable cell text, not an inspection' do
-      serialized = described_class.serialize(Ceradoc::Selagraph.parse(rice))
+      source = <<~SEL
+        |===
+        .2+|Defect 4+^| Maximum permissible mass fraction of defects in husked rice +
+        stem:[w_max]
+        | in husked rice | in milled rice
+        |===
+      SEL
+      serialized = described_class.serialize(Ceradoc::Selagraph.parse(source))
 
       expect(serialized)
         .to include(".2+| Defect 4+^| Maximum permissible mass fraction of defects in husked rice +\nstem:[w_max]")
-      expect(serialized).not_to match(/\{text:/)
-      expect(serialized).not_to match(/@\d+/)
+      expect(described_class.serialize(Ceradoc::Selagraph.parse(rice))).not_to match(/(\{text:|@\d+)/)
     end
   end
 
@@ -196,37 +202,34 @@ RSpec.describe Ceradoc::Selagraph::Serializer do
       source = File.read(File.join(fixture_dir, 'rice.sel'))
       out = hub_round_trip(source)
 
-      expect(out.scan('iso-standard.meta').size).to eq(5)
       expect(out).to include('use iso-standard')
-      expect(out).to include('use stem')
-      expect(out).to include('review(')
-      expect(out).to include('name: ISO')
+      expect(out).to include('use glossarist')
+      expect(out).to include('type: iso-standard.document')
       expect(out).to include('type: iso-standard.section.scope')
       expect(out).to include('type: iso-standard.section.normref')
-      expect(out).to include('type: iso-standard.section.terms_and_defs')
-      expect(out).to include('iso-standard.term')
-      expect(out).to include('iso-standard.normref.boilerplate(only: below)')
-      expect(out).to include('bibgroup.new(:normative)')
-      expect(out).to include('{ iso-standard.meta.identifier.docnumber }')
-      expect(out).to include('{ this.iso-standard.meta.shortref.skip(:edition) }')
-      expect(out).to include('<iso-standard.foreword.boilerplate>')
-      expect(out).to include('<<paddy>>')
-      expect(out).to include('<hdk>')
-      expect(out).to include('stem:[t_90]')
-      expect(out).to include('footnoteref:[defectsmass]')
-      expect(out).to include('[smallcap]#Standard No I.C.C 167#')
-      expect(out).to include('|===')
-      expect(out).to include('image::rice_images/rice_image1.png[]')
-      expect(out).to include('* [[[iso7301,ISO 7301:2011]]]')
-      expect(out).to include('`preamble')
-      expect(out).to include('this.secnum = nil')
-
-      # Paragraphs reflow (the source is hard-wrapped), so the invariant is
-      # the structure, not the line count: every heading survives. The three
-      # extra headings are the corpus's three constructor-form terms
-      # (`iso-standard.term(...)`), which are written back in the equivalent
-      # `~~~` field form — both spellings denote the same term.
-      expect(out.scan(/^~+ /).size).to eq(source.scan(/^~+ /).size + 3)
+      expect(out).to include('type: iso-standard.section.terms')
+      expect(out).to include('type: iso-standard.section.annex')
+      expect(out).to include('type: relaton.bibliographic-item')
+      expect(out).to include('type: glossarist.concept')
+      expect(out).to include('type: admonition')
+      expect(out).to include('type: table')
+      expect(out).to include('type: figure')
+      expect(out).to include('type: definition')
+      expect(out).to include('type: math.formula')
+      expect(out).to include('type: quote')
+      expect(out).to include('type: code')
+      expect(out).to include('type: annotation.change')
+      expect(out).to include('type: address')
+      expect(out).to include('{ type: footnote | ')
+      expect(out).to include('{ type: footnote, reuse: defectsmass | }')
+      expect(out).to include('{ type: math.formula, surface: asciimath | ')
+      expect(out).to include('{ iso-standard.foreword.boilerplate }')
+      expect(out).to include('{ xref(#AnnexA) }')
+      expect(out).to include('docnumber: 17301')
+      expect(out).to include('rice_images/rice_image1.png')
+      expect(out).to include('definition: is the repeatability limit.')
+      expect(out).to include('puts "Hello, world."')
+      expect(out.scan(/^~+ /).size).to eq(source.scan(/^~+ /).size)
     end
 
     it 'round-trips sample.sel' do

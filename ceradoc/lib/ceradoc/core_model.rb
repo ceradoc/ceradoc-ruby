@@ -54,6 +54,11 @@ module Ceradoc
     autoload :Image, "#{__dir__}/core_model/image"
     autoload :Term, "#{__dir__}/core_model/term"
     autoload :ElementAttribute, "#{__dir__}/core_model/element_attribute"
+    # Typed blocks and typed inline nodes of a model fill-in document.
+    autoload :TypedEntry, "#{__dir__}/core_model/typed_block"
+    autoload :TypedLine, "#{__dir__}/core_model/typed_block"
+    autoload :TypedBlock, "#{__dir__}/core_model/typed_block"
+    autoload :TypedInline, "#{__dir__}/core_model/typed_block"
     autoload :ReferenceArg, "#{__dir__}/core_model/reference_arg"
     autoload :Metadata, "#{__dir__}/core_model/metadata"
     autoload :MetadataEntry, "#{__dir__}/core_model/metadata"
@@ -62,6 +67,8 @@ module Ceradoc
     # (see core_model/base_attributes.rb).
     autoload :BaseAttributes, "#{__dir__}/core_model/base_attributes"
     const_get(:BaseAttributes)
+    # Syntax-neutral document-profile labels (ceradoc-ruby#783).
+    autoload :DocumentProfile, "#{__dir__}/core_model/document_profile"
     autoload :FrontmatterBlock, "#{__dir__}/core_model/frontmatter"
     autoload :Footnote, "#{__dir__}/core_model/footnote"
     autoload :FootnoteReference, "#{__dir__}/core_model/footnote"

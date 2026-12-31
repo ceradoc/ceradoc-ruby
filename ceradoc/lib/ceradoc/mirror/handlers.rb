@@ -34,6 +34,7 @@ module Ceradoc
       autoload :Footnote, "#{__dir__}/handlers/footnote"
       autoload :Toc, "#{__dir__}/handlers/toc"
       autoload :Frontmatter, "#{__dir__}/handlers/frontmatter"
+      autoload :TypedBlock, "#{__dir__}/handlers/typed_block"
       autoload :GenericBlock, "#{__dir__}/handlers/generic_block"
       autoload :Include, "#{__dir__}/handlers/include"
     end

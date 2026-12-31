@@ -139,11 +139,13 @@ module Ceradoc
           attribute :title, :string
           attribute :id, :string
           attribute :level, :integer
+          attribute :document_profile, :string
 
           key_value do
             map 'title', to: :title
             map 'id', to: :id
             map 'level', to: :level
+            map 'document_profile', to: :document_profile
           end
         end
 
@@ -319,10 +321,12 @@ module Ceradoc
         class Attrs < Lutaml::Model::Serializable
           attribute :title, :string
           attribute :id, :string
+          attribute :document_profile, :string
 
           key_value do
             map 'title', to: :title
             map 'id', to: :id
+            map 'document_profile', to: :document_profile
           end
         end
 
@@ -476,12 +480,14 @@ module Ceradoc
           attribute :title, :string
           attribute :label, :string
           attribute :id, :string
+          attribute :document_profile, :string
 
           key_value do
             map 'type', to: :admonition_type # RENAME: Ruby ≠ wire
             map 'title', to: :title
             map 'label', to: :label
             map 'id', to: :id
+            map 'document_profile', to: :document_profile
           end
         end
 
@@ -969,11 +975,13 @@ module Ceradoc
           attribute :semantic_type, :string
           attribute :title, :string
           attribute :id, :string
+          attribute :document_profile, :string
 
           key_value do
             map 'semantic_type', to: :semantic_type
             map 'title', to: :title
             map 'id', to: :id
+            map 'document_profile', to: :document_profile
           end
         end
 

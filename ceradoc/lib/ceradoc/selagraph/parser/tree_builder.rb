@@ -48,6 +48,7 @@ module Ceradoc
           when :heading, :document_title then open_section(body, kind == :document_title)
           when :attribute then add_attribute(body)
           when :typed_block then add_typed_block(body)
+          when :typed_brace_block then add_typed_brace_block(body)
           else
             @attribute_target = nil
             add_block(build_block(kind, body))
@@ -176,6 +177,50 @@ module Ceradoc
           end
         end
 
+        # Edition 5 typed brace block (`{ type: … }`; ceradoc-ruby#781).
+        # The one-line spelling carries only a head; the block spelling
+        # carries its entries and its ordered body run.
+        def add_typed_brace_block(body)
+          @attribute_target = nil
+          add_block(build_typed_brace_block(body))
+        end
+
+        def build_typed_brace_block(body)
+          return build_one_line_typed_block(body[:head]) if body.key?(:head)
+
+          entries = build_config_tree(Array(body[:entries]))
+          type_entry = entries.find { |entry| entry.key == 'type' }
+          rest = entries.reject { |entry| entry.equal?(type_entry) }
+          Model::TypedBlock.new(
+            type_name: type_entry&.value,
+            entries: rest,
+            body: build_typed_body(Array(body[:body]))
+          )
+        end
+
+        def build_one_line_typed_block(head)
+          type_name, fields = TypedHead.parse(text(head))
+          entries = fields.map do |field|
+            Model::ConfigEntry.new(key: field.name, value: field.value)
+          end
+          Model::TypedBlock.new(type_name: type_name, entries: entries, body: [])
+        end
+
+        # The body run: a raw line is a {Model::Text} (blank lines included,
+        # so the authored separation after the fields survives), a nested
+        # typed block is built recursively.
+        def build_typed_body(items)
+          Array(items).filter_map do |node|
+            next nil unless node.is_a?(Hash)
+
+            if node.key?(:typed_brace_block)
+              build_typed_brace_block(node[:typed_brace_block])
+            elsif node.key?(:text)
+              Model::Text.new(text: text(node[:text]))
+            end
+          end
+        end
+
         # ---- interpretive layer ----
 
         # `module iso-standard { type …; meta …; fn … }` — the vocabulary a
@@ -292,8 +337,12 @@ module Ceradoc
             next if raw.nil?
 
             depth = indent_width(raw)
-            entry = Model::ConfigEntry.new(key: text_of(raw, :key), value: text_of(raw, :value),
-                                           entries: build_config_tree(Array(raw[:entries])))
+            entry = Model::ConfigEntry.new(
+              key: text_of(raw, :key)&.strip,
+              value: text_of(raw, :value)&.strip,
+              map_value: raw.key?(:map_open) || nil,
+              entries: build_config_tree(Array(raw[:entries]))
+            )
             stack.pop while stack.last[0] >= depth
             parent = stack.last[1]
             if parent

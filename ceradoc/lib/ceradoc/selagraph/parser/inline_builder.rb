@@ -45,11 +45,26 @@ module Ceradoc
           when :entity then Model::Entity.new(name: slice_of(@body, :name))
           when :escape then Model::Escape.new(text: slice_of(@body, :text))
           when :hard_line_break then Model::Text.new(text: "\n")
+          when :typed_inline then build_typed_inline(@body)
           else build_nested
           end
         end
 
         private
+
+        # `{ type: math.formula, surface: asciimath | w_max }` — an edition 5
+        # typed brace node. The head carries the type and its slots, the run
+        # after the bar is content (parsed for nested markup and typed nodes).
+        def build_typed_inline(body)
+          type_name, fields = TypedHead.parse(slice_of(body, :head).to_s)
+          content = slice_of(body, :content).to_s.strip
+          Model::TypedNode.new(
+            type_name: type_name,
+            fields: fields,
+            content: content,
+            inlines: content.empty? ? [] : @parser.parse_inlines(content)
+          )
+        end
 
         def build_nested
           klass = NESTED[@kind]

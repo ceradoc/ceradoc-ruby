@@ -123,6 +123,18 @@ module Ceradoc
         attribute :target, :string
         attribute :children, Base, collection: true, polymorphic_class: true
       end
+
+      # Edition 5 typed brace inline node (`ceradoc-ruby#781`):
+      # `{ type: math.formula, surface: asciimath | w_max }`. +type_name+ is
+      # the class name, +fields+ the head's `key: value` slots in order,
+      # +content+ the raw run between the bar and the closing brace, and
+      # +inlines+ that run parsed for nested markup and nested typed nodes.
+      class TypedNode < Base
+        attribute :type_name, :string
+        attribute :fields, NamedValue, collection: true
+        attribute :content, :string
+        attribute :inlines, Base, collection: true, polymorphic_class: true
+      end
     end
   end
 end

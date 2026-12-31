@@ -22,6 +22,8 @@ module Ceradoc
         # paths keeps the interpolation resolvable.
         META_SUFFIX = '.meta'
 
+        TYPED_NODE_KEY = 'selagraph.typed_node'
+
         class << self
           def transform(document)
             new.transform(document)
@@ -37,7 +39,7 @@ module Ceradoc
           apply_document_frame(root, document, blocks)
           root.children = convert_all(blocks.reject { |node| frame_node?(node) })
           root.title = document_title(document)
-          root
+          CoreModel::DocumentProfile.assign!(root)
         end
 
         private
@@ -215,6 +217,7 @@ module Ceradoc
           when Model::List then [convert_list(node)]
           when Model::Bibliography then [convert_bibliography(node)]
           when Model::Definition then [convert_definition(node)]
+          when Model::TypedBlock then [convert_typed_block(node)]
           when Model::DelimitedBlock then convert_delimited(node)
           when Model::Insertion
             # An insertion pulls in a module-declared element, not a file, so
@@ -456,6 +459,97 @@ module Ceradoc
           style_attributes(node)[1]&.strip
         end
 
+        # ---- typed blocks and typed nodes (edition 5) ----
+
+        # Edition 5 typed brace block (`ceradoc-ruby#781`): the declared type,
+        # the entry tree and the ordered body run travel as typed CoreModel
+        # nodes, so the block reaches the hub as a typed block instead of
+        # being flattened into interpolation or pass-through text.
+        def convert_typed_block(node)
+          CoreModel::TypedBlock.new(
+            type_name: node.type_name,
+            entries: typed_entries(Array(node.entries)),
+            body: Array(node.body).map do |item|
+              case item
+              when Model::TypedBlock then convert_typed_block(item)
+              when Model::Text then CoreModel::TypedLine.new(text: item.text.to_s)
+              else CoreModel::TypedLine.new(text: Serializer.new.serialize(item).chomp)
+              end
+            end
+          )
+        end
+
+        def typed_entries(entries)
+          Array(entries).map do |entry|
+            CoreModel::TypedEntry.new(
+              key: entry.key,
+              value: entry.value,
+              map_value: entry.map_value ? true : nil,
+              entries: typed_entries(Array(entry.entries))
+            )
+          end
+        end
+
+        # Edition 5 typed inline node. The semantic types the CoreModel
+        # already models lift to their element — a footnote to
+        # FootnoteElement (a `reuse:` reference to FootnoteReference), a math
+        # formula to StemElement — carrying the `selagraph.typed_node`
+        # attribute and the head fields so the way back restores the typed
+        # brace spelling. Any other type lands on TypedInline.
+        def convert_typed_node(node)
+          fields = Array(node.fields)
+          preserved = fields.map do |field|
+            CoreModel::ElementAttribute.new(name: field.name, value: field.value)
+          end
+          marker = CoreModel::ElementAttribute.new(name: TYPED_NODE_KEY, value: node.type_name)
+          inlines = convert_inlines(Array(node.inlines))
+          case node.type_name
+          when 'footnote'
+            convert_typed_footnote(node, fields, preserved, marker, inlines)
+          when 'math.formula'
+            # A formula's content is AsciiMath/LaTeX source, not inline
+            # markup: its braces are math syntax, so it stays raw.
+            CoreModel::StemElement.new(
+              content: node.content,
+              stem_type: typed_field(fields, 'surface') || 'asciimath',
+              children: [],
+              element_attributes: [marker] + preserved
+            )
+          else
+            CoreModel::TypedInline.new(
+              type_name: node.type_name,
+              content: node.content,
+              children: inlines,
+              fields: fields.map do |field|
+                CoreModel::TypedEntry.new(key: field.name, value: field.value)
+              end
+            )
+          end
+        end
+
+        def convert_typed_footnote(node, fields, preserved, marker, inlines)
+          reuse = typed_field(fields, 'reuse')
+          if reuse
+            CoreModel::FootnoteReference.new(id: reuse, element_attributes: [marker] + preserved)
+          else
+            CoreModel::FootnoteElement.new(
+              content: typed_plain_text(node),
+              target: typed_field(fields, 'id'),
+              children: inlines,
+              element_attributes: [marker] + preserved
+            )
+          end
+        end
+
+        def typed_field(fields, name)
+          fields.find { |field| field.name == name }&.value
+        end
+
+        def typed_plain_text(node)
+          text = plain_text(Array(node.inlines))
+          text.empty? ? node.content.to_s : text
+        end
+
         # ---- inline ----
 
         def convert_inlines(nodes)
@@ -498,6 +592,7 @@ module Ceradoc
             )
           when Model::Entity then CoreModel::TextContent.new(text: "&#{node.name};")
           when Model::Escape then CoreModel::TextContent.new(text: node.text)
+          when Model::TypedNode then convert_typed_node(node)
           else nil
           end
         end
@@ -533,6 +628,7 @@ module Ceradoc
             when Model::FootnoteReference then "footnoteref:[#{node.target}]"
             when Model::RoleSpan then node.text.to_s
             when Model::Link then node.target.to_s
+            when Model::TypedNode then typed_plain_text(node)
             when Model::Bold, Model::Italic, Model::Monospace,
                  Model::Superscript, Model::Subscript
               plain_text(node.children)

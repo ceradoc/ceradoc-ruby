@@ -13,7 +13,8 @@ module Ceradoc
             attrs: Node::GenericBlock::Attrs.new(
               id: element.id,
               title: element.title,
-              semantic_type: semantic_type&.to_s
+              semantic_type: semantic_type&.to_s,
+              document_profile: element.document_profile
             ),
             content: content
           )
