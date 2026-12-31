@@ -30,9 +30,9 @@ env:
   # The runtime revisions the gate replays against. Bump a pin together with
   # the engine pin it tracks; the gate is only meaningful when every runtime
   # is a known revision.
-  CERADOC_RS_REV: 947db76617409b401932b501f89548b747149f71
-  CERADOC_PY_REV: ff70eb81f7960ee8dee882804d771d95a6073698
-  CERADOC_TS_REV: 717b6ba335413cdcf224b268f6f9ea595157e957
+  CERADOC_RS_REV: e73337b114fae26ee2836b962f108a464c518417
+  CERADOC_PY_REV: 8f9c88324258f3f9b36f55d95545045fcb8f15a1
+  CERADOC_TS_REV: 097537ec9660a03294ab7ea894e507befc05694b
   VECTORS: roundtrip/vectors
   CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
 
