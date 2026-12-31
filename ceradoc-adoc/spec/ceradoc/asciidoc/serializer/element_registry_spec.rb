@@ -161,7 +161,7 @@ RSpec.describe Ceradoc::AsciiDoc::Serializer::ElementRegistry do
       ]
       relative = sources.flat_map do |path|
         File.readlines(path).filter_map do |line|
-          next unless line.match?(/autoload\s+:\w+,\s*['"]ceradoc\//)
+          next unless line.match?(%r{autoload\s+:\w+,\s*['"]ceradoc/})
 
           "#{path}: #{line.strip}"
         end
