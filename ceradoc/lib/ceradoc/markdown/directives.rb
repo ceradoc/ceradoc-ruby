@@ -60,7 +60,7 @@ module Ceradoc
             when :markdown
               next if data.strip.empty?
 
-              core = Ceradoc::Native.md_to_core_model(
+              core = Transform::ToCoreModel.transform(
                 Ceradoc::Native.parse_markdown_model(data)
               )
               first_document ||= core

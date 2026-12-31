@@ -80,4 +80,65 @@ RSpec.describe Ceradoc::Markdown::Transform::FromCoreModel do
       expect(reloaded).to eq(md_model)
     end
   end
+
+  describe 'kramdown comment extension blocks (#801)' do
+    let(:source) { "Before.\n\n{::comment}\nhidden\n{:/comment}\n\nAfter.\n" }
+
+    it 're-emits the extension instead of suppressing the comment' do
+      core = Ceradoc.parse(source, format: :markdown)
+      text = Ceradoc.serialize(core, to: :markdown)
+      reparsed = Ceradoc.parse(text, format: :markdown)
+
+      expect(text).to include('{::comment}')
+      expect(text).to include('hidden')
+      expect(reparsed.children.map(&:class)).to eq(core.children.map(&:class))
+      expect(reparsed.children[1].content).to eq(core.children[1].content)
+      expect(reparsed.children[1].delimiter_type).to eq(core.children[1].delimiter_type)
+    end
+
+    it 'still suppresses a plain CoreModel comment block' do
+      core = Ceradoc::CoreModel::CommentBlock.new(content: 'hidden')
+      md = described_class.transform(core)
+
+      expect(Ceradoc::Markdown::Serializer.call(md)).to eq('')
+    end
+  end
+
+  describe 'paragraph continuation protection (#800, #802)' do
+    it 'indents a continuation line that would re-parse as a heading' do
+      core = Ceradoc.parse("[^header]:\n    # A header\n", format: :markdown)
+      text = Ceradoc.serialize(core, to: :markdown)
+      reparsed = Ceradoc.parse(text, format: :markdown)
+
+      expect(text).to eq("[^header]:\n    # A header")
+      expect(reparsed.children.first.content).to eq(core.children.first.content)
+    end
+
+    it 'indents a continuation line that would re-parse as a list' do
+      core = Ceradoc.parse("a\n    * b\n", format: :markdown)
+      text = Ceradoc.serialize(core, to: :markdown)
+      reparsed = Ceradoc.parse(text, format: :markdown)
+
+      expect(text).to eq("a\n    * b")
+      expect(reparsed.children.first.content).to eq(core.children.first.content)
+    end
+
+    it 'leaves a non-interrupting continuation line untouched' do
+      core = Ceradoc.parse("a\nb\n", format: :markdown)
+
+      expect(Ceradoc.serialize(core, to: :markdown)).to eq("a\nb")
+    end
+  end
+
+  describe 'tab-after-marker list items (#800)' do
+    it 'round-trips the item text' do
+      core = Ceradoc.parse("* \t  \tsome text\n", format: :markdown)
+      text = Ceradoc.serialize(core, to: :markdown)
+      reparsed = Ceradoc.parse(text, format: :markdown)
+
+      expect(text).to eq('- some text')
+      expect(reparsed.children.first.items.first.content).to eq('some text')
+      expect(Array(reparsed.children.first.items.first.children).map(&:text).join).to eq('some text')
+    end
+  end
 end

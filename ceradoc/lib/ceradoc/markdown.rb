@@ -100,6 +100,7 @@ module Ceradoc
     # CoreModel transformers
     module Transform
       autoload :TextExtraction, 'ceradoc/markdown/transform/text_extraction'
+      autoload :Traversal, 'ceradoc/markdown/transform/traversal'
       autoload :ToCoreModel, 'ceradoc/markdown/transform/to_core_model'
       autoload :FromCoreModel, 'ceradoc/markdown/transform/from_core_model'
     end
@@ -264,7 +265,7 @@ module Ceradoc
         document = if Directives.directive_source?(content)
                      Directives.to_core(content)
                    else
-                     Native.md_to_core_model(Native.parse_markdown_model(content))
+                     Transform::ToCoreModel.transform(Native.parse_markdown_model(content))
                    end
         CoreModel::DocumentProfile.assign!(document)
       end

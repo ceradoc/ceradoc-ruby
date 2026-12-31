@@ -22,9 +22,8 @@ grid-table-span, inline-escape and internal-target cases round-trip, and the
 remaining RST entries are documented downgrades (feature-matrix RST
 limitations 2, 3 and 7).
 
-The `asciidoc:` and `markdown:` entries below are engine-independent
-source-fixture or policy cases rather than Rust-parser or transform parity
-defects.
+The `asciidoc:` entries below are engine-independent source-fixture cases
+rather than Rust-parser or transform parity defects.
 
 ## asciidoc-metanorma-2018
 
@@ -62,28 +61,26 @@ lines (`* [[[commonmark,1]]] ...`); the grammar now parses those into
 
 ## markdown-mixed-list-tabs
 
-`ceradoc-markdown/spec/fixtures/kramdown/block/08_list/mixed.text` uses
-kramdown tab-after-list-marker syntax (`*\titem`). The sealed Markdown vector
-contract contains vectors that intentionally parse standalone tab markers as
-paragraph text; changing the grammar would invalidate those sealed vectors.
-This is a fixture-level kramdown dialect conflict.
+Resolved in #800: the CoreModel transform aligns tab-after-marker list item
+inline text with the item content, and the Markdown lane indents paragraph
+continuation lines that would otherwise open a new block on re-parse.
+The grammar and the sealed tab-marker vectors are unchanged.
 
 ## markdown-comment-extension
 
-`ceradoc-markdown/spec/fixtures/kramdown/block/12_extension/comment.text`
-exercises kramdown comment extension blocks. Markdown serialization defaults to
-`suppress_comments: true` (pinned by the generated-model serializer specs), so
-CommentBlock nodes are intentionally suppressed during serialization; the
-roundtrip harness expects them preserved. This is a serializer-policy case.
+Resolved in #801: a kramdown `{::comment}` extension keeps its raw delimiter
+on the CoreModel CommentBlock, so the Markdown lane emits the extension
+again instead of applying the `suppress_comments` policy; CommentBlock nodes
+without that delimiter are still suppressed by default.
 
 ## markdown-footnote-backlink-inline
 
-`ceradoc-markdown/spec/fixtures/kramdown/span/04_footnote/backlink_inline.text`
-uses kramdown empty-footnote-definition folding with indented continuations.
-The fold is context-dependent in kramdown and outside the CommonMark footnote
-contract.
+Resolved in #802: the empty-footnote definitions are paragraphs whose
+continuation lines were indented in source (`# A header`, `> blockquote`,
+list markers). The Markdown lane re-indents paragraph continuation lines
+that would otherwise open a block on re-parse, so the document round-trips.
 
 ## markdown-footnote-definitions
 
-`ceradoc-markdown/spec/fixtures/kramdown/span/04_footnote/definitions.text`
-has the same context-dependent empty footnote-definition fold.
+Resolved in #802: same paragraph continuation-line fix as
+`markdown-footnote-backlink-inline`.
