@@ -135,9 +135,19 @@
   convention registry (with per-Ractor extensions, positioned diagnostics and
   shared defaults) wired through AsciiDoc, Markdown, HTML, LaTeX and
   reStructuredText conventions (#804).
+- CoreModel `SectionElement#explicit_id` is `true` when the section id came
+  from an authored block anchor (`[[id]]` / `[#id]`) and `nil` when Ceradoc
+  generated it from the title and parent id.
 
 ### Fixed
 
+- AsciiDoc CoreModel parsing treats a whitespace-only line (spaces or tabs)
+  inside a non-verbatim delimited block as a blank line, so the closing
+  delimiter stays paired and the following section heading is no longer
+  swallowed into the block.
+- AsciiDoc CoreModel parsing reads consecutive block-anchor lines before a
+  section heading without turning them into paragraphs, keeps the section,
+  and uses the last anchor as its authored id.
 - AsciiDoc serializer and model autoloads resolve against the core gem's
   own files instead of searching `$LOAD_PATH`, so the older `ceradoc-adoc`
   2.0.57 duplicate gem can no longer shadow the serializer tree and omit

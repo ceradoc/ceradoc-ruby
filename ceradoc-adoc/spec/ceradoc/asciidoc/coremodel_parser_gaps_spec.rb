@@ -443,4 +443,178 @@ RSpec.describe 'AsciiDoc CoreModel parser gaps (#756)' do
       end
     end
   end
+
+  describe '10. whitespace-only lines inside delimited blocks' do
+    cases = {
+      'a space-only line in an example block' => <<~ADOC,
+        === Top
+
+        text
+
+        ====
+        foo
+        \x20
+        bar
+        ====
+
+        ==== Next
+
+        text
+      ADOC
+      'a tab-only line in an example block' => <<~ADOC,
+        === Top
+
+        text
+
+        ====
+        foo
+        \t
+        bar
+        ====
+
+        ==== Next
+
+        text
+      ADOC
+      'a whitespace-only line in an open block' => <<~ADOC,
+        === Top
+
+        text
+
+        --
+        foo
+        \x20
+        bar
+        --
+
+        ==== Next
+
+        text
+      ADOC
+      'a whitespace-only line between nested example blocks in an open block' => <<~ADOC,
+        === Top
+
+        text
+
+        --
+        ====
+        one
+        ====
+        \x20
+        ====
+        two
+        ====
+        --
+
+        ==== Next
+
+        text
+      ADOC
+      'a whitespace-only line before a definition list in an example block' => <<~ADOC
+        === Top
+
+        text
+
+        ====
+        In this designation:
+        \x20
+        T:: symbol for the shape
+        ====
+
+        ==== Next
+
+        text
+      ADOC
+    }
+
+    cases.each do |name, source|
+      it "keeps the following section nested after #{name}" do
+        core = parse(source)
+
+        expect(core.children.length).to eq(1)
+        top = core.children.first
+        expect(top).to be_a(Ceradoc::CoreModel::SectionElement)
+        expect(top.title).to eq('Top')
+        expect(section_titles(top)).to eq(%w[Top Next])
+      end
+    end
+
+    it 'treats a whitespace-only line as a paragraph break inside an example block' do
+      core = parse(<<~ADOC)
+        === Top
+
+        ====
+        foo
+        \x20
+        bar
+        ====
+
+        ==== Next
+
+        text
+      ADOC
+      top = core.children.first
+      block = top.children.find { |c| c.is_a?(Ceradoc::CoreModel::ExampleBlock) }
+
+      expect(block.children.map(&:content)).to eq(%w[foo bar])
+    end
+  end
+
+  describe '11. consecutive block anchors before a section heading' do
+    it 'keeps the section and uses the last authored anchor as its id' do
+      core = parse(<<~ADOC)
+        = T
+        :docfile: t.adoc
+
+        [[SE_Part_Art_Sect_Div]]
+        [[SE_Part]]
+        [[SE_Art]]
+        [[SE_Sect]]
+        [[SE_Div]]
+        ==== Part Art
+
+        Text.
+
+        == Next
+
+        Next text.
+      ADOC
+
+      expect(core.children.map(&:class)).to eq(
+        [
+          Ceradoc::CoreModel::HeaderElement,
+          Ceradoc::CoreModel::SectionElement,
+          Ceradoc::CoreModel::SectionElement
+        ]
+      )
+      part, next_section = core.children.last(2)
+      expect(part.title).to eq('Part Art')
+      expect(part.id).to eq('SE_Div')
+      expect(part.explicit_id).to be true
+      expect(part.children.map(&:content)).to eq(['Text.'])
+      expect(next_section.title).to eq('Next')
+      expect(next_section.id).to eq('_next')
+      expect(next_section.explicit_id).to be_nil
+    end
+
+    it 'marks a single authored anchor and leaves generated ids unflagged' do
+      core = parse(<<~ADOC)
+        = T
+
+        [[s1]]
+        === Examples
+
+        text
+
+        === After
+
+        text
+      ADOC
+      examples, after = core.children.last(2)
+      expect(examples.id).to eq('s1')
+      expect(examples.explicit_id).to be true
+      expect(after.id).to eq('_after')
+      expect(after.explicit_id).to be_nil
+    end
+  end
 end

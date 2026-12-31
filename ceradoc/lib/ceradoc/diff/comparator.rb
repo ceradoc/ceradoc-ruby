@@ -14,8 +14,10 @@ module Ceradoc
     # section path.
     class Comparator
       # Bookkeeping attributes, not meaning: a reformat moves source lines
-      # without changing the document.
-      VOLATILE = %i[source_line].freeze
+      # without changing the document, and explicit_id records whether the
+      # authored source spelled an anchor for an id that serialization emits
+      # either way.
+      VOLATILE = %i[source_line explicit_id].freeze
 
       # Compare two CoreModel documents.
       #
