@@ -659,6 +659,11 @@ jobs:
       - name: Collect source gem into pkg/
         run: cp ceradoc/pkg/*.gem pkg/
 
+      - name: Package deprecated AsciiDoc shim gem
+        run: |
+          (cd ceradoc-adoc && gem build ceradoc-adoc.gemspec)
+          mv ceradoc-adoc/ceradoc-adoc-*.gem pkg/
+
       - name: List built gems
         run: ls -la pkg/
 

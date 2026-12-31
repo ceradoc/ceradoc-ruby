@@ -138,6 +138,10 @@
 
 ### Fixed
 
+- The deprecated `ceradoc-adoc` shim gem (2.0.58) requires `ceradoc >= 3.0.23`,
+  the release that ships the AsciiDoc frontend and fixed bibliography
+  serializers, so a fresh bundle constrained to `ceradoc >= 3.0.14, < 3.0.24`
+  resolves 3.0.23 instead of 3.0.18.
 - reStructuredText table header rows survive serialization by honoring the
   table's `header_rows` count, and the `figure`/`image` `:alt:` option is
   written back (#793, #796).
