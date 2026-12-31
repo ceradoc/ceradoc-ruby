@@ -5,8 +5,22 @@ require 'yaml'
 
 module Ceradoc
   module Mirror
-    class Error < StandardError; end
+    class Error < Ceradoc::Error; end
 
+    # Raised when a Mirror wire node names a type no Node subclass
+    # handles. Carries the offending type so the parse lane can anchor
+    # the error at that node's source position.
+    class UnknownNodeTypeError < Error
+      attr_reader :type
+
+      def initialize(type)
+        @type = type
+        super("Unknown mirror node type: #{type.inspect}")
+      end
+    end
+
+    autoload :ParseError, "#{__dir__}/mirror/parse_error"
+    autoload :Parser, "#{__dir__}/mirror/parser"
     autoload :VERSION, "#{__dir__}/mirror/version"
     autoload :Node, "#{__dir__}/mirror/node"
     autoload :Mark, "#{__dir__}/mirror/mark"
@@ -160,6 +174,57 @@ module Ceradoc
       YAML.dump(node.to_hash)
     end
 
+    # Parse Mirror JSON/YAML text straight to CoreModel through the
+    # existing Mirror models and reverse builders.
+    #
+    # @param text [String] Mirror JSON or YAML source
+    # @param format [Symbol] :mirror_json (default) or :mirror_yaml
+    # @return [CoreModel::DocumentElement]
+    # @raise [ParseError] invalid input
+    def self.parse(text, format: :mirror_json, **)
+      Parser.new(format: format).parse_to_core(text)
+    end
+
+    # Parse Mirror JSON/YAML text into the typed Mirror node tree (the
+    # format model), without the CoreModel transform.
+    #
+    # @param text [String] Mirror JSON or YAML source
+    # @param format [Symbol] :mirror_json (default) or :mirror_yaml
+    # @return [Node::Document]
+    # @raise [ParseError] invalid input
+    def self.parse_node(text, format: :mirror_json, **)
+      Parser.new(format: format).parse(text)
+    end
+
+    # Explicit alias for the CoreModel parse lane.
+    def self.parse_to_core(text, format: :mirror_json, **)
+      parse(text, format: format)
+    end
+
+    # Parse a Mirror JSON string into the typed node tree.
+    #
+    # @param text [String] Mirror JSON source
+    # @return [Node::Document]
+    def self.from_json(text)
+      parse_node(text, format: :mirror_json)
+    end
+
+    # Parse a Mirror YAML string into the typed node tree.
+    #
+    # @param text [String] Mirror YAML source
+    # @return [Node::Document]
+    def self.from_yaml(text)
+      parse_node(text, format: :mirror_yaml)
+    end
+
+    # Transform a Mirror node tree to CoreModel.
+    #
+    # @param mirror_node [Node] mirror document root
+    # @return [CoreModel::DocumentElement]
+    def self.to_core(mirror_node)
+      MirrorToCoreModel.new.call(mirror_node)
+    end
+
     # Top-level hash dispatcher: reads `type` and delegates to the
     # matching Node subclass's lutaml-generated `from_hash`. Nested
     # content and marks are instantiated explicitly from the frozen
@@ -180,7 +245,7 @@ module Ceradoc
       def materialize_node(hash)
         type = hash.is_a?(Hash) ? hash['type'] : nil
         klass_name = Node::TYPE_TO_CLASS[type]
-        raise Error, "Unknown mirror node type: #{type.inspect}" unless klass_name
+        raise UnknownNodeTypeError, type unless klass_name
 
         prepared = hash.dup
         prepared['content'] = hash['content'].map { |child| materialize_node(child) } if hash['content'].is_a?(Array)

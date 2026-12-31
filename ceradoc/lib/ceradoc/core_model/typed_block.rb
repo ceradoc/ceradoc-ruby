@@ -23,6 +23,14 @@ module Ceradoc
     class TypedLine < Base
       attribute :text, :string
 
+      def flat_text
+        text.to_s
+      end
+
+      def display_text
+        flat_text
+      end
+
       private
 
       def comparable_attributes
@@ -41,6 +49,14 @@ module Ceradoc
       attribute :type_name, :string
       attribute :entries, TypedEntry, collection: true
       attribute :body, Base, collection: true, polymorphic_class: true
+
+      # The typed body run is the block's content; let renderers and flat-text
+      # consumers see it instead of an empty generic block.
+      def renderable_content
+        return body if Array(body).any?
+
+        super
+      end
 
       private
 

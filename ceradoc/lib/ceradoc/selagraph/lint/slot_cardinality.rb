@@ -22,8 +22,13 @@ module Ceradoc
 
         TITLE_SLOT = 'title'
 
+        def initialize(vocabulary: nil)
+          super()
+          @vocabulary = vocabulary
+        end
+
         def check(document, path)
-          vocabulary = vocabulary_of(document)
+          vocabulary = @vocabulary || vocabulary_of(document)
 
           typed_nodes(document).flat_map do |type, node|
             violations(type, node, vocabulary, path)

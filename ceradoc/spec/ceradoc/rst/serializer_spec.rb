@@ -223,6 +223,40 @@ RSpec.describe Ceradoc::Rst::Serializer do
       RST
     end
 
+    it 'emits the grid header separator from header_rows when rows have no header flag' do
+      table = Ceradoc::Rst::Model::GridTable.new(
+        header_rows: 1,
+        rows: [
+          Ceradoc::Rst::Model::TableRow.new(cells: cells(%w[h1 h2])),
+          Ceradoc::Rst::Model::TableRow.new(cells: cells(%w[a b]))
+        ]
+      )
+      expect(rst(block(table))).to eq(<<~RST)
+        +-----+-----+
+        | h1  | h2  |
+        +=====+=====+
+        | a   | b   |
+        +-----+-----+
+      RST
+    end
+
+    it 'emits the simple table header separator from header_rows when rows have no header flag' do
+      table = Ceradoc::Rst::Model::SimpleTable.new(
+        header_rows: 1,
+        rows: [
+          Ceradoc::Rst::Model::TableRow.new(cells: cells(%w[c1 c2])),
+          Ceradoc::Rst::Model::TableRow.new(cells: cells(%w[d1 d2]))
+        ]
+      )
+      expect(rst(block(table))).to eq(<<~RST)
+        ===  ===
+        c1   c2
+        ===  ===
+        d1   d2
+        ===  ===
+      RST
+    end
+
     it 'emits a grid table cell spanning its columns' do
       spanning = Ceradoc::Rst::Model::TableCell.new(
         text: '1 + 2',

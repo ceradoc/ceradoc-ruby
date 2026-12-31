@@ -97,8 +97,13 @@ module Ceradoc
       end
 
       # The rule set run over +tree+ with +anchor+ on every finding.
+      # A registry entry may be a rule class (instantiated per run) or a
+      # configured rule instance (a rule bound to a vocabulary or schema).
       def check(rules, tree, anchor)
-        rules.flat_map { |rule| rule.new.check(tree, anchor) }
+        rules.flat_map do |rule|
+          instance = rule.is_a?(Class) ? rule.new : rule
+          instance.check(tree, anchor)
+        end
       end
 
       def rules_for(format)

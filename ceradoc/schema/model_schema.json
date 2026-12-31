@@ -16299,6 +16299,14 @@
             "render_nil": false
           },
           {
+            "name": "evaluated",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
             "name": "body",
             "kind": "poly",
             "scalar": null,
@@ -18136,6 +18144,30 @@
             "name": "result",
             "kind": "scalar",
             "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "expressions",
+            "kind": "poly",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "source",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "multiline",
+            "kind": "scalar",
+            "scalar": "boolean",
             "model_wire": null,
             "collection": false,
             "render_nil": false

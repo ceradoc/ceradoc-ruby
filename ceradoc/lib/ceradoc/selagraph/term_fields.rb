@@ -17,24 +17,40 @@ module Ceradoc
       # through as an extra field.
       KNOWN = %w[r anchor term alt deprecated domain def definition example language source].freeze
 
+      # Source field name -> canonical field name.
+      CANONICAL_NAMES = {
+        'r' => 'r', 'anchor' => 'r', 'alt' => 'alt', 'deprecated' => 'deprecated',
+        'domain' => 'domain', 'def' => 'def', 'definition' => 'def',
+        'example' => 'example', 'language' => 'language', 'source' => 'source'
+      }.freeze
+
       class << self
         # @param term [Model::Term] the typed term
         # @return [Array<Array(String, String)>] field name/value pairs in
         #   the order the serializer writes them
         def of(term)
+          typed = typed_values(term)
           fields = []
-          add = lambda do |name, value|
-            fields << [name, value] unless value.nil? || value.to_s.empty?
+          seen = {}
+          source_fields(term).each do |field|
+            raw = field.name.to_s
+            next if [BLOCK_ATTRIBUTE_KEY, 'term'].include?(raw)
+
+            canonical = CANONICAL_NAMES[raw]
+            if canonical
+              next if seen[canonical]
+
+              seen[canonical] = true
+              add(fields, canonical, typed[canonical] || field.value)
+            else
+              add(fields, raw, field.value)
+            end
           end
-          add.call('r', term.anchor)
-          add.call('alt', Array(term.alternatives).join(', '))
-          add.call('deprecated', term.deprecated)
-          add.call('domain', term.domain)
-          add.call('def', term.definition)
-          add.call('example', term.example)
-          add.call('language', term.language)
-          add.call('source', term.source)
-          fields.concat(extras(term))
+          typed.each do |name, value|
+            next if seen[name]
+
+            add(fields, name, value)
+          end
           fields
         end
 
@@ -42,12 +58,35 @@ module Ceradoc
         # block-attribute channel is restored as `[...]` lines, not as a
         # term field.
         def extras(term)
+          fields = source_fields(term).reject do |field|
+            field.name == BLOCK_ATTRIBUTE_KEY || KNOWN.include?(field.name.to_s)
+          end
+          fields.map { |field| [field.name, field.value] }
+        end
+
+        private
+
+        def source_fields(term)
           return [] unless term.attribute_exist?(:fields)
 
-          extra = Array(term.fields).reject do |field|
-            field.name == BLOCK_ATTRIBUTE_KEY || KNOWN.include?(field.name)
-          end
-          extra.map { |field| [field.name, field.value] }
+          Array(term.fields)
+        end
+
+        def typed_values(term)
+          {
+            'r' => term.anchor,
+            'alt' => Array(term.alternatives).join(', '),
+            'deprecated' => term.deprecated,
+            'domain' => term.domain,
+            'def' => term.definition,
+            'example' => term.example,
+            'language' => term.language,
+            'source' => term.source
+          }
+        end
+
+        def add(fields, name, value)
+          fields << [name, value] unless value.nil? || value.to_s.empty?
         end
       end
     end

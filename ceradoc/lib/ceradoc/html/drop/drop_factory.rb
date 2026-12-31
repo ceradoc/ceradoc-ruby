@@ -12,7 +12,7 @@ module Ceradoc
         EAGER_LOAD_ORDER = %i[Base AnnotationDrop BlockDrop ListBlockDrop ListItemDrop
                               TableDrop TableRowDrop TableCellDrop ImageDrop InlineElementDrop RawInlineElementDrop
                               BibliographyEntryDrop BibliographyDrop TocEntryDrop TocDrop DefinitionItemDrop
-                              DefinitionListDrop TermDrop FootnoteDrop TextContentDrop DocumentDrop].freeze
+                              DefinitionListDrop TermDrop FootnoteDrop TextContentDrop CommentLineDrop DocumentDrop].freeze
         private_constant :EAGER_LOAD_ORDER
 
         class << self
@@ -25,7 +25,7 @@ module Ceradoc
             pair = lookup_pair(obj)
             return pair.last.new(obj) if pair
 
-            Escape.escape_html(obj.to_s)
+            fallback(obj)
           end
 
           def drop_class_for(model)
@@ -51,6 +51,19 @@ module Ceradoc
 
           def lookup_pair(obj)
             registry.find { |klass, _drop_class| obj.is_a?(klass) }
+          end
+
+          # Unknown CoreModel nodes must never leak Ruby object inspection
+          # into rendered HTML. Editorial and metadata nodes render nothing;
+          # every other node renders its display text, escaped.
+          def fallback(obj)
+            if obj.is_a?(CoreModel::Base)
+              return nil unless obj.body_content?
+
+              return Escape.escape_html(obj.display_text.to_s)
+            end
+
+            Escape.escape_html(obj.to_s)
           end
         end
       end

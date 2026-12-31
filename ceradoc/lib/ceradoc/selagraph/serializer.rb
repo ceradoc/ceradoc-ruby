@@ -63,6 +63,7 @@ module Ceradoc
           when Model::Definition then serialize_definition(node)
           when Model::DelimitedBlock then serialize_delimited(node)
           when Model::ModuleImport then serialize_module_import(node)
+          when Model::FunctionDeclaration then serialize_function_declaration(node, indent: 0)
           when Model::Preamble then "`#{node.directive}"
           when *INTERPRETIVE_NODES then serialize_interpretive(node)
           when Model::Attribute then serialize_attribute(node)
@@ -389,7 +390,9 @@ module Ceradoc
         out = "module #{node.name} {\n"
         Array(node.types).each { |type| out << "  #{serialize_type_declaration(type)}\n" }
         Array(node.metas).each { |meta| out << "  #{serialize_meta_declaration(meta)}\n" }
-        Array(node.functions).each { |function| out << "  #{serialize_function_declaration(function)}\n" }
+        Array(node.functions).each do |function|
+          out << "  #{serialize_function_declaration(function, indent: 2)}\n"
+        end
         out << "}\n"
       end
 
@@ -416,9 +419,34 @@ module Ceradoc
         "meta #{node.name} { #{fields.join(', ')} }"
       end
 
-      def serialize_function_declaration(node)
+      def serialize_function_declaration(node, indent: 0)
         params = Array(node.params).map { |param| "#{param.name}: #{param.type}" }
-        "fn #{node.name}(#{params.join(', ')}) -> #{node.result}"
+        head = "fn #{node.name}(#{params.join(', ')}) -> #{node.result}"
+        return head if node.source.nil?
+
+        body = function_body_lines(node)
+        if node.multiline
+          pad = ' ' * indent
+          inner = ' ' * (indent + 2)
+          lines = body.map { |line| "#{inner}#{line}\n" }.join
+          "#{head} {\n#{lines}#{pad}}"
+        elsif body.empty?
+          "#{head} {}"
+        else
+          "#{head} { #{body.join('; ')} }"
+        end
+      end
+
+      # The rendered body lines: the parsed expressions in source order, or
+      # the raw source lines when a line did not parse as an expression.
+      def function_body_lines(node)
+        rendered = Array(node.expressions).map { |expression| Expression::Display.render(expression) }
+        return rendered unless rendered.empty?
+
+        source = node.source.to_s
+        return [] if source.empty?
+
+        source.split("\n")
       end
 
       def serialize_rule(node)

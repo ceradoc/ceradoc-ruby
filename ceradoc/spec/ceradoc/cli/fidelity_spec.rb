@@ -125,7 +125,7 @@ RSpec.describe Ceradoc::CLI do
     it 'exits 1 with --require-lossless when losslessness is unknown' do
       path = write('doc.adoc', "= Doc\n\nBody.\n")
 
-      _stdout, stderr, status = run_convert(path, to: 'mirror_json', require_lossless: true)
+      _stdout, stderr, status = run_convert(path, to: 'oscal', require_lossless: true)
 
       expect(status).to eq(1)
       expect(stderr).to include('unknown')

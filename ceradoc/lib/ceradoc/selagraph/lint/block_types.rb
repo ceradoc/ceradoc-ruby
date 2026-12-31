@@ -18,8 +18,13 @@ module Ceradoc
 
         IMPLICIT_MODULES = %w[document].freeze
 
+        def initialize(vocabulary: nil)
+          super()
+          @vocabulary = vocabulary
+        end
+
         def check(document, path)
-          vocabulary = vocabulary_of(document)
+          vocabulary = @vocabulary || vocabulary_of(document)
           imported = imports_of(document)
 
           typed_nodes(document).filter_map do |type, _node|

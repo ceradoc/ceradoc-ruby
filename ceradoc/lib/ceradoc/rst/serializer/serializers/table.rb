@@ -50,10 +50,17 @@ module Ceradoc
             widths[index, span].sum + (3 * (span - 1))
           end
 
-          # The border closing a header row is the header separator, but only
-          # when the next row is body: consecutive header rows keep going.
-          def closes_header?(rows, index)
-            rows[index].header && !(rows[index + 1] && rows[index + 1].header)
+          # The border closing a header row is the header separator. The
+          # explicit `header_rows` count decides the boundary for a parsed
+          # table (whose rows carry no per-row flag); when the model carries
+          # no count, the row flags decide, and consecutive header rows keep
+          # going until the last one.
+          def closes_header?(rows, index, header_rows = 0)
+            if header_rows.to_i.positive?
+              index + 1 == [header_rows.to_i, rows.length].min
+            else
+              rows[index].header && !(rows[index + 1] && rows[index + 1].header)
+            end
           end
         end
 
@@ -75,7 +82,7 @@ module Ceradoc
             lines = [border(widths, DASH)]
             rows.each_with_index do |row, index|
               lines << row_line(row, widths)
-              lines << border(widths, closes_header?(rows, index) ? EQUAL : DASH)
+              lines << border(widths, closes_header?(rows, index, node.header_rows) ? EQUAL : DASH)
             end
             lines.join("\n")
           end
@@ -120,7 +127,7 @@ module Ceradoc
             lines = [border(widths)]
             rows.each_with_index do |row, index|
               lines << row_line(row, widths)
-              lines << border(widths) if closes_header?(rows, index)
+              lines << border(widths) if closes_header?(rows, index, node.header_rows)
             end
             lines << border(widths)
             lines.join("\n")

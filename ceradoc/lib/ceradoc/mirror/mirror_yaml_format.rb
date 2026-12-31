@@ -11,12 +11,26 @@ module Ceradoc
     #   ceradoc convert doc.adoc -t mirror_yaml
     module MirrorYamlFormat
       class << self
-        # Output-only format — parsing from mirror YAML is not supported via
-        # the format registry. Use Mirror::Node.from_hash directly.
-        def parse_to_core(_input, _options = {})
-          raise Ceradoc::UnsupportedFormatError,
-                'Parsing from mirror YAML is not supported via the format registry. ' \
-                'Use Ceradoc::Mirror::Node.from_hash(YAML.safe_load(input)) directly.'
+        # Parse Mirror YAML text into the typed Mirror node tree.
+        #
+        # @param input [String] Mirror YAML source
+        # @return [Ceradoc::Mirror::Node::Document]
+        def parse(input, _options = {}, **)
+          Ceradoc::Mirror.parse_node(input, format: :mirror_yaml)
+        end
+
+        # Read Mirror YAML text into CoreModel.
+        #
+        # @param input [String] Mirror YAML source
+        # @return [Ceradoc::CoreModel::DocumentElement]
+        # @raise [Ceradoc::Mirror::ParseError] invalid Mirror YAML
+        def parse_to_core(input, _options = {}, **)
+          Ceradoc::Mirror.parse_to_core(input, format: :mirror_yaml)
+        end
+
+        # Accept a Mirror node tree, transform it to CoreModel.
+        def to_core(model)
+          Ceradoc::Mirror.to_core(model)
         end
 
         # Accept CoreModel, serialize to Mirror YAML.
@@ -35,8 +49,8 @@ module Ceradoc
           true
         end
 
-        def handles_model?(_model)
-          false
+        def handles_model?(model)
+          model.is_a?(Ceradoc::Mirror::Node)
         end
       end
     end

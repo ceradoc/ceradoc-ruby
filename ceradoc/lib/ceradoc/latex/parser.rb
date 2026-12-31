@@ -23,13 +23,9 @@ module Ceradoc
       ARTIFACT_PATH = File.join(GRAMMAR_DIR, 'ceradoc-latex.artifact.json').freeze
 
       # `\chapter` … `\paragraph`: sectioning command → document level.
-      SECTION_LEVELS = {
-        'chapter' => 0,
-        'section' => 1,
-        'subsection' => 2,
-        'subsubsection' => 3,
-        'paragraph' => 4
-      }.freeze
+      # Read from the shared convention table (#804).
+      SECTION_LEVELS = Ceradoc::Conventions.default_registry
+                                           .fetch(:latex, :section_commands)
 
       # Preamble declarations Ceradoc models, and the typed attribute each
       # one fills.

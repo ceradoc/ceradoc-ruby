@@ -251,6 +251,33 @@ RSpec.describe 'Selagraph edition 4 markup constructs' do
       expect(output).to include('NOTE: This category includes whole or broken kernels.')
       expect(output).to include('amount of husked rice obtained from paddy')
     end
+
+    it 'preserves the authored term field order through the format model and the hub' do
+      source = <<~SEL
+        ~~ Terms and Definitions
+        type: iso-standard.section.terms_and_defs
+
+        ~~~ HDK
+        source: ISO 7301
+        def: kernel, whole or broken
+        domain: rice
+        alt: paddy, rough rice
+      SEL
+
+      expected = <<~SEL
+        ~~ Terms and Definitions
+        type: iso-standard.section.terms_and_defs
+
+        ~~~ HDK
+        source: ISO 7301
+        def: kernel, whole or broken
+        domain: rice
+        alt: paddy, rough rice
+      SEL
+
+      expect(serialize(parse(source))).to eq(expected)
+      expect(hub(source)).to eq(expected)
+    end
   end
 
   describe 'the corpus' do

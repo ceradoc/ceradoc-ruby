@@ -67,7 +67,7 @@ RSpec.describe 'AsciiDoc from-CoreModel model serialization' do
 
   it 'serializes and reloads the model of every sealed hub vector' do
     files = Dir.glob(File.join(hub_root, '**/*.json'))
-    expect(files.size).to eq(127)
+    expect(files.size).to eq(130)
 
     failures = files.filter_map do |json_path|
       rel = json_path.delete_prefix("#{hub_root}/").delete_suffix('.json')

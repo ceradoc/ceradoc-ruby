@@ -34,7 +34,7 @@ module Ceradoc
         elsif content_type?(model) && model.content
           model.content.to_s
         else
-          model.to_s
+          model.display_text.to_s
         end
       end
 

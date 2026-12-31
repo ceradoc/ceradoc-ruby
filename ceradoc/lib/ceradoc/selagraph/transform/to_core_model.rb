@@ -231,6 +231,7 @@ module Ceradoc
           when Model::ModuleDeclaration then [convert_module_declaration(node)]
           when Model::RuleDeclaration then [convert_rule_declaration(node)]
           when Model::AssertStatement then [convert_assert_statement(node)]
+          when Model::FunctionDeclaration then [convert_function_declaration(node)]
           else
             []
           end
@@ -251,6 +252,10 @@ module Ceradoc
         end
 
         def convert_assert_statement(node)
+          pass_through(node)
+        end
+
+        def convert_function_declaration(node)
           pass_through(node)
         end
 

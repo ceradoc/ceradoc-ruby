@@ -10,7 +10,9 @@ module Ceradoc
           def transform(core_model)
             return core_model.map { |item| transform(item) } if core_model.is_a?(Array)
 
-            Native.adoc_from_core_model(TableCellEscaping.apply(core_model))
+            Native.adoc_from_core_model(
+              VerbatimLanguageStyle.apply(TableCellEscaping.apply(core_model))
+            )
           end
         end
       end

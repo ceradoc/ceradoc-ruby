@@ -147,6 +147,12 @@ RSpec.describe Ceradoc::Html::Drop::DropFactory do
         expect(drop).to be_a(Ceradoc::Html::Drop::TextContentDrop)
       end
 
+      it 'maps CommentLine to CommentLineDrop' do
+        model = CoreModel::CommentLine.new(text: 'hidden')
+        drop = described_class.create(model)
+        expect(drop).to be_a(Ceradoc::Html::Drop::CommentLineDrop)
+      end
+
       it 'maps SectionElement to DocumentDrop' do
         model = CoreModel::SectionElement.new(level: 1)
         drop = described_class.create(model)
@@ -166,6 +172,16 @@ RSpec.describe Ceradoc::Html::Drop::DropFactory do
         drop = described_class.create(model)
         expect(drop).to be_a(Ceradoc::Html::Drop::AnnotationDrop)
         expect(drop).not_to be_a(Ceradoc::Html::Drop::BlockDrop)
+      end
+    end
+
+    describe 'unknown CoreModel fallback' do
+      it 'renders the escaped display text instead of the Ruby object' do
+        model = CoreModel::TypedLine.new(text: 'raw <line>')
+        result = described_class.create(model)
+
+        expect(result).to eq('raw &lt;line&gt;')
+        expect(result).not_to include('Ceradoc::CoreModel')
       end
     end
   end

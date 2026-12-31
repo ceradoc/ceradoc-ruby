@@ -101,6 +101,13 @@ RSpec.describe Ceradoc::Selagraph::Serializer do
       expect(round_trip(source)).to eq(source)
     end
 
+    it 'preserves blank lines inside a delimited block' do
+      source = "----\na\n\n  \nb\n----\n"
+
+      expect(round_trip(source)).to eq(source)
+      expect(hub_round_trip(source)).to eq(source)
+    end
+
     it 'round-trips both rows of a table with a comment between them' do
       # The table model carries rows only, so the `//` note is not written
       # back — but the row it sits in front of survives the round trip

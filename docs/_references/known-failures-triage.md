@@ -1,7 +1,12 @@
 # Known-failure triage notes
 
-Every entry in `roundtrip/known_failures.yml` names its category, and each
-category is triaged somewhere:
+`roundtrip/known_failures.yml` is empty: every case that was recorded here
+has been fixed and retired, and the round-trip harness now requires every
+corpus case to round-trip. The record below preserves the triage of the
+retired cases.
+
+Each former entry named its category, and each category was triaged
+somewhere:
 
 | Category | Meaning | Triaged in |
 |---|---|---|
@@ -19,33 +24,36 @@ the LaTeX and RST cases are also sealed as expected downgrades in
 The RST defects of ceradoc/ceradoc-ruby#647 are fixed: `rst:edge/empty` and
 `rst:edge/blank-lines-only` now seal vectors, the enumerated-family,
 grid-table-span, inline-escape and internal-target cases round-trip, and the
-remaining RST entries are documented downgrades (feature-matrix RST
-limitations 2, 3 and 7).
+former `rst:` known failures (`directives.rst`, `document.rst`) were retired
+when table header rows (#793) and image `:alt:` write-back (#796) landed.
+The remaining RST entries in `expected_downgrades.yml` are format
+limitations (simple tables normalize to grid; non-docinfo field lists become
+definition lists), not round-trip failures.
 
-The `asciidoc:` and `markdown:` entries below are engine-independent
-source-fixture or policy cases rather than Rust-parser or transform parity
-defects.
+The formerly `asciidoc:` and `markdown:` entries below were fixed source or
+policy cases; each is recorded with the change that resolved it.
 
 ## asciidoc-metanorma-2018
 
-`ceradoc/spec/fixtures/metanorma_org_posts/2018-12-05-intro-to-metanorma.adoc`
+Resolved in #798: `ceradoc/spec/fixtures/metanorma_org_posts/2018-12-05-intro-to-metanorma.adoc`
 places a style attribute list before the block title (`.The author ...`) and
-a second attribute list before the `image::` directive. That is outside valid
-AsciiDoc block metadata ordering; canonical serialization attaches the title
-to the image, so the first parse contains a stray title paragraph. The fixture
-is a malformed source document, not an engine transform difference.
+a second attribute list before the `image::` directive. The block header now
+accepts attribute lists on both sides of the title, so the title attaches to
+the image and the document round-trips.
 
 ## asciidoc-metanorma-2019
 
-`ceradoc/spec/fixtures/metanorma_org_posts/2019-10-08-metanorma-with-latex-support-alpha.adoc`
-uses the same nonstandard block-title/attribute-list ordering.
+Resolved in #798: `ceradoc/spec/fixtures/metanorma_org_posts/2019-10-08-metanorma-with-latex-support-alpha.adoc`
+uses the same block-title/attribute-list ordering, which now round-trips.
 
 ## asciidoc-syntax
 
-`docs/_references/asciidoc-syntax.adoc` contains malformed nested listing
-fence sequences (`----` delimiters nested inside a four-dash block, with stray
-closing delimiters). The serializer canonicalizes the stray delimiters as a
-paragraph on re-parse; the source is not valid nested-listing AsciiDoc.
+Resolved in #799: `docs/_references/asciidoc-syntax.adoc` contains nested
+listing fence sequences (`----` delimiters nested inside a four-dash block,
+with stray closing delimiters) plus a `[source,asciidoc]` header on a `++++`
+pass block. The serializer now restores the leading style positional for that
+verbatim block, so its language and positional element attribute survive the
+re-parse and the document round-trips.
 
 ## asciidoc-html-conversion
 
@@ -62,28 +70,26 @@ lines (`* [[[commonmark,1]]] ...`); the grammar now parses those into
 
 ## markdown-mixed-list-tabs
 
-`ceradoc-markdown/spec/fixtures/kramdown/block/08_list/mixed.text` uses
-kramdown tab-after-list-marker syntax (`*\titem`). The sealed Markdown vector
-contract contains vectors that intentionally parse standalone tab markers as
-paragraph text; changing the grammar would invalidate those sealed vectors.
-This is a fixture-level kramdown dialect conflict.
+Resolved in #800: the CoreModel transform aligns tab-after-marker list item
+inline text with the item content, and the Markdown lane indents paragraph
+continuation lines that would otherwise open a new block on re-parse.
+The grammar and the sealed tab-marker vectors are unchanged.
 
 ## markdown-comment-extension
 
-`ceradoc-markdown/spec/fixtures/kramdown/block/12_extension/comment.text`
-exercises kramdown comment extension blocks. Markdown serialization defaults to
-`suppress_comments: true` (pinned by the generated-model serializer specs), so
-CommentBlock nodes are intentionally suppressed during serialization; the
-roundtrip harness expects them preserved. This is a serializer-policy case.
+Resolved in #801: a kramdown `{::comment}` extension keeps its raw delimiter
+on the CoreModel CommentBlock, so the Markdown lane emits the extension
+again instead of applying the `suppress_comments` policy; CommentBlock nodes
+without that delimiter are still suppressed by default.
 
 ## markdown-footnote-backlink-inline
 
-`ceradoc-markdown/spec/fixtures/kramdown/span/04_footnote/backlink_inline.text`
-uses kramdown empty-footnote-definition folding with indented continuations.
-The fold is context-dependent in kramdown and outside the CommonMark footnote
-contract.
+Resolved in #802: the empty-footnote definitions are paragraphs whose
+continuation lines were indented in source (`# A header`, `> blockquote`,
+list markers). The Markdown lane re-indents paragraph continuation lines
+that would otherwise open a block on re-parse, so the document round-trips.
 
 ## markdown-footnote-definitions
 
-`ceradoc-markdown/spec/fixtures/kramdown/span/04_footnote/definitions.text`
-has the same context-dependent empty footnote-definition fold.
+Resolved in #802: same paragraph continuation-line fix as
+`markdown-footnote-backlink-inline`.

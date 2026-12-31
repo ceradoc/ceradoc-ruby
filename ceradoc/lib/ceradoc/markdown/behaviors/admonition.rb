@@ -7,7 +7,9 @@ module Ceradoc
       # that the setter can call `super` into the attribute setter that
       # lutaml defines on the class itself.
       module Admonition
-        ALLOWED_TYPES = %w[note tip warning important caution].freeze
+        # Shared with the per-format convention table (#804).
+        ALLOWED_TYPES = Ceradoc::Conventions.default_registry
+                                            .fetch(:markdown, :admonition_styles)
 
         # Normalize type on assignment. Callers can pass "NOTE", "Note",
         # or "note" — storage is always lowercase so downstream comparison

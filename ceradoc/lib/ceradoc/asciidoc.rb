@@ -110,6 +110,7 @@ module Ceradoc
         case document
         when Ceradoc::CoreModel::Base
           document = Transform::TableCellEscaping.apply(document)
+          document = Transform::VerbatimLanguageStyle.apply(document)
 
           serialized = native_serialize_document(document, options)
           return serialized if serialized

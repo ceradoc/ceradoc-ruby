@@ -18,15 +18,18 @@ module Ceradoc
           # It is rarely used directly but exists in the AsciiDoc spec;
           # treating it as a real admonition prevents it from collapsing
           # to an ExampleBlock when applied to a delimited block.
-          BUILTIN = %w[note tip warning caution important editor todo admonition].freeze
+          #
+          # The built-in list lives in the shared convention table (#804);
+          # runtime extensions go through the same per-Ractor registry.
+          BUILTIN = Ceradoc::Conventions.default_registry
+                                        .fetch(:asciidoc, :admonition_styles)
 
           class << self
             # True if +style+ (case-insensitive) is a known admonition style.
             def admonition?(style)
               return false if style.nil?
 
-              name = style.to_s.downcase
-              BUILTIN.include?(name) || custom.include?(name)
+              Ceradoc::Conventions.known?(:asciidoc, :admonition_styles, style)
             end
 
             # Canonical uppercase form for +style+, or nil if unknown.
@@ -41,25 +44,28 @@ module Ceradoc
 
             # All registered style names (BUILTIN + custom), lowercased.
             def all_styles
-              (BUILTIN + custom).freeze
+              styles = Ceradoc::Conventions.fetch(:asciidoc, :admonition_styles)
+              styles || BUILTIN
             end
 
             # Register an additional admonition style. Open for extension.
             def register(style)
-              name = style.to_s.downcase
-              styles = custom
-              styles << name unless styles.include?(name) || BUILTIN.include?(name)
+              Ceradoc::Conventions.register(
+                :asciidoc, layer: :admonition_styles,
+                           admonition_styles: [style.to_s.downcase]
+              )
               self
             end
 
-            # Reset custom registrations. Intended for specs.
+            # Reset this Ractor's convention registry. Intended for specs.
             def reset!
-              custom.clear
+              Ceradoc::Conventions.reset!
               self
             end
 
+            # Styles supplied by extensions beyond the built-in list.
             def custom
-              RactorSupport.fetch(:admonition_styles_custom) { [] }
+              all_styles - BUILTIN
             end
           end
         end
