@@ -138,6 +138,11 @@
 
 ### Fixed
 
+- AsciiDoc CoreModel parsing keeps the enclosing section scope and its tail
+  after block headers with attribute lists on both sides of a title, block
+  delimiter lines with trailing whitespace, and list continuations separated
+  from their item by blank lines; a standalone `+` line remains a paragraph
+  instead of ending the section.
 - The deprecated `ceradoc-adoc` shim gem (2.0.58) requires `ceradoc >= 3.0.23`,
   the release that ships the AsciiDoc frontend and fixed bibliography
   serializers, so a fresh bundle constrained to `ceradoc >= 3.0.14, < 3.0.24`
