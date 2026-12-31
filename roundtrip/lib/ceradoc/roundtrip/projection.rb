@@ -13,7 +13,7 @@ module Ceradoc
     # (soft breaks, entity boundaries), so adjacent TextContent siblings
     # are merged by concatenation before comparison.
     module Projection
-      IGNORED_ATTRIBUTES = %i[source_line].freeze
+      IGNORED_ATTRIBUTES = %i[source_line explicit_id].freeze
       TEXTUAL_TYPE = 'TextContent'
       # Inline containers keep the raw source run in `content` alongside
       # the structured `children`; the raw echo never survives canonical

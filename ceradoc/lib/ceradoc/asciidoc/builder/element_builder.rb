@@ -19,6 +19,7 @@ module Ceradoc
           Ceradoc::CoreModel::SectionElement.new(
             title: extract_text_content(section_ast[:title]),
             id: section_ast[:id],
+            explicit_id: !section_ast[:id].to_s.empty?,
             level: extract_level(section_ast),
             children: build_section_contents(section_ast[:contents]) +
                       build_subsections(section_ast[:sections]),

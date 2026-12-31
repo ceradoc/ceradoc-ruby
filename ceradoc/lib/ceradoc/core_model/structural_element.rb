@@ -132,6 +132,12 @@ module Ceradoc
       # code internally; legacy `jp` is canonicalized to `ja` on input.
       attribute :lang, :string
 
+      # True when #id came from an authored block anchor (`[[id]]` or
+      # `[#id]`) in the source; nil when Ceradoc generated the id from the
+      # title and parent id. Distinguishes authored anchors from generated
+      # ids without comparing against IdGenerator.
+      attribute :explicit_id, :boolean
+
       # Typed inline children of the section title (a title is a single
       # heading line in AsciiDoc; markup in it becomes inline elements).
       attribute :title_children, Base, collection: true, polymorphic_class: true

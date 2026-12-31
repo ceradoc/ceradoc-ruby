@@ -559,4 +559,62 @@ RSpec.describe 'AsciiDoc CoreModel parser gaps (#756)' do
       expect(block.children.map(&:content)).to eq(%w[foo bar])
     end
   end
+
+  describe '11. consecutive block anchors before a section heading' do
+    it 'keeps the section and uses the last authored anchor as its id' do
+      core = parse(<<~ADOC)
+        = T
+        :docfile: t.adoc
+
+        [[SE_Part_Art_Sect_Div]]
+        [[SE_Part]]
+        [[SE_Art]]
+        [[SE_Sect]]
+        [[SE_Div]]
+        ==== Part Art
+
+        Text.
+
+        == Next
+
+        Next text.
+      ADOC
+
+      expect(core.children.map(&:class)).to eq(
+        [
+          Ceradoc::CoreModel::HeaderElement,
+          Ceradoc::CoreModel::SectionElement,
+          Ceradoc::CoreModel::SectionElement
+        ]
+      )
+      part, next_section = core.children.last(2)
+      expect(part.title).to eq('Part Art')
+      expect(part.id).to eq('SE_Div')
+      expect(part.explicit_id).to be true
+      expect(part.children.map(&:content)).to eq(['Text.'])
+      expect(next_section.title).to eq('Next')
+      expect(next_section.id).to eq('_next')
+      expect(next_section.explicit_id).to be_nil
+    end
+
+    it 'marks a single authored anchor and leaves generated ids unflagged' do
+      core = parse(<<~ADOC)
+        = T
+
+        [[s1]]
+        === Examples
+
+        text
+
+        === After
+
+        text
+      ADOC
+      examples, after = core.children.last(2)
+      expect(examples.id).to eq('s1')
+      expect(examples.explicit_id).to be true
+      expect(after.id).to eq('_after')
+      expect(after.explicit_id).to be_nil
+    end
+  end
 end
