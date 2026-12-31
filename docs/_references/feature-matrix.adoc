@@ -281,19 +281,24 @@ canonical CoreModel.
   and a bound that stopped further derivation is reported as a diagnostic.
 * *Conformance* — `assert <expression>` is evaluated; a failure names the
   assertion (`assertion failed: <expression>`).
+* *Functions* — `fn name(params) -> type { body }` (module member or
+  document-local) executes its body: parameters are bound, calls check
+  arity and parameter/result types, and recursion is bounded by the depth
+  budget (`max_depth`, default `8`). Body expressions survive the format
+  model and CoreModel round trip.
+* *Call arguments* — a method-call or review-annotation argument value is
+  evaluated in the caller's context (`this`/`parent`/`root` paths and
+  `{ … }` interpolations); an unresolved path is a diagnostic, and the
+  source spelling is preserved on the round trip.
+* *Module-driven Validation and Lint* — a declared module supplies the
+  schema the generic `Ceradoc::Validation` and `Ceradoc::Lint` subsystems
+  check a document against: `Vocabulary#validation_schema` (bound to the
+  shared `Conformance` checker), `Ceradoc::Selagraph.validate` and
+  `Ceradoc::Selagraph.lint(…, modules: […])`; the same checker is
+  `SEL004`.
 * *Round trip* — the program is the document: a mode directive, a module,
-  a rule and an assert all serialize back to the source spelling and survive
-  CoreModel.
-
-=== Interpretive mode, not implemented
-
-* *Function bodies* — `fn` declares a signature only; a call to a declared
-  function reports an unknown function rather than invoking a body.
-* *Call arguments* — an argument on a method call (`from: this.foreword`) is
-  carried as written and is not evaluated; an interpolation `{ … }` is.
-* *Driving `Validation` and `Lint` from a declared module* — the declared
-  type check runs in `Selagraph.evaluate`; the generic `Validation` and
-  `Lint` subsystems are not yet driven from a module.
+  a rule, a function, an assert and a call all serialize back to the source
+  spelling and survive CoreModel.
 
 == Document Structure Features
 

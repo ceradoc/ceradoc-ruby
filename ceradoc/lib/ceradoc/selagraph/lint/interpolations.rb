@@ -22,10 +22,15 @@ module Ceradoc
         IMPLICIT_MODULES = %w[document root doc].freeze
         RAW_MATH_TYPES = %w[math.formula].freeze
 
+        def initialize(vocabulary: nil)
+          super()
+          @vocabulary = vocabulary
+        end
+
         def check(document, path)
-          vocabulary = vocabulary_of(document)
+          vocabulary = @vocabulary || vocabulary_of(document)
           imported = imports_of(document)
-          groups = meta_groups(document)
+          groups = vocabulary.meta_groups
 
           interpolations(document).filter_map do |node|
             reason = unresolved(node, vocabulary, imported, groups)
@@ -76,17 +81,6 @@ module Ceradoc
           return nil if vocabulary.type?(qualified)
 
           "{ #{source} } names no type #{qualified} of module #{module_name}"
-        end
-
-        # `module.group` -> the group's declared field names.
-        def meta_groups(document)
-          nodes(document).grep(Ceradoc::Selagraph::Model::ModuleDeclaration)
-                         .each_with_object({}) do |declaration, out|
-            Array(declaration.metas).each do |meta|
-              names = Array(meta.fields).map { |field| field.name.to_s }
-              out[[declaration.name, meta.name].join('.')] = names
-            end
-          end
         end
 
         def interpolations(document)

@@ -434,6 +434,22 @@ RSpec.describe Ceradoc::Selagraph do
       end
     end
 
+    context 'with blank lines in a delimited block' do
+      let(:source) { "----\na\n\n  \nb\n----\n" }
+
+      it 'keeps the blank and whitespace-only lines in the model' do
+        block = document.blocks.first
+
+        expect(block).to be_a(Ceradoc::Selagraph::Model::DelimitedBlock)
+        expect(block.lines).to eq(['a', '', '  ', 'b'])
+        expect(block.text).to eq("a\n\n  \nb")
+      end
+
+      it 'round-trips the delimited block byte for byte' do
+        expect(Ceradoc::Selagraph::Serializer.serialize(document)).to eq(source)
+      end
+    end
+
     context 'with a bare tilde-run delimited block' do
       let(:source) do
         <<~SEL

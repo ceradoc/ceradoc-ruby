@@ -50,6 +50,13 @@ module Ceradoc
     autoload :Diagnostic, "#{__dir__}/selagraph/diagnostic"
     autoload :Assertion, "#{__dir__}/selagraph/assertion"
     autoload :Vocabulary, "#{__dir__}/selagraph/vocabulary"
+    # Shared declared-type conformance check: evaluator diagnostics, the
+    # generic Validation schema and the Lint rule all read this one checker.
+    autoload :Conformance, "#{__dir__}/selagraph/conformance"
+    # Structural parameter/result type matching for declared functions.
+    autoload :TypeCheck, "#{__dir__}/selagraph/type_check"
+    # Method-call / review-annotation argument evaluation.
+    autoload :ArgumentEvaluator, "#{__dir__}/selagraph/argument_evaluator"
     # An LML model schema imported with `use <module> from "<path>"`.
     autoload :ImportedSchema, "#{__dir__}/selagraph/imported_schema"
     autoload :Tree, "#{__dir__}/selagraph/tree"
@@ -73,6 +80,29 @@ module Ceradoc
 
       def parse_file(path, **)
         parse(File.read(path))
+      end
+
+      # Validate a Selagraph document (model or source) against the semantic
+      # types its own `module` blocks and the supplied +modules+ declare,
+      # through the generic {Ceradoc::Validation} subsystem. Returns a
+      # {Ceradoc::Validation::Result}.
+      def validate(document_or_text, modules: [])
+        document = document_or_text.is_a?(Model::Document) ? document_or_text : parse(document_or_text)
+        Vocabulary.for_document(document, modules: modules).validate(document)
+      end
+
+      # Lint a Selagraph document (model or source) with the declared module
+      # vocabulary its own `module` blocks and the supplied +modules+
+      # provide, through the generic {Ceradoc::Lint} subsystem. Returns the
+      # {Ceradoc::Lint::Diagnostic} array.
+      def lint(document_or_text, modules: [], anchor: 'document.sel', only: nil, except: nil)
+        document = document_or_text.is_a?(Model::Document) ? document_or_text : parse(document_or_text)
+        text = document_or_text.is_a?(Model::Document) ? serialize(document_or_text) : document_or_text.to_s
+        vocabulary = Vocabulary.for_document(document, modules: modules)
+        registry = Ceradoc::Lint::Registry.new
+        Ceradoc::Selagraph::Lint.rules_for(vocabulary).each { |rule| registry.register(rule) }
+        Ceradoc::Lint::Runner.new(format: :selagraph, registry: registry, only: only, except: except)
+                             .run_text(text, format: :selagraph, anchor: anchor)
       end
 
       # Parse Selagraph text straight into CoreModel.

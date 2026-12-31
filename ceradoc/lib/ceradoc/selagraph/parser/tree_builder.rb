@@ -49,6 +49,7 @@ module Ceradoc
           when :attribute then add_attribute(body)
           when :typed_block then add_typed_block(body)
           when :typed_brace_block then add_typed_brace_block(body)
+          when :fn_statement then add_function_statement(body)
           else
             @attribute_target = nil
             add_block(build_block(kind, body))
@@ -185,6 +186,12 @@ module Ceradoc
           add_block(build_typed_brace_block(body))
         end
 
+        # A document-local `fn` statement.
+        def add_function_statement(body)
+          @attribute_target = nil
+          add_block(build_function_declaration(body[:fn_declaration]))
+        end
+
         def build_typed_brace_block(body)
           return build_one_line_typed_block(body[:head]) if body.key?(:head)
 
@@ -267,10 +274,40 @@ module Ceradoc
             param = node[:param]
             next nil if param.nil?
 
-            Model::FunctionParameter.new(name: text_of(param, :name), type: text_of(param, :type))
+            Model::FunctionParameter.new(name: text_of(param, :name),
+                                         type: text_of(param, :type).to_s.strip)
           end
-          Model::FunctionDeclaration.new(name: text_of(raw, :name), params: params,
-                                         result: text_of(raw, :result))
+          source, multiline = function_body_source(raw[:fn_body])
+          Model::FunctionDeclaration.new(
+            name: text_of(raw, :name), params: params, result: text_of(raw, :result),
+            expressions: function_body_expressions(source, multiline), source: source,
+            multiline: multiline
+          )
+        end
+
+        # The body text of an `fn` declaration — one expression (`{ expr }`)
+        # or a block of expressions, one per line — and whether it was
+        # written as a block. A declaration with no braces has no body
+        # (`source` nil).
+        def function_body_source(body)
+          return [nil, nil] unless body.is_a?(Hash)
+
+          if body.key?(:lines)
+            lines = Array(body[:lines]).filter_map do |node|
+              statement = node.is_a?(Hash) ? node[:statement] : nil
+              text_of(statement, :expression)&.strip
+            end.reject(&:empty?)
+            [lines.join("\n"), true]
+          else
+            [text_of(body, :body).to_s.strip, false]
+          end
+        end
+
+        def function_body_expressions(source, multiline)
+          return [] if source.nil?
+
+          lines = multiline ? source.split("\n") : [source]
+          lines.filter_map { |line| @parser.parse_expression(line) }
         end
 
         def build_rule_declaration(body)

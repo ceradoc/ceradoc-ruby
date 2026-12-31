@@ -32,6 +32,10 @@ module Ceradoc
         self.class.id
       end
 
+      def format
+        self.class.format
+      end
+
       # The mechanical corrections this rule offers for its findings
       # over +document+ (the parsed format model) and +path+ (#764).
       # Each entry is a {Ceradoc::Lint::Fix} naming the diagnostic code

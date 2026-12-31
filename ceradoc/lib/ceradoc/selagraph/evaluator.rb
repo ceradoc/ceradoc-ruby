@@ -27,23 +27,13 @@ module Ceradoc
       # The bound on rule derivation: a rule whose product keeps producing
       # new matches stops after this many passes and the bound is reported
       # as a diagnostic. A rule's own `depth:` slot may state a tighter bound.
+      # All evaluation options default the recursion bound to the same
+      # `max_depth` option the rule derivation uses.
       DEFAULT_MAX_DEPTH = 8
 
-      # Nodes that are program rather than content when a section is checked
-      # against its declared type.
-      PROGRAM_NODES = [Model::Attribute, Model::RuleDeclaration, Model::AssertStatement,
-                       Model::ModuleDeclaration, Model::ModuleImport, Model::Anchor,
-                       Model::DocumentAttribute, Model::Preamble, Model::ModeDirective].freeze
-
       # The slot name of each content node class, as a type's `allows:` list
-      # spells it.
-      CONTENT_KINDS = {
-        Model::Section => 'section', Model::Paragraph => 'paragraph', Model::List => 'list',
-        Model::Table => 'table', Model::Image => 'image', Model::Term => 'term',
-        Model::Definition => 'definition', Model::Admonition => 'admonition',
-        Model::DelimitedBlock => 'block', Model::Bibliography => 'bibliography',
-        Model::ReviewAnnotation => 'annotation'
-      }.freeze
+      # spells it — shared with {Conformance}.
+      CONTENT_KINDS = Conformance::CONTENT_KINDS
 
       # Node classes that occupy a frame of the context stack when the
       # evaluator walks into them: document → module → section → block →
@@ -78,7 +68,9 @@ module Ceradoc
 
         diagnostics = []
         vocabulary = build_vocabulary(diagnostics)
-        expressions = Expression::Evaluator.new(vocabulary: vocabulary, diagnostics: diagnostics)
+        expressions = Expression::Evaluator.new(vocabulary: vocabulary,
+                                                diagnostics: diagnostics,
+                                                depth_budget: bound)
         document = derive(@document, expressions, diagnostics)
         document = interpolate(document, expressions, diagnostics)
         validate_types(document, vocabulary, diagnostics)
@@ -94,11 +86,11 @@ module Ceradoc
       # ---- vocabulary ----
 
       def build_vocabulary(diagnostics)
-        declarations = Tree.collect(@document, Model::ModuleDeclaration)
-        declarations.concat(extra_module_declarations)
+        declarations = Vocabulary.declarations_from(@document, @extra_modules)
         imports = resolve_imports(diagnostics)
         @imported_schemas = imports
-        vocabulary = Vocabulary.build(declarations, imported: imports)
+        vocabulary = Vocabulary.build(declarations, imported: imports,
+                                                    functions: Vocabulary.functions_from(@document))
         check_imports(vocabulary, diagnostics)
         vocabulary
       end
@@ -150,81 +142,17 @@ module Ceradoc
         base.nil? ? Dir.pwd : base.to_s
       end
 
-      def extra_module_declarations
-        @extra_modules.flat_map do |item|
-          case item
-          when Model::ModuleDeclaration then [item]
-          when Model::Document then Tree.collect(item, Model::ModuleDeclaration)
-          when String then Tree.collect(Ceradoc::Selagraph.parse(item), Model::ModuleDeclaration)
-          else
-            raise ArgumentError, "Cannot read a Selagraph module from #{item.class}"
-          end
-        end
-      end
-
       # A declared type is a schema: a section typed with a declared type is
       # checked against the title it requires and the content it allows. The
       # check runs on the derived document, so content a rule derived is
-      # held to the same schema as authored content.
+      # held to the same schema as authored content; the rule itself is the
+      # shared {Conformance} checker, so Validation and Lint read the same
+      # verdict.
       def validate_types(document, vocabulary, diagnostics)
-        Tree.collect(document, Model::Section).each do |section|
-          type = vocabulary.type(section.semantic_type.to_s)
-          next if type.nil?
-
-          check_title(section, type, diagnostics)
-          check_requires(section, type, diagnostics)
-          check_allows(section, type, vocabulary, diagnostics)
-        end
-      end
-
-      # A title is required when the type says `title: required` or lists
-      # `title` under `requires:`; `title: none` forbids one.
-      def check_title(section, type, diagnostics)
-        title = section.title.to_s.strip
-        title = section.declared_title.to_s.strip if title.empty?
-        required = type.title_mode == 'required' || Array(type.requires).include?('title')
-        if required && title.empty?
+        Conformance.new(vocabulary).violations(document).each do |violation|
           diagnostics << Diagnostic.new(code: :schema_violation,
-                                        message: "#{type.qualified_name} requires a title")
-        elsif type.title_mode == 'none' && !title.empty?
-          diagnostics << Diagnostic.new(code: :schema_violation,
-                                        message: "#{type.qualified_name} allows no title")
+                                        message: violation.message, path: violation.path)
         end
-      end
-
-      def check_requires(section, type, diagnostics)
-        Array(type.requires).each do |slot|
-          next if slot == 'title'
-          next if content_kinds(section).include?(slot)
-
-          diagnostics << Diagnostic.new(code: :schema_violation,
-                                        message: "#{type.qualified_name} requires #{slot}")
-        end
-      end
-
-      def check_allows(section, type, vocabulary, diagnostics)
-        slots = type.allowed_slots(vocabulary)
-        return if slots.empty?
-
-        content_kinds(section).each do |kind|
-          next if slots.include?(kind)
-
-          diagnostics << Diagnostic.new(code: :schema_violation,
-                                        message: "#{type.qualified_name} does not allow #{kind}")
-        end
-      end
-
-      # The content kinds of a section's direct children, in order. Attribute
-      # lines and interpretive declarations are program, not content.
-      def content_kinds(section)
-        Array(section.blocks).reject { |block| PROGRAM_NODES.any? { |klass| block.is_a?(klass) } }
-                             .map { |block| content_kind(block) }
-      end
-
-      def content_kind(node)
-        CONTENT_KINDS.each { |klass, kind| return kind if node.is_a?(klass) }
-
-        node.model_type.to_s.downcase
       end
 
       # `use iso-standard` imports a declared module; importing one the
@@ -638,20 +566,36 @@ module Ceradoc
         return node unless node.is_a?(Model::Base)
         return evaluate_interpolation(node, context, expressions, diagnostics) if node.is_a?(Model::Interpolation)
 
+        overrides = argument_overrides(node, context, expressions, diagnostics)
         attributes = {}
         changes = {}
         node.class.attributes.each_key do |name|
           next if name == :model_type
 
-          value = node.public_send(name)
+          original = node.public_send(name)
+          value = overrides.key?(name) ? overrides[name] : original
           new_value = transform_value(value, context, expressions, diagnostics)
-          changes[name] = new_value unless new_value.equal?(value)
+          changes[name] = new_value unless new_value.equal?(original)
           attributes[name] = new_value
         end
         return node if changes.empty?
 
         refresh_derived_text(node, attributes, changes)
         node.class.new(**attributes)
+      end
+
+      # Evaluate the arguments of a method call or review annotation in the
+      # interpretive document. Evaluation happens in the caller's context —
+      # the node the call sits inside — so `this`/`parent`/`root` name the
+      # enclosing frames, not the call node. The source spelling stays in
+      # `value`; `evaluated` carries the resolved value.
+      def argument_overrides(node, context, expressions, diagnostics)
+        return {} unless node.is_a?(Model::MethodCall) || node.is_a?(Model::ReviewAnnotation)
+
+        call_context = context.this.equal?(node) ? context.parent_context : context
+        arguments = ArgumentEvaluator.new(expressions: expressions, diagnostics: diagnostics)
+                                     .evaluate(Array(node.arguments), call_context)
+        { arguments: arguments }
       end
 
       def transform_value(value, context, expressions, diagnostics)

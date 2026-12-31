@@ -98,41 +98,105 @@ module Ceradoc
         end
       end
 
-      # A declared function signature.
+      # A declared function signature. +body+ holds the body's source lines
+      # when the declaration carries a body (`fn name(...) -> type { … }`),
+      # and nil for a signature-only declaration. The lines are frozen
+      # strings so the entry stays shareable.
       class FunctionEntry
-        attr_reader :qualified_name, :module_name, :name, :params, :result
+        attr_reader :qualified_name, :module_name, :name, :params, :result, :body
 
-        def initialize(qualified_name:, module_name:, name:, params: [], result: nil)
+        def initialize(qualified_name:, module_name:, name:, params: [], result: nil,
+                       body: nil)
           @qualified_name = qualified_name
           @module_name = module_name
           @name = name
           @params = params
           @result = result
+          @body = body
+          freeze
+        end
+      end
+
+      # A declared metadata group: its qualified name and the field names it
+      # declares (`module.group` -> [field, ...]).
+      class MetaEntry
+        attr_reader :qualified_name, :module_name, :name, :fields
+
+        def initialize(qualified_name:, module_name:, name:, fields: [])
+          @qualified_name = qualified_name
+          @module_name = module_name
+          @name = name
+          @fields = fields
           freeze
         end
       end
 
       class << self
         def empty
-          new(types: {}.freeze, modules: {}.freeze, functions: {}.freeze)
+          new(types: {}.freeze, modules: {}.freeze, functions: {}.freeze, metas: {}.freeze)
         end
 
         # Build the table from model declarations and imported schemas.
-        # Returns a frozen, shareable Vocabulary.
-        def build(declarations, imported: [])
+        # Returns a frozen, shareable Vocabulary. +functions+ are
+        # document-local function declarations (top-level `fn` statements)
+        # registered under their bare names; module functions are read off
+        # their ModuleDeclaration.
+        def build(declarations, imported: [], functions: [])
           types = {}
           modules = {}
-          functions = {}
+          function_entries = {}
+          metas = {}
           Array(declarations).each do |declaration|
-            collect_declaration(declaration, types, modules, functions)
+            collect_declaration(declaration, types, modules, function_entries, metas)
+          end
+          Array(functions).each do |function|
+            next unless function.is_a?(Model::FunctionDeclaration)
+
+            name = freeze_string(function.name)
+            function_entries[name] = function_entry(name, nil, function)
           end
           Array(imported).each do |schema|
             collect_import(schema, types, modules)
           end
-          new(types: sorted(types), modules: sorted(modules), functions: sorted(functions))
+          new(types: sorted(types), modules: sorted(modules),
+              functions: sorted(function_entries), metas: sorted(metas))
+        end
+
+        # The `module` declarations of a document plus any modules passed in
+        # (a ModuleDeclaration, a Document, or Selagraph source text).
+        def declarations_from(document, modules = [])
+          declarations =
+            if document.is_a?(Model::Document)
+              Tree.collect(document, Model::ModuleDeclaration)
+            else
+              []
+            end
+          declarations + Array(modules).flat_map { |item| module_declarations_of(item) }
+        end
+
+        # The document-local (top-level) function declarations of a document.
+        def functions_from(document)
+          return [] unless document.is_a?(Model::Document)
+
+          Tree.collect(document, Model::FunctionDeclaration)
+        end
+
+        # The vocabulary of a document and the modules supplied alongside it.
+        def for_document(document, modules: [])
+          build(declarations_from(document, modules), functions: functions_from(document))
         end
 
         private
+
+        def module_declarations_of(item)
+          case item
+          when Model::ModuleDeclaration then [item]
+          when Model::Document then Tree.collect(item, Model::ModuleDeclaration)
+          when String then Tree.collect(Ceradoc::Selagraph.parse(item), Model::ModuleDeclaration)
+          else
+            raise ArgumentError, "Cannot read a Selagraph module from #{item.class}"
+          end
+        end
 
         # An imported schema (an LML module) contributes its classes as the
         # module's semantic types; the entries are the same TypeEntry shape a
@@ -151,17 +215,20 @@ module Ceradoc
           )
         end
 
-        def collect_declaration(declaration, types, modules, functions)
+        def collect_declaration(declaration, types, modules, functions, metas)
           module_name = freeze_string(declaration.name)
           type_names = []
           function_names = []
+          meta_names = []
           Array(declaration.types).each do |type|
             qualified = freeze_string([module_name, type.name].join('.'))
             types[qualified] = type_entry(qualified, module_name, type)
             type_names << qualified
           end
-          meta_names = Array(declaration.metas).map do |meta|
-            freeze_string([module_name, meta.name].join('.'))
+          Array(declaration.metas).each do |meta|
+            qualified = freeze_string([module_name, meta.name].join('.'))
+            metas[qualified] = meta_entry(qualified, module_name, meta)
+            meta_names << qualified
           end
           Array(declaration.functions).each do |function|
             qualified = freeze_string([module_name, function.name].join('.'))
@@ -173,6 +240,15 @@ module Ceradoc
             types: type_names.freeze,
             metas: meta_names.freeze,
             functions: function_names.freeze
+          )
+        end
+
+        def meta_entry(qualified, module_name, meta)
+          MetaEntry.new(
+            qualified_name: qualified,
+            module_name: module_name,
+            name: freeze_string(meta.name),
+            fields: freeze_strings(Array(meta.fields).map(&:name))
           )
         end
 
@@ -197,8 +273,23 @@ module Ceradoc
             module_name: module_name,
             name: freeze_string(function.name),
             params: params.freeze,
-            result: freeze_string(function.result)
+            result: freeze_string(function.result),
+            body: function_body(function)
           )
+        end
+
+        # The frozen source lines of a function's body, or nil when the
+        # declaration is a signature only.
+        def function_body(function)
+          return nil if function.source.nil?
+
+          source = function.source.to_s
+          lines = if function.multiline
+                    source.split("\n")
+                  else
+                    (source.empty? ? [] : [source])
+                  end
+          lines.map { |line| freeze_string(line) }.freeze
         end
 
         def freeze_string(value)
@@ -216,12 +307,13 @@ module Ceradoc
         end
       end
 
-      attr_reader :types, :modules, :functions
+      attr_reader :types, :modules, :functions, :metas
 
-      def initialize(types:, modules:, functions:)
+      def initialize(types:, modules:, functions:, metas: {})
         @types = types
         @modules = modules
         @functions = functions
+        @metas = metas
         freeze
       end
 
@@ -268,6 +360,34 @@ module Ceradoc
 
       def function(qualified_name)
         @functions[qualified_name.to_s]
+      end
+
+      # The declared metadata group +qualified_name+ (`module.group`), or nil.
+      def meta(qualified_name)
+        @metas[qualified_name.to_s]
+      end
+
+      # `module.group` -> the group's declared field names.
+      def meta_groups
+        @metas.transform_values(&:fields)
+      end
+
+      # A generic Validation schema driven by this vocabulary: validating a
+      # Selagraph document checks every typed section against its declared
+      # type's title, required slots and allowed content.
+      def validation_schema
+        checker = Conformance.new(self)
+        Ceradoc::Validation::Schema.define do
+          rule(:schema_violation) do |document|
+            checker.violations(document).map(&:message)
+          end
+        end
+      end
+
+      # Validate a Selagraph document through the shared Validation
+      # subsystem; returns a {Ceradoc::Validation::Result}.
+      def validate(document)
+        validation_schema.validate(document)
       end
 
       # A deterministic description of a declared type, or nil when the

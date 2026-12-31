@@ -28,7 +28,7 @@ RSpec.describe 'Selagraph lint rules' do
 
   it 'declares its rule set to the Context lint registry' do
     expect(Ceradoc::Lint.registry.rule_ids(:selagraph))
-      .to contain_exactly('SEL001', 'SEL002', 'SEL003')
+      .to contain_exactly('SEL001', 'SEL002', 'SEL003', 'SEL004')
   end
 
   it 'reports nothing for a document whose types resolve' do

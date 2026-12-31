@@ -51,7 +51,7 @@ RSpec.describe Ceradoc::Formatter::Selagraph do
       once = formatter.call(text)
 
       expect(formatter.call(once)).to eq(once)
-      expect(once).to include("--\na\nb\n--\n")
+      expect(once).to include("--\na\n\n\nb\n--\n")
     end
 
     it 'is a fixed point when a passthrough block carries blank lines' do
@@ -59,7 +59,7 @@ RSpec.describe Ceradoc::Formatter::Selagraph do
       once = formatter.call(text)
 
       expect(formatter.call(once)).to eq(once)
-      expect(once).to include("++++\na\nb\n++++\n")
+      expect(once).to include("++++\na\n\n\nb\n++++\n")
     end
   end
 

@@ -25,9 +25,15 @@ module Ceradoc
           'asserts' => Model::AssertStatement
         }.freeze
 
-        def initialize(vocabulary:, diagnostics: [])
+        # Default bound on nested declared-function calls (the same
+        # `max_depth` option the evaluator uses for rule derivation).
+        DEFAULT_RECURSION_DEPTH = 8
+
+        def initialize(vocabulary:, diagnostics: [], depth_budget: DEFAULT_RECURSION_DEPTH)
           @vocabulary = vocabulary
           @diagnostics = diagnostics
+          @depth_budget = depth_budget
+          @call_depth = 0
         end
 
         def evaluate(node, context)
@@ -315,8 +321,116 @@ module Ceradoc
           when 'join' then builtin_join(arguments)
           when 'text' then builtin_text(arguments)
           when 'model.describe' then builtin_describe(arguments)
-          else unknown_function(name)
+          else evaluate_declared_call(name, arguments, context)
           end
+        end
+
+        # A call to a declared function: resolve the signature, check arity
+        # and parameter types, bind the parameters, then evaluate the body
+        # under the recursion depth budget. A signature-only declaration
+        # (no body) is not callable and stays an unknown function.
+        def evaluate_declared_call(name, arguments, context)
+          function = function_entry(name)
+          return unknown_function(name) if function.nil? || function.body.nil?
+
+          params = Array(function.params)
+          unless params.size == arguments.size
+            @diagnostics << Diagnostic.new(
+              code: :arity_mismatch,
+              message: "function #{name} expects #{params.size} argument(s), got #{arguments.size}",
+              path: name
+            )
+            return Value.empty
+          end
+
+          args = check_argument_types(function, params, arguments)
+          return recursion_exceeded(function) if @call_depth >= @depth_budget
+
+          call_context = bind_arguments(context, params, args)
+          value = with_call_depth { evaluate_function_body(function, call_context) }
+          check_result_type(function, value)
+          value
+        end
+
+        # Resolve a call name: an exact qualified name first, then a unique
+        # unqualified declaration (document-local or a module function).
+        def function_entry(name)
+          entry = @vocabulary.function(name)
+          return entry if entry
+          return nil if name.include?('.')
+
+          candidates = @vocabulary.functions.values.select { |function| function.name == name }
+          candidates.size == 1 ? candidates.first : nil
+        end
+
+        def check_argument_types(function, params, arguments)
+          params.each_with_index.map do |(param_name, param_type), index|
+            value = arguments[index] || Value.empty
+            next value if value.empty? ||
+                          TypeCheck.match?(value, param_type, @vocabulary,
+                                           module_name: function.module_name)
+
+            @diagnostics << Diagnostic.new(
+              code: :argument_type_mismatch,
+              message: "argument #{param_name} of #{function.name} must be #{param_type}",
+              path: function.name
+            )
+            value
+          end
+        end
+
+        def bind_arguments(context, params, arguments)
+          params.each_with_index.reduce(context) do |bound, ((param_name, _type), index)|
+            bound.bind(param_name, arguments[index] || Value.empty)
+          end
+        end
+
+        def with_call_depth
+          @call_depth += 1
+          yield
+        ensure
+          @call_depth -= 1
+        end
+
+        def evaluate_function_body(function, context)
+          value = Value.empty
+          Array(function.body).each do |line|
+            expression = parse_function_expression(function, line)
+            value = evaluate(expression, context) if expression
+          end
+          value
+        end
+
+        def parse_function_expression(function, line)
+          Expression::Parser.parse(line)
+        rescue Expression::ParseError => e
+          @diagnostics << Diagnostic.new(
+            code: :expression_error,
+            message: "cannot parse expression: #{line} (#{e.message})",
+            path: function.name
+          )
+          nil
+        end
+
+        def recursion_exceeded(function)
+          @diagnostics << Diagnostic.new(
+            code: :recursion_depth_exceeded,
+            message: "function #{function.name} recursion depth bound (#{@depth_budget}) exceeded",
+            path: function.name
+          )
+          Value.empty
+        end
+
+        def check_result_type(function, value)
+          return if value.empty? || function.result.nil? ||
+                    TypeCheck.match?(value, function.result, @vocabulary,
+                                     module_name: function.module_name)
+
+          @diagnostics << Diagnostic.new(
+            code: :result_type_mismatch,
+            message: "function #{function.name} must return #{function.result}",
+            path: function.name
+          )
         end
 
         def unknown_function(name)
