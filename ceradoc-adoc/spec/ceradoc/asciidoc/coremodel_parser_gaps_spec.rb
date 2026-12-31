@@ -443,4 +443,120 @@ RSpec.describe 'AsciiDoc CoreModel parser gaps (#756)' do
       end
     end
   end
+
+  describe '10. whitespace-only lines inside delimited blocks' do
+    cases = {
+      'a space-only line in an example block' => <<~ADOC,
+        === Top
+
+        text
+
+        ====
+        foo
+        \x20
+        bar
+        ====
+
+        ==== Next
+
+        text
+      ADOC
+      'a tab-only line in an example block' => <<~ADOC,
+        === Top
+
+        text
+
+        ====
+        foo
+        \t
+        bar
+        ====
+
+        ==== Next
+
+        text
+      ADOC
+      'a whitespace-only line in an open block' => <<~ADOC,
+        === Top
+
+        text
+
+        --
+        foo
+        \x20
+        bar
+        --
+
+        ==== Next
+
+        text
+      ADOC
+      'a whitespace-only line between nested example blocks in an open block' => <<~ADOC,
+        === Top
+
+        text
+
+        --
+        ====
+        one
+        ====
+        \x20
+        ====
+        two
+        ====
+        --
+
+        ==== Next
+
+        text
+      ADOC
+      'a whitespace-only line before a definition list in an example block' => <<~ADOC
+        === Top
+
+        text
+
+        ====
+        In this designation:
+        \x20
+        T:: symbol for the shape
+        ====
+
+        ==== Next
+
+        text
+      ADOC
+    }
+
+    cases.each do |name, source|
+      it "keeps the following section nested after #{name}" do
+        core = parse(source)
+
+        expect(core.children.length).to eq(1)
+        top = core.children.first
+        expect(top).to be_a(Ceradoc::CoreModel::SectionElement)
+        expect(top.title).to eq('Top')
+        expect(section_titles(top)).to eq(%w[Top Next])
+      end
+    end
+
+    it 'treats a whitespace-only line as a paragraph break inside an example block' do
+      core = parse(<<~ADOC)
+        === Top
+
+        ====
+        foo
+        \x20
+        bar
+        ====
+
+        ==== Next
+
+        text
+      ADOC
+      top = core.children.first
+      block = top.children.find { |c| c.is_a?(Ceradoc::CoreModel::ExampleBlock) }
+
+      expect(block.children.map(&:content)).to eq(%w[foo bar])
+    end
+  end
 end

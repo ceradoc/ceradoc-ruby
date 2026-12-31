@@ -138,6 +138,10 @@
 
 ### Fixed
 
+- AsciiDoc CoreModel parsing treats a whitespace-only line (spaces or tabs)
+  inside a non-verbatim delimited block as a blank line, so the closing
+  delimiter stays paired and the following section heading is no longer
+  swallowed into the block.
 - AsciiDoc serializer and model autoloads resolve against the core gem's
   own files instead of searching `$LOAD_PATH`, so the older `ceradoc-adoc`
   2.0.57 duplicate gem can no longer shadow the serializer tree and omit
