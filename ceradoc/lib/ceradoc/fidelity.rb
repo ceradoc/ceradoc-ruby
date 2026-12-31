@@ -26,7 +26,7 @@ module Ceradoc
   #   report.to_json               # generated lutaml mapping
   #
   # When the target output cannot be re-parsed (an output-only format
-  # such as `mirror_json`, a non-text serializer), the report says so
+  # such as `oscal`, a non-text serializer), the report says so
   # instead of guessing: `lossless` is nil and +note+ carries the reason.
   module Fidelity
     autoload :Loss, "#{__dir__}/fidelity/loss"

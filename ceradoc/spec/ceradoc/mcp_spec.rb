@@ -294,12 +294,12 @@ RSpec.describe Ceradoc::Mcp::Server do
 
     it 'carries the note of a conversion whose output cannot be re-parsed' do
       response = call_tool('fidelity', { 'text' => "= Doc\n\nBody.\n",
-                                         'from' => 'asciidoc', 'to' => 'mirror_json' })
+                                         'from' => 'asciidoc', 'to' => 'oscal' })
 
       expect(response.dig('result', 'isError')).to be(false)
       report = JSON.parse(text_of(response))
       expect(report['lossless']).to be_nil
-      expect(report['note']).to include('mirror_json')
+      expect(report['note']).to include('oscal')
     end
 
     it 'answers a conversion that cannot be performed with a tool error' do

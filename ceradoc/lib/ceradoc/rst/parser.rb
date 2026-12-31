@@ -20,8 +20,10 @@ module Ceradoc
       SOURCE_PATH = File.join(GRAMMAR_DIR, 'ceradoc-rst.parg').freeze
       ARTIFACT_PATH = File.join(GRAMMAR_DIR, 'ceradoc-rst.artifact.json').freeze
 
-      # Directives whose body is verbatim source code.
-      CODE_DIRECTIVES = %w[code code-block sourcecode highlight].freeze
+      # Directives whose body is verbatim source code. Read from the
+      # shared convention table (#804).
+      CODE_DIRECTIVES = Ceradoc::Conventions.default_registry
+                                            .fetch(:rst, :code_directives)
 
       def parse(source)
         @adornment_levels = {}

@@ -13,8 +13,10 @@ module Ceradoc
     # the same shape as Ceradoc::Mirror::Node.
     module Model
       # docutils' section-adornment order: a level with no recorded
-      # adornment serializes with the character at its position.
-      ADORNMENTS = %w[= - ~ ^ " ' ` : + * _ # < >].freeze
+      # adornment serializes with the character at its position. Read from
+      # the shared convention table (#804).
+      ADORNMENTS = Ceradoc::Conventions.default_registry
+                                       .fetch(:rst, :adornments)
 
       # @param level [Integer] 1-based section level
       # @param offset [Integer] adornment positions already taken: a

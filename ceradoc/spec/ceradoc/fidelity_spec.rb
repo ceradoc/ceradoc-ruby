@@ -97,16 +97,31 @@ RSpec.describe Ceradoc::Fidelity do
     end
 
     it 'reports an unparseable target as unknown with a typed note' do
-      report = described_class.report("= Doc\n\nBody.\n", from: :asciidoc, to: :mirror_json)
+      report = described_class.report("= Doc\n\nBody.\n", from: :asciidoc, to: :oscal)
 
       expect(report.lossless).to be_nil
       expect(report.lossless?).to be(false)
       expect(report.unknown?).to be(true)
       expect(report.losses).to eq([])
       expect(report.lossy?).to be(false)
-      expect(report.note).to include('mirror_json')
+      expect(report.note).to include('oscal')
       expect(report.note).to include('cannot be re-parsed')
       expect(report.to_s).to include('unknown')
+    end
+
+    it 're-parses a Mirror JSON target now that Mirror has a parse lane' do
+      report = described_class.report("= Doc\n\nBody.\n", from: :asciidoc, to: :mirror_json)
+
+      expect(report.unknown?).to be(false)
+      expect(report.lossless).not_to be_nil
+      expect(report.note).to be_nil
+    end
+
+    it 're-parses a Mirror YAML target' do
+      report = described_class.report("= Doc\n\nBody.\n", from: :asciidoc, to: :mirror_yaml)
+
+      expect(report.unknown?).to be(false)
+      expect(report.lossless).not_to be_nil
     end
 
     it 'reports a non-text target output as unknown' do
@@ -158,7 +173,7 @@ RSpec.describe Ceradoc::Fidelity do
     end
 
     it 'emits null lossless and the note for an unknown report' do
-      report = described_class.report("= Doc\n\nBody.\n", from: :asciidoc, to: :mirror_json)
+      report = described_class.report("= Doc\n\nBody.\n", from: :asciidoc, to: :oscal)
 
       json = JSON.parse(report.to_json)
 

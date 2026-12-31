@@ -74,12 +74,14 @@ selects the pure-Ruby fallback lane.
 |Selagraph (`.sel`) |✓ |✓ |Partial
 |ODT (`.odt`) |✓ |- |-
 |OSCAL (YAML/JSON/XML) |- |✓ |-
-|Mirror JSON (`.mirror.json`) |- |✓ |-
-|Mirror YAML (`.mirror.yaml`, `.mirror.yml`) |- |✓ |-
+|Mirror JSON (`.mirror.json`) |✓ |✓ |Partial
+|Mirror YAML (`.mirror.yaml`, `.mirror.yml`) |✓ |✓ |Partial
 |===
 
-NOTE: Mirror JSON/YAML are output formats; read a Mirror document with
-`Ceradoc::Mirror.from_hash` directly. ODT is input-only. HTML rendering uses
+NOTE: Mirror JSON/YAML are read with `Ceradoc.parse(text, format: :mirror_json)`
+(or `:mirror_yaml`) or `Ceradoc::Mirror.from_json`/`from_yaml`, which decode
+the typed node tree and transform it to CoreModel through the reverse
+builders. ODT is input-only. HTML rendering uses
 Liquid and runs on the main Ractor only; HTML parsing and every text-format
 conversion work in any Ractor.
 
@@ -107,7 +109,7 @@ What differs between formats is the lane that runs the artifact.
 
 |Native engine, Mirror serializer
 |Mirror (CoreModel → Mirror JSON/YAML)
-|`Ceradoc::Native::Engine#core_to_mirror` projects the CoreModel hub to the ProseMirror-compatible Mirror node tree; there is no Mirror parse lane. Pinned against the sealed Mirror vectors in `native_shadow_spec.rb` for the formats that seal them (AsciiDoc, Markdown, HTML).
+|`Ceradoc::Native::Engine#core_to_mirror` projects the CoreModel hub to the ProseMirror-compatible Mirror node tree. The input side is the Ruby Mirror lane: `Ceradoc::Mirror::Parser` decodes Mirror JSON/YAML into the typed `Mirror::Node` tree (`Mirror.from_hash`) and `MirrorToCoreModel` transforms it to CoreModel, exposed through `Ceradoc.parse(..., format: :mirror_json/:mirror_yaml)`. Serialization is pinned against the sealed Mirror vectors in `native_shadow_spec.rb` for the formats that seal them (AsciiDoc, Markdown, HTML).
 
 |Native engine, container hub lane
 |ODT, DOCX

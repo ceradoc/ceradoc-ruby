@@ -52,6 +52,7 @@ module Ceradoc
   autoload :Validation, "#{__dir__}/ceradoc/validation"
   autoload :Configurable, "#{__dir__}/ceradoc/configurable"
   autoload :FormatModule, "#{__dir__}/ceradoc/format_module"
+  autoload :Conventions, "#{__dir__}/ceradoc/conventions"
   autoload :CoreModel, "#{__dir__}/ceradoc/core_model"
   autoload :CitationSyntax, "#{__dir__}/ceradoc/citation_syntax"
   autoload :Registry, "#{__dir__}/ceradoc/registry"
@@ -118,6 +119,11 @@ module Ceradoc
     AsciiDoc::Serializer.name
     AsciiDoc::Serializer::ElementRegistry.seal!
     AsciiDoc::Transform::ElementTransformers::AdmonitionStyles.name
+    Mirror::Node.name
+    Mirror::Mark.name
+    Mirror::ParseError.name
+    Mirror::Parser.name
+    Mirror::MirrorToCoreModel.name
     Mirror::MarkReverseBuilder.name
     Reference::Materializer::Registry.seal!
     Rst::Serializer::Serializers.name
