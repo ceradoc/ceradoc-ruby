@@ -8,6 +8,7 @@ module Ceradoc
       autoload :ToCoreModel, "#{__dir__}/transform/to_core_model"
       autoload :FromCoreModel, "#{__dir__}/transform/from_core_model"
       autoload :TableCellEscaping, "#{__dir__}/transform/table_cell_escaping"
+      autoload :VerbatimLanguageStyle, "#{__dir__}/transform/verbatim_language_style"
 
       module ElementTransformers
         autoload :AdmonitionStyles, "#{__dir__}/transform/element_transformers/admonition_styles"

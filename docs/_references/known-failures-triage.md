@@ -27,24 +27,25 @@ rather than Rust-parser or transform parity defects.
 
 ## asciidoc-metanorma-2018
 
-`ceradoc/spec/fixtures/metanorma_org_posts/2018-12-05-intro-to-metanorma.adoc`
+Resolved in #798: `ceradoc/spec/fixtures/metanorma_org_posts/2018-12-05-intro-to-metanorma.adoc`
 places a style attribute list before the block title (`.The author ...`) and
-a second attribute list before the `image::` directive. That is outside valid
-AsciiDoc block metadata ordering; canonical serialization attaches the title
-to the image, so the first parse contains a stray title paragraph. The fixture
-is a malformed source document, not an engine transform difference.
+a second attribute list before the `image::` directive. The block header now
+accepts attribute lists on both sides of the title, so the title attaches to
+the image and the document round-trips.
 
 ## asciidoc-metanorma-2019
 
-`ceradoc/spec/fixtures/metanorma_org_posts/2019-10-08-metanorma-with-latex-support-alpha.adoc`
-uses the same nonstandard block-title/attribute-list ordering.
+Resolved in #798: `ceradoc/spec/fixtures/metanorma_org_posts/2019-10-08-metanorma-with-latex-support-alpha.adoc`
+uses the same block-title/attribute-list ordering, which now round-trips.
 
 ## asciidoc-syntax
 
-`docs/_references/asciidoc-syntax.adoc` contains malformed nested listing
-fence sequences (`----` delimiters nested inside a four-dash block, with stray
-closing delimiters). The serializer canonicalizes the stray delimiters as a
-paragraph on re-parse; the source is not valid nested-listing AsciiDoc.
+Resolved in #799: `docs/_references/asciidoc-syntax.adoc` contains nested
+listing fence sequences (`----` delimiters nested inside a four-dash block,
+with stray closing delimiters) plus a `[source,asciidoc]` header on a `++++`
+pass block. The serializer now restores the leading style positional for that
+verbatim block, so its language and positional element attribute survive the
+re-parse and the document round-trips.
 
 ## asciidoc-html-conversion
 
