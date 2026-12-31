@@ -17,7 +17,17 @@ RSpec.describe 'DOCX real-file integration', type: :integration do
   end
 
   after do
-    FileUtils.remove_entry(tmpdir)
+    attempts = 0
+    begin
+      FileUtils.remove_entry(tmpdir)
+    rescue Errno::EACCES, Errno::EBUSY
+      attempts += 1
+      raise if attempts > 5
+
+      GC.start
+      sleep 0.2
+      retry
+    end
   end
 
   describe 'Uniword Builder fixture generation + round-trip' do
