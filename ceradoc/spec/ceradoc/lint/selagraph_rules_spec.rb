@@ -132,6 +132,12 @@ RSpec.describe 'Selagraph lint rules' do
       expect(lint(text)).to be_empty
     end
 
+    it 'ignores braces inside a math formula, which are AsciiMath source' do
+      text = "#{vocabulary}\nAperture { type: math.formula, surface: asciimath | {:(+0.02),(0):} } mm.\n"
+
+      expect(lint(text)).to be_empty
+    end
+
     it 'reads a this-qualified path against the same vocabulary' do
       text = "#{vocabulary}\n{ this.iso-standard.meta.identifier.docnumber }\n"
 

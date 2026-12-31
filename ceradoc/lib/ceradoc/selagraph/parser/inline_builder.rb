@@ -50,14 +50,11 @@ module Ceradoc
           end
         end
 
-        RAW_CONTENT_TYPES = %w[math.formula].freeze
-
         private
 
         # `{ type: math.formula, surface: asciimath | w_max }` — an edition 5
         # typed brace node. The head carries the type and its slots, the run
-        # after the bar is content (parsed for nested markup and typed nodes;
-        # formula source is raw math, so its braces are not markup).
+        # after the bar is content (parsed for nested markup and typed nodes).
         def build_typed_inline(body)
           type_name, fields = TypedHead.parse(slice_of(body, :head).to_s)
           content = slice_of(body, :content).to_s.strip
@@ -65,14 +62,8 @@ module Ceradoc
             type_name: type_name,
             fields: fields,
             content: content,
-            inlines: typed_inlines(type_name, content)
+            inlines: content.empty? ? [] : @parser.parse_inlines(content)
           )
-        end
-
-        def typed_inlines(type_name, content)
-          return [] if RAW_CONTENT_TYPES.include?(type_name) || content.empty?
-
-          @parser.parse_inlines(content)
         end
 
         def build_nested
