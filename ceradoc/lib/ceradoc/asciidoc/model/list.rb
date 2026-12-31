@@ -17,14 +17,14 @@ module Ceradoc
       #
       module List
         # Autoload list types lazily
-        autoload :Base, 'ceradoc/asciidoc/model/list/base'
-        autoload :Core, 'ceradoc/asciidoc/model/list/core'
-        autoload :Nestable, 'ceradoc/asciidoc/model/list/nestable'
-        autoload :Ordered, 'ceradoc/asciidoc/model/list/ordered'
-        autoload :Unordered, 'ceradoc/asciidoc/model/list/unordered'
-        autoload :Definition, 'ceradoc/asciidoc/model/list/definition'
-        autoload :Item, 'ceradoc/asciidoc/model/list/item'
-        autoload :DefinitionItem, 'ceradoc/asciidoc/model/list/definition_item'
+        autoload :Base, "#{__dir__}/list/base"
+        autoload :Core, "#{__dir__}/list/core"
+        autoload :Nestable, "#{__dir__}/list/nestable"
+        autoload :Ordered, "#{__dir__}/list/ordered"
+        autoload :Unordered, "#{__dir__}/list/unordered"
+        autoload :Definition, "#{__dir__}/list/definition"
+        autoload :Item, "#{__dir__}/list/item"
+        autoload :DefinitionItem, "#{__dir__}/list/definition_item"
       end
     end
   end

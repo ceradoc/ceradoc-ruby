@@ -5,16 +5,16 @@ module Ceradoc
     module Model
       module Block
         # Autoload block types lazily
-        autoload :Core, 'ceradoc/asciidoc/model/block/core'
-        autoload :Example, 'ceradoc/asciidoc/model/block/example'
-        autoload :Literal, 'ceradoc/asciidoc/model/block/literal'
-        autoload :Listing, 'ceradoc/asciidoc/model/block/listing'
-        autoload :Open, 'ceradoc/asciidoc/model/block/open'
-        autoload :Pass, 'ceradoc/asciidoc/model/block/pass'
-        autoload :Quote, 'ceradoc/asciidoc/model/block/quote'
-        autoload :Side, 'ceradoc/asciidoc/model/block/side'
-        autoload :SourceCode, 'ceradoc/asciidoc/model/block/source_code'
-        autoload :ReviewerComment, 'ceradoc/asciidoc/model/block/reviewer_comment'
+        autoload :Core, "#{__dir__}/block/core"
+        autoload :Example, "#{__dir__}/block/example"
+        autoload :Literal, "#{__dir__}/block/literal"
+        autoload :Listing, "#{__dir__}/block/listing"
+        autoload :Open, "#{__dir__}/block/open"
+        autoload :Pass, "#{__dir__}/block/pass"
+        autoload :Quote, "#{__dir__}/block/quote"
+        autoload :Side, "#{__dir__}/block/side"
+        autoload :SourceCode, "#{__dir__}/block/source_code"
+        autoload :ReviewerComment, "#{__dir__}/block/reviewer_comment"
       end
     end
   end

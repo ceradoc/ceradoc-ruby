@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Autoload FallbackSerializer - only needed when no registered serializer is found
-autoload :FallbackSerializer, 'ceradoc/asciidoc/serializer/fallback_serializer'
+autoload :FallbackSerializer, "#{__dir__}/fallback_serializer"
 
 module Ceradoc
   module AsciiDoc

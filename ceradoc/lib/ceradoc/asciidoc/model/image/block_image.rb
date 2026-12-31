@@ -10,7 +10,7 @@ module Ceradoc
           end
 
           # Autoload nested AttributeList class
-          autoload :AttributeList, 'ceradoc/asciidoc/model/image/block_image/attribute_list'
+          autoload :AttributeList, "#{__dir__}/block_image/attribute_list"
 
           attribute :colons, :string, default: -> { '::' }
 

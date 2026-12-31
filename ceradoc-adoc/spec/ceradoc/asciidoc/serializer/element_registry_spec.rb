@@ -141,4 +141,33 @@ RSpec.describe Ceradoc::AsciiDoc::Serializer::ElementRegistry do
       expect(models).to include(Ceradoc::AsciiDoc::Model::Paragraph)
     end
   end
+
+  describe 'autoload packaging' do
+    before do
+      Ceradoc::AsciiDoc::Serializer::Registrations.load_all!
+    end
+
+    it 'registers serializers for the inline Macro and Citation models' do
+      expect(described_class.registered?(Ceradoc::AsciiDoc::Model::Inline::Macro)).to be true
+      expect(described_class.registered?(Ceradoc::AsciiDoc::Model::Inline::Citation)).to be true
+    end
+
+    it 'declares serializer and model autoloads against the core gem files' do
+      lib = File.expand_path('../../../../../ceradoc/lib/ceradoc/asciidoc', __dir__)
+      sources = [
+        File.join(lib, 'serializer.rb'),
+        *Dir[File.join(lib, 'serializer/**/*.rb')],
+        *Dir[File.join(lib, 'model/**/*.rb')]
+      ]
+      relative = sources.flat_map do |path|
+        File.readlines(path).filter_map do |line|
+          next unless line.match?(%r{autoload\s+:\w+,\s*['"]ceradoc/})
+
+          "#{path}: #{line.strip}"
+        end
+      end
+
+      expect(relative).to be_empty
+    end
+  end
 end

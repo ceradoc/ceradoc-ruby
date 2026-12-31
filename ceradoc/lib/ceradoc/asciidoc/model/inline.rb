@@ -5,29 +5,29 @@ module Ceradoc
     module Model
       module Inline
         # Autoload inline elements lazily
-        autoload :Base, 'ceradoc/asciidoc/model/inline/base'
-        autoload :Anchor, 'ceradoc/asciidoc/model/inline/anchor'
-        autoload :AttributeReference, 'ceradoc/asciidoc/model/inline/attribute_reference'
-        autoload :Bold, 'ceradoc/asciidoc/model/inline/bold'
-        autoload :Italic, 'ceradoc/asciidoc/model/inline/italic'
-        autoload :CrossReference, 'ceradoc/asciidoc/model/inline/cross_reference'
-        autoload :CrossReferenceArg, 'ceradoc/asciidoc/model/inline/cross_reference_arg'
-        autoload :Citation, 'ceradoc/asciidoc/model/inline/citation'
-        autoload :Monospace, 'ceradoc/asciidoc/model/inline/monospace'
-        autoload :Link, 'ceradoc/asciidoc/model/inline/link'
-        autoload :Macro, 'ceradoc/asciidoc/model/inline/macro'
-        autoload :Quotation, 'ceradoc/asciidoc/model/inline/quotation'
-        autoload :Highlight, 'ceradoc/asciidoc/model/inline/highlight'
-        autoload :Subscript, 'ceradoc/asciidoc/model/inline/subscript'
-        autoload :Superscript, 'ceradoc/asciidoc/model/inline/superscript'
-        autoload :HardLineBreak, 'ceradoc/asciidoc/model/inline/hard_line_break'
-        autoload :Span, 'ceradoc/asciidoc/model/inline/span'
-        autoload :Footnote, 'ceradoc/asciidoc/model/inline/footnote'
-        autoload :Underline, 'ceradoc/asciidoc/model/inline/underline'
-        autoload :Small, 'ceradoc/asciidoc/model/inline/small'
-        autoload :Strikethrough, 'ceradoc/asciidoc/model/inline/strikethrough'
-        autoload :Stem, 'ceradoc/asciidoc/model/inline/stem'
-        autoload :Passthrough, 'ceradoc/asciidoc/model/inline/passthrough'
+        autoload :Base, "#{__dir__}/inline/base"
+        autoload :Anchor, "#{__dir__}/inline/anchor"
+        autoload :AttributeReference, "#{__dir__}/inline/attribute_reference"
+        autoload :Bold, "#{__dir__}/inline/bold"
+        autoload :Italic, "#{__dir__}/inline/italic"
+        autoload :CrossReference, "#{__dir__}/inline/cross_reference"
+        autoload :CrossReferenceArg, "#{__dir__}/inline/cross_reference_arg"
+        autoload :Citation, "#{__dir__}/inline/citation"
+        autoload :Monospace, "#{__dir__}/inline/monospace"
+        autoload :Link, "#{__dir__}/inline/link"
+        autoload :Macro, "#{__dir__}/inline/macro"
+        autoload :Quotation, "#{__dir__}/inline/quotation"
+        autoload :Highlight, "#{__dir__}/inline/highlight"
+        autoload :Subscript, "#{__dir__}/inline/subscript"
+        autoload :Superscript, "#{__dir__}/inline/superscript"
+        autoload :HardLineBreak, "#{__dir__}/inline/hard_line_break"
+        autoload :Span, "#{__dir__}/inline/span"
+        autoload :Footnote, "#{__dir__}/inline/footnote"
+        autoload :Underline, "#{__dir__}/inline/underline"
+        autoload :Small, "#{__dir__}/inline/small"
+        autoload :Strikethrough, "#{__dir__}/inline/strikethrough"
+        autoload :Stem, "#{__dir__}/inline/stem"
+        autoload :Passthrough, "#{__dir__}/inline/passthrough"
       end
     end
   end

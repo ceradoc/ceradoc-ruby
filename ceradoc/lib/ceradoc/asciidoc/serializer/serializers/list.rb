@@ -6,12 +6,12 @@ module Ceradoc
       module Serializers
         # Autoload list serializers
         module List
-          autoload :Core, 'ceradoc/asciidoc/serializer/serializers/list/core'
-          autoload :Definition, 'ceradoc/asciidoc/serializer/serializers/list/definition'
-          autoload :DefinitionItem, 'ceradoc/asciidoc/serializer/serializers/list/definition_item'
-          autoload :Item, 'ceradoc/asciidoc/serializer/serializers/list/item'
-          autoload :Ordered, 'ceradoc/asciidoc/serializer/serializers/list/ordered'
-          autoload :Unordered, 'ceradoc/asciidoc/serializer/serializers/list/unordered'
+          autoload :Core, "#{__dir__}/list/core"
+          autoload :Definition, "#{__dir__}/list/definition"
+          autoload :DefinitionItem, "#{__dir__}/list/definition_item"
+          autoload :Item, "#{__dir__}/list/item"
+          autoload :Ordered, "#{__dir__}/list/ordered"
+          autoload :Unordered, "#{__dir__}/list/unordered"
         end
       end
     end

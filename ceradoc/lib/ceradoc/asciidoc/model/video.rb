@@ -30,7 +30,7 @@ module Ceradoc
       #
       class Video < Base
         # Autoload nested AttributeList class
-        autoload :AttributeList, 'ceradoc/asciidoc/model/video/attribute_list'
+        autoload :AttributeList, "#{__dir__}/video/attribute_list"
 
         include Ceradoc::AsciiDoc::Model::Anchorable
 

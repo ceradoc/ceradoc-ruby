@@ -26,7 +26,7 @@ module Ceradoc
         # Anything not promoted stays in `attributes` for round-trip fidelity.
         class Core < Ceradoc::AsciiDoc::Model::Base
           # Autoload nested AttributeList class
-          autoload :AttributeList, 'ceradoc/asciidoc/model/image/core/attribute_list'
+          autoload :AttributeList, "#{__dir__}/core/attribute_list"
 
           include Ceradoc::AsciiDoc::Model::Anchorable
 
