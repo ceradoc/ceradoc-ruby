@@ -40,6 +40,11 @@ RSpec.describe Ceradoc::Html::TitleText do
       expect(described_class.resolve(['Prefix ', item])).to eq('Prefix styled')
     end
 
+    it 'resolves unmapped CoreModel nodes via display text' do
+      model = CoreModel::TypedLine.new(text: 'raw line')
+      expect(described_class.resolve(model)).to eq('raw line')
+    end
+
     it 'uses to_s for unknown types' do
       expect(described_class.resolve(42)).to eq('42')
     end

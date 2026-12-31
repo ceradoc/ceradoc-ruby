@@ -341,6 +341,8 @@ module Ceradoc
             value = node.public_send(name)
             options.push(Model::DirectiveOption.new(name: name, value: value)) if value
           end
+          alt = image_alt(node)
+          options.push(Model::DirectiveOption.new(name: 'alt', value: alt)) if alt
           options.concat(unmodelled_options(node))
           caption = node.caption.to_s
           Model::Directive.new(
@@ -351,13 +353,24 @@ module Ceradoc
           )
         end
 
+        # The authored `:alt:` option. A parsed image keeps the explicit
+        # option in element_attributes (to_core_model also derives a default
+        # alt from the path); write back only the explicit one, or an alt a
+        # caller set to a value different from the path.
+        def image_alt(node)
+          explicit = Array(node.element_attributes).find { |attribute| attribute.name.to_s == 'alt' }
+          return explicit.value if explicit
+          return nil if node.alt.nil? || node.alt.to_s == node.src.to_s
+
+          node.alt
+        end
+
         # The directive options the parse lifted into `element_attributes`
         # because no typed slot of their own exists (`:align:`, a misspelt
         # `:wi—dth:`). Dropped here, the option silently leaves the document:
         # the image re-parses with fewer attributes than it was read with
         # (ceradoc/ceradoc-ruby#731). The options a typed slot carries are
-        # written by that slot instead — `:alt:` is the documented downgrade
-        # (docs/_references/feature-matrix.adoc, RST limitations 7).
+        # written by that slot instead.
         def unmodelled_options(node)
           unmodelled = Array(node.element_attributes).reject do |attribute|
             IMAGE_TYPED_OPTION_NAMES.include?(attribute.name.to_s)

@@ -31,6 +31,7 @@ module Ceradoc
       autoload :TermDrop, "#{__dir__}/drop/term_drop"
       autoload :FootnoteDrop, "#{__dir__}/drop/footnote_drop"
       autoload :TextContentDrop, "#{__dir__}/drop/text_content_drop"
+      autoload :CommentLineDrop, "#{__dir__}/drop/comment_line_drop"
       autoload :DocumentDrop, "#{__dir__}/drop/document_drop"
     end
   end

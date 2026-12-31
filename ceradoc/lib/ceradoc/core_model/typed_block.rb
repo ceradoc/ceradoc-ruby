@@ -23,6 +23,14 @@ module Ceradoc
     class TypedLine < Base
       attribute :text, :string
 
+      def flat_text
+        text.to_s
+      end
+
+      def display_text
+        flat_text
+      end
+
       private
 
       def comparable_attributes

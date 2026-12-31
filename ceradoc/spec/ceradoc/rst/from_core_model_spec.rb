@@ -139,6 +139,35 @@ RSpec.describe Ceradoc::Rst::Transform::FromCoreModel do
     end
   end
 
+  context 'with a CoreModel image carrying alt text' do
+    let(:core) do
+      Ceradoc::CoreModel::DocumentElement.new(
+        children: [Ceradoc::CoreModel::Image.new(src: 'diagram.png', alt: 'Diagram')]
+      )
+    end
+
+    it 'writes the alt as a directive option' do
+      directive = model.blocks.first
+      expect(directive).to be_a(Ceradoc::Rst::Model::Directive)
+      expect(directive.name).to eq('image')
+      expect(directive.options.map { |option| [option.name, option.value] })
+        .to include(%w[alt Diagram])
+    end
+  end
+
+  context 'with a CoreModel image whose alt is only the source path' do
+    let(:core) do
+      Ceradoc::CoreModel::DocumentElement.new(
+        children: [Ceradoc::CoreModel::Image.new(src: 'diagram.png', alt: 'diagram.png')]
+      )
+    end
+
+    it 'does not write a derived alt option' do
+      directive = model.blocks.first
+      expect(directive.options.map(&:name)).not_to include('alt')
+    end
+  end
+
   context 'with an anchored CoreModel block' do
     let(:core) do
       Ceradoc::CoreModel::DocumentElement.new(
