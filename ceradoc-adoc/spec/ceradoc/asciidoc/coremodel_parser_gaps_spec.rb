@@ -12,6 +12,15 @@ RSpec.describe 'AsciiDoc CoreModel parser gaps (#756)' do
     Ceradoc.parse(text, format: :asciidoc)
   end
 
+  def section_titles(node)
+    return [] unless node.is_a?(Ceradoc::CoreModel::StructuralElement)
+
+    nested = Array(node.children).flat_map { |child| section_titles(child) }
+    return nested unless node.is_a?(Ceradoc::CoreModel::SectionElement)
+
+    [node.title] + nested
+  end
+
   def serialize_ruby_lane(core)
     adoc = Ceradoc::AsciiDoc::Transform::FromCoreModel.transform(core)
     Ceradoc::AsciiDoc::Serializer.serialize(adoc)
@@ -269,6 +278,169 @@ RSpec.describe 'AsciiDoc CoreModel parser gaps (#756)' do
       expect(links.map(&:target))
         .to eq(['https://example.com/a.b?x=1', 'https://example.com/x'])
       expect(links.last.content).to eq('y')
+    end
+  end
+
+  describe '9. block headers and list continuations preserve section scope' do
+    cases = {
+      'a table attribute before the table' => <<~ADOC,
+        === Top
+
+        text
+
+        [[t]]
+        .Title
+        [table]
+        [cols="1"]
+        |===
+        | A
+        |===
+
+        ==== Next
+
+        text
+      ADOC
+      'duplicate example%collapsible attributes' => <<~ADOC,
+        === Top
+
+        text
+
+        [[ex]]
+        .Title
+        [example%collapsible]
+        ====
+        body
+        ====
+
+        [example%collapsible]
+        .Title2
+        [example%collapsible]
+        ====
+        body2
+        ====
+
+        ==== Next
+
+        text
+      ADOC
+      'a list continuation NOTE after a blank line' => <<~ADOC,
+        === Top
+
+        text
+
+        * item
+
+        +
+        NOTE: note
+
+        * item2
+
+        ==== Next
+
+        text
+      ADOC
+      'a list continuation open block with stem' => <<~ADOC,
+        === Top
+
+        text
+
+        . item
+        +
+        --
+        [stem%unnumbered]
+        ++++
+        x = y
+        ++++
+        --
+
+        para
+
+        ==== Next
+
+        text
+      ADOC
+      'a table attribute before the anchor and title' => <<~ADOC,
+        === Top
+
+        text
+
+        [table]
+        [[t]]
+        .Title
+        [cols="1"]
+        |===
+        | A
+        |===
+
+        ==== Next
+
+        text
+      ADOC
+      'a table attribute between the anchor and title' => <<~ADOC,
+        === Top
+
+        text
+
+        [[t]]
+        [table]
+        .Title
+        [cols="1"]
+        |===
+        | A
+        |===
+
+        ==== Next
+
+        text
+      ADOC
+      'a block delimiter with trailing whitespace' => <<~ADOC,
+        === Top
+
+        text
+
+        [example%collapsible]
+        ====\x20
+        body
+        ====
+
+        ==== Next
+
+        text
+      ADOC
+      'a standalone plus paragraph before an open block' => <<~ADOC
+        === Top
+
+        text
+
+        . item
+        +
+        --
+        open body
+        --
+
+        para
+
+        +
+        --
+        stem body
+        --
+
+        ==== Next
+
+        text
+      ADOC
+    }
+
+    cases.each do |name, source|
+      it "keeps the following section nested after #{name}" do
+        core = parse(source)
+
+        expect(core.children.length).to eq(1)
+        top = core.children.first
+        expect(top).to be_a(Ceradoc::CoreModel::SectionElement)
+        expect(top.title).to eq('Top')
+        expect(section_titles(top)).to eq(%w[Top Next])
+      end
     end
   end
 end
