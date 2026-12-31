@@ -13,11 +13,11 @@ RSpec.describe 'Ceradoc::Html complex document rendering' do
           level: 1,
           children: [
             CoreModel::ParagraphBlock.new(children: [
-              CoreModel::TextContent.new(text: 'Before '),
-              CoreModel::BoldElement.new(content: 'bold'),
-              CoreModel::CommentLine.new(text: 'hidden inline note'),
-              CoreModel::TextContent.new(text: ' after')
-            ]),
+                                            CoreModel::TextContent.new(text: 'Before '),
+                                            CoreModel::BoldElement.new(content: 'bold'),
+                                            CoreModel::CommentLine.new(text: 'hidden inline note'),
+                                            CoreModel::TextContent.new(text: ' after')
+                                          ]),
             CoreModel::AnnotationBlock.new(
               annotation_type: 'note',
               children: [CoreModel::ParagraphBlock.new(content: 'Admonition body')]
@@ -27,23 +27,23 @@ RSpec.describe 'Ceradoc::Html complex document rendering' do
               items: [
                 CoreModel::ListItem.new(content: 'first item'),
                 CoreModel::ListItem.new(children: [
-                  CoreModel::TextContent.new(text: 'second item'),
-                  CoreModel::CommentLine.new(text: 'hidden item note')
-                ])
+                                          CoreModel::TextContent.new(text: 'second item'),
+                                          CoreModel::CommentLine.new(text: 'hidden item note')
+                                        ])
               ]
             ),
             CoreModel::Table.new(rows: [
-              CoreModel::TableRow.new(
-                header: true,
-                cells: [CoreModel::TableCell.new(content: 'Head', header: true)]
-              ),
-              CoreModel::TableRow.new(cells: [
-                CoreModel::TableCell.new(children: [
-                  CoreModel::TypedLine.new(text: 'raw <cell>'),
-                  CoreModel::CommentLine.new(text: 'hidden cell note')
-                ])
-              ])
-            ])
+                                   CoreModel::TableRow.new(
+                                     header: true,
+                                     cells: [CoreModel::TableCell.new(content: 'Head', header: true)]
+                                   ),
+                                   CoreModel::TableRow.new(cells: [
+                                                             CoreModel::TableCell.new(children: [
+                                                                                        CoreModel::TypedLine.new(text: 'raw <cell>'),
+                                                                                        CoreModel::CommentLine.new(text: 'hidden cell note')
+                                                                                      ])
+                                                           ])
+                                 ])
           ]
         )
       ]
@@ -78,5 +78,21 @@ RSpec.describe 'Ceradoc::Html complex document rendering' do
     expect(html).not_to include('hidden inline note')
     expect(html).not_to include('hidden item note')
     expect(html).not_to include('hidden cell note')
+  end
+
+  it 'renders the body run of a typed block instead of an empty block' do
+    typed = CoreModel::TypedBlock.new(
+      type_name: 'table',
+      body: [
+        CoreModel::TypedLine.new(text: '| Defect |'),
+        CoreModel::TypedLine.new(text: '| Broken |')
+      ]
+    )
+    typed_document = CoreModel::DocumentElement.new(children: [typed])
+    output = Ceradoc::Html.serialize_static(typed_document)
+
+    expect(output).to include('| Defect |')
+    expect(output).to include('| Broken |')
+    expect(output).not_to include('Ceradoc::CoreModel')
   end
 end

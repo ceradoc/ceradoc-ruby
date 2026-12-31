@@ -120,7 +120,42 @@
   populates the cache per document with byte-identical output, `--no-cache`
   disables it and `--stats` reports `hits`/`misses`/`size` on stderr (#763).
 
+- Selagraph function bodies execute (module members and document-local `fn`
+  declarations bind parameters, check arity/parameter/result types and bound
+  recursion), and method-call and review-annotation arguments are evaluated in
+  the caller's context while preserving their source spelling (#790, #791).
+  Modules also drive the generic `Ceradoc::Validation` and `Ceradoc::Lint`
+  subsystems through `Ceradoc::Selagraph.validate` / `.lint` and `SEL004`
+  (#792).
+- Mirror JSON/YAML can be read back into CoreModel and the typed Mirror node
+  tree through `Ceradoc.parse(..., format: :mirror_json/:mirror_yaml)` and
+  `Ceradoc::Mirror.parse` / `.parse_node`, with positioned
+  `Ceradoc::Mirror::ParseError` diagnostics (#803).
+- `Ceradoc::Conventions` provides a frozen, layered per-format syntax
+  convention registry (with per-Ractor extensions, positioned diagnostics and
+  shared defaults) wired through AsciiDoc, Markdown, HTML, LaTeX and
+  reStructuredText conventions (#804).
+
 ### Fixed
+
+- reStructuredText table header rows survive serialization by honoring the
+  table's `header_rows` count, and the `figure`/`image` `:alt:` option is
+  written back (#793, #796).
+- Selagraph term fields keep their authored order through the format model
+  and the hub (#794), and blank lines inside delimited blocks are preserved
+  (#795).
+- HTML serialization no longer emits Ruby object representations for complex
+  documents: comment lines render nothing, unmapped CoreModel nodes render
+  their escaped display text, and unmapped title models resolve through
+  display text (#797).
+- AsciiDoc accepts an attribute list before a block title without folding the
+  title into the preceding paragraph (#798), and verbatim `[source,lang]`
+  style lists round-trip their language and residual positional attribute
+  (#799).
+- Markdown round-trips kramdown tab-after-marker lists (#800), `{::comment}`
+  extension blocks (#801), and empty footnote-definition folds (#802).
+- `roundtrip/known_failures.yml` is empty: the remaining AsciiDoc, Markdown
+  and reStructuredText corpus cases now round-trip.
 
 - AsciiDoc parsing of large documents no longer degrades quadratically
   inside delimited blocks: the paragraph-run boundary check now matches only

@@ -6,8 +6,13 @@ require 'json'
 RSpec.describe Ceradoc::Conventions do
   after { described_class.reset! }
 
+  # Ractor#value arrived in Ruby 3.4; earlier Ruby exposes #take.
   def ractor_value(ractor)
-    ractor.respond_to?(:value) ? ractor.value : ractor.take
+    if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('3.4')
+      ractor.value
+    else
+      ractor.take
+    end
   end
 
   describe 'built-in defaults' do

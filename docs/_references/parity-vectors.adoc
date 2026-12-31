@@ -45,8 +45,10 @@ grammar)
 |`mirror`
 |The serializer-side projection of the CoreModel hub —
 `Ceradoc::Mirror.transform(Ceradoc.parse(text, format:))`, the
-ProseMirror-compatible Mirror node tree. There is no Mirror parse lane; the
-layer is sealed for the formats whose Mirror vectors are listed in
+ProseMirror-compatible Mirror node tree. The sealed layer is serializer-side
+only; the Ruby Mirror lane also reads Mirror JSON/YAML back to CoreModel
+(`Ceradoc.parse(text, format: :mirror_json)` / `:mirror_yaml`). The layer is
+sealed for the formats whose Mirror vectors are listed in
 `Ceradoc::Roundtrip::Vector::Capabilities::LAYERS`
 |===
 
@@ -96,8 +98,8 @@ carries a `model_bindings` table has a native parse (format-model) lane
 long before its hub (CoreModel transform + serializer) lane is pinned, and
 a per-format switch would either over-claim the hub lane or understate the
 parse lane. A third, serializer-only layer — `mirror` — records the
-engine's CoreModel → Mirror projection: there is no Mirror parse lane, and
-the key is stated only for the formats that seal Mirror vectors.
+engine's CoreModel → Mirror projection: the engine has no Mirror parse lane,
+and the key is stated only for the formats that seal Mirror vectors.
 
 OSCAL is serializer-only: it has no parse lane and seals no corpus vectors.
 The manifest still records its reach honestly as `oscal: { parse: false, hub:
@@ -115,8 +117,8 @@ engine's CoreModel to OSCAL serializer.
 |✓
 |✓
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +
-`asciidoc/format-model`: covered (native lane; 127 vectors) +
-`asciidoc/hub`: covered (native lane; 127 vectors) +
+`asciidoc/format-model`: covered (native lane; 130 vectors) +
+`asciidoc/hub`: covered (native lane; 130 vectors) +
 `asciidoc/mirror`: covered (native lane; 12 vectors)
 
 |CHAM
@@ -157,8 +159,8 @@ engine's CoreModel to OSCAL serializer.
 |✓
 |✓
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +
-`markdown/format-model`: covered (native lane; 250 vectors) +
-`markdown/hub`: covered (native lane; 250 vectors) +
+`markdown/format-model`: covered (native lane; 254 vectors) +
+`markdown/hub`: covered (native lane; 254 vectors) +
 `markdown/mirror`: covered (native lane; 13 vectors)
 
 |ODT
@@ -300,10 +302,6 @@ preamble survives as `cols` (documented)
 |`rst:edge/field-list`, `rst:…/document.rst`
 |A non-docinfo field list is a `CoreModel::DefinitionList` and comes back as
 one (documented)
-
-|`rst:…/directives.rst`, `rst:…/document.rst`
-|The `figure` directive's `:alt:` option is read but not written back
-(documented)
 
 |===
 

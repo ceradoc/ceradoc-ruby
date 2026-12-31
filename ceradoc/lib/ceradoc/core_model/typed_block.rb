@@ -50,6 +50,14 @@ module Ceradoc
       attribute :entries, TypedEntry, collection: true
       attribute :body, Base, collection: true, polymorphic_class: true
 
+      # The typed body run is the block's content; let renderers and flat-text
+      # consumers see it instead of an empty generic block.
+      def renderable_content
+        return body if Array(body).any?
+
+        super
+      end
+
       private
 
       def comparable_attributes

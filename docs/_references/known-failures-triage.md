@@ -1,7 +1,12 @@
 # Known-failure triage notes
 
-Every entry in `roundtrip/known_failures.yml` names its category, and each
-category is triaged somewhere:
+`roundtrip/known_failures.yml` is empty: every case that was recorded here
+has been fixed and retired, and the round-trip harness now requires every
+corpus case to round-trip. The record below preserves the triage of the
+retired cases.
+
+Each former entry named its category, and each category was triaged
+somewhere:
 
 | Category | Meaning | Triaged in |
 |---|---|---|
@@ -19,11 +24,14 @@ the LaTeX and RST cases are also sealed as expected downgrades in
 The RST defects of ceradoc/ceradoc-ruby#647 are fixed: `rst:edge/empty` and
 `rst:edge/blank-lines-only` now seal vectors, the enumerated-family,
 grid-table-span, inline-escape and internal-target cases round-trip, and the
-remaining RST entries are documented downgrades (feature-matrix RST
-limitations 2, 3 and 7).
+former `rst:` known failures (`directives.rst`, `document.rst`) were retired
+when table header rows (#793) and image `:alt:` write-back (#796) landed.
+The remaining RST entries in `expected_downgrades.yml` are format
+limitations (simple tables normalize to grid; non-docinfo field lists become
+definition lists), not round-trip failures.
 
-The `asciidoc:` entries below are engine-independent source-fixture cases
-rather than Rust-parser or transform parity defects.
+The formerly `asciidoc:` and `markdown:` entries below were fixed source or
+policy cases; each is recorded with the change that resolved it.
 
 ## asciidoc-metanorma-2018
 

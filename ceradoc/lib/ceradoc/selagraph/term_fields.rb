@@ -34,7 +34,7 @@ module Ceradoc
           seen = {}
           source_fields(term).each do |field|
             raw = field.name.to_s
-            next if raw == BLOCK_ATTRIBUTE_KEY || raw == 'term'
+            next if [BLOCK_ATTRIBUTE_KEY, 'term'].include?(raw)
 
             canonical = CANONICAL_NAMES[raw]
             if canonical
@@ -58,9 +58,10 @@ module Ceradoc
         # block-attribute channel is restored as `[...]` lines, not as a
         # term field.
         def extras(term)
-          source_fields(term).reject do |field|
+          fields = source_fields(term).reject do |field|
             field.name == BLOCK_ATTRIBUTE_KEY || KNOWN.include?(field.name.to_s)
-          end.map { |field| [field.name, field.value] }
+          end
+          fields.map { |field| [field.name, field.value] }
         end
 
         private

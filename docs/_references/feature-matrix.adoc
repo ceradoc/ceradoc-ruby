@@ -399,7 +399,7 @@ canonical CoreModel.
 
 |Block images |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: a `figure` float; RST: the `image` and `figure` directives
 |Inline images |✓ |✓ |✓ |✓ |- |- |- |
-|Alt text |✓ |✓ |✓ |- |- |Partial |✓ |RST reads `:alt:` but does not write it back; Selagraph: the first positional attribute
+|Alt text |✓ |✓ |✓ |- |- |✓ |✓ |Selagraph: the first positional attribute
 |Image sizing |✓ |- |✓ |✓ |- |✓ |- |Width/height; RST: the `:width:` and `:height:` options
 |Image links |✓ |- |✓ |- |- |- |- |Clickable images
 |Image captions |✓ |- |✓ |- |✓ |✓ |✓ |LaTeX: `\caption` inside a float; Selagraph: a block title
@@ -556,7 +556,7 @@ the sealed vectors.
 3. **Verbatim passthrough** - An external target and a substitution definition travel through CoreModel as verbatim source and come back unchanged
 4. **Roles** - An interpreted-text role travels as an element attribute, so `:sub:` and `:sup:` are not a typed subscript or superscript
 5. **Citations** - A citation reference is a cross-reference with a citation argument, not the typed citation node
-6. **Images** - Only the `image` and `figure` directives are read; `:alt:` is read but not written back, and there are no inline images
+6. **Images** - Only the `image` and `figure` directives are read, and there are no inline images
 7. **Internal targets** - An internal target becomes the id of the block it anchors and is written back before that block
 8. **Section adornments** - Adornments are regenerated, so a `---` underline can come back as `-`
 
@@ -571,8 +571,7 @@ vectors like the other five carrier syntaxes.
 3. **Document title attributes** - An attribute line written directly under a `= Title` line is not carried: the title becomes the document element's own title and the blocks under it become the body
 4. **Tables** - The `cols=` attribute and the per-cell format specifiers are read but not written back
 5. **Delimiters** - Fences are normalized: a `----` listing comes back as `--`, and a `____` quote as `_____`
-6. **Interpretive mode** - Authored modules, model schema import (LML `use … from`), evaluation, contexts, introspection, rules and assertions are implemented; function bodies and call-argument evaluation are not — see the Selagraph Modes section
-7. **Edition 5 spelling normalizations** - The `rice.sel` fixture is the edition 5 model fill-in corpus (`ceradoc-ruby#781`). Through the CoreModel hub a map-valued field (`key: { … }`) or a one-line group (`key { k: v }`) is written back in the multi-line group spelling (`key {
+6. **Edition 5 spelling normalizations** - The `rice.sel` fixture is the edition 5 model fill-in corpus (`ceradoc-ruby#781`). Through the CoreModel hub a map-valued field (`key: { … }`) or a one-line group (`key { k: v }`) is written back in the multi-line group spelling (`key {
   k: v
 }`), because the hub flattens module configuration to dotted element attributes; the format model itself keeps both spellings, and parse → serialize is byte-stable
 
