@@ -439,7 +439,7 @@ RSpec.describe 'AsciiDoc CoreModel parser gaps (#756)' do
         top = core.children.first
         expect(top).to be_a(Ceradoc::CoreModel::SectionElement)
         expect(top.title).to eq('Top')
-        expect(section_titles(top)).to eq(['Top', 'Next'])
+        expect(section_titles(top)).to eq(%w[Top Next])
       end
     end
   end
