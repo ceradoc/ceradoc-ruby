@@ -122,6 +122,13 @@
 
 ### Fixed
 
+- AsciiDoc parsing of large documents no longer degrades quadratically
+  inside delimited blocks: the paragraph-run boundary check now matches only
+  a nested block's header and opening delimiter instead of parsing the whole
+  nested block for every paragraph line. A 1.18 MB preprocessed ISO 10303-41
+  document that stalled for more than 12 minutes of CPU now parses in about
+  23 seconds, faster than the 3.0.47 baseline.
+
 - The TypeScript model generator (`ceradoc/codegen/generate_models.rb`)
   emits declarations that resolve: a model-typed attribute references its
   layer-prefixed interface (`SelagraphAttribute`, `LatexMetadata`, ...), a
