@@ -6,20 +6,20 @@ module Ceradoc
       module Serializers
         # Autoload inline serializers
         module Inline
-          autoload :Anchor, 'ceradoc/asciidoc/serializer/serializers/inline/anchor'
-          autoload :AttributeReference, 'ceradoc/asciidoc/serializer/serializers/inline/attribute_reference'
-          autoload :CrossReference, 'ceradoc/asciidoc/serializer/serializers/inline/cross_reference'
-          autoload :CrossReferenceArg, 'ceradoc/asciidoc/serializer/serializers/inline/cross_reference_arg'
-          autoload :Citation, 'ceradoc/asciidoc/serializer/serializers/inline/citation'
-          autoload :Footnote, 'ceradoc/asciidoc/serializer/serializers/inline/footnote'
-          autoload :HardLineBreak, 'ceradoc/asciidoc/serializer/serializers/inline/hard_line_break'
-          autoload :Wrap, 'ceradoc/asciidoc/serializer/serializers/inline/wrap'
-          autoload :Link, 'ceradoc/asciidoc/serializer/serializers/inline/link'
-          autoload :Macro, 'ceradoc/asciidoc/serializer/serializers/inline/macro'
-          autoload :Quotation, 'ceradoc/asciidoc/serializer/serializers/inline/quotation'
-          autoload :Span, 'ceradoc/asciidoc/serializer/serializers/inline/span'
-          autoload :Stem, 'ceradoc/asciidoc/serializer/serializers/inline/stem'
-          autoload :Strikethrough, 'ceradoc/asciidoc/serializer/serializers/inline/strikethrough'
+          autoload :Anchor, "#{__dir__}/inline/anchor"
+          autoload :AttributeReference, "#{__dir__}/inline/attribute_reference"
+          autoload :CrossReference, "#{__dir__}/inline/cross_reference"
+          autoload :CrossReferenceArg, "#{__dir__}/inline/cross_reference_arg"
+          autoload :Citation, "#{__dir__}/inline/citation"
+          autoload :Footnote, "#{__dir__}/inline/footnote"
+          autoload :HardLineBreak, "#{__dir__}/inline/hard_line_break"
+          autoload :Wrap, "#{__dir__}/inline/wrap"
+          autoload :Link, "#{__dir__}/inline/link"
+          autoload :Macro, "#{__dir__}/inline/macro"
+          autoload :Quotation, "#{__dir__}/inline/quotation"
+          autoload :Span, "#{__dir__}/inline/span"
+          autoload :Stem, "#{__dir__}/inline/stem"
+          autoload :Strikethrough, "#{__dir__}/inline/strikethrough"
         end
       end
     end

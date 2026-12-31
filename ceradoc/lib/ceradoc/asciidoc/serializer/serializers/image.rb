@@ -6,7 +6,7 @@ module Ceradoc
       module Serializers
         # Autoload image serializers
         module Image
-          autoload :Core, 'ceradoc/asciidoc/serializer/serializers/image/core'
+          autoload :Core, "#{__dir__}/image/core"
         end
       end
     end

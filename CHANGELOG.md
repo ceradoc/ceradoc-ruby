@@ -138,6 +138,10 @@
 
 ### Fixed
 
+- AsciiDoc serializer and model autoloads resolve against the core gem's
+  own files instead of searching `$LOAD_PATH`, so the older `ceradoc-adoc`
+  2.0.57 duplicate gem can no longer shadow the serializer tree and omit
+  the `Inline::Macro` and `Inline::Citation` registrations.
 - AsciiDoc CoreModel parsing keeps the enclosing section scope and its tail
   after block headers with attribute lists on both sides of a title, block
   delimiter lines with trailing whitespace, and list continuations separated

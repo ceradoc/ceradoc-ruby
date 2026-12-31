@@ -39,7 +39,7 @@ module Ceradoc
       #
       class AttributeList < Base
         # Autoload Matchers module
-        autoload :Matchers, 'ceradoc/asciidoc/model/attribute_list/matchers'
+        autoload :Matchers, "#{__dir__}/attribute_list/matchers"
 
         # Include Matchers module for validation methods
         include Matchers
