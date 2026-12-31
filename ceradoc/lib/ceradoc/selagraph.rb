@@ -25,6 +25,9 @@ module Ceradoc
     autoload :Transform, "#{__dir__}/selagraph/transform"
     # The declaration-list spelling, shared by the parser and serializer.
     autoload :DeclarationList, "#{__dir__}/selagraph/declaration_list"
+    # The comma-separated head of an edition 5 typed brace form
+    # (`type [, key: value]*`), shared by inline nodes and one-line blocks.
+    autoload :TypedHead, "#{__dir__}/selagraph/typed_head"
     # The PSV cell format specifier, shared by the hub transforms.
     autoload :TableCellFormat, "#{__dir__}/selagraph/table_cell_format"
     # The canonical field lines of a term, shared by the serializer and hub.
@@ -40,6 +43,8 @@ module Ceradoc
     autoload :Expression, "#{__dir__}/selagraph/expression"
     autoload :Evaluator, "#{__dir__}/selagraph/evaluator"
     autoload :EvaluationResult, "#{__dir__}/selagraph/evaluation_result"
+    # A filled model instance materialized through an imported LML schema.
+    autoload :Materialization, "#{__dir__}/selagraph/materialization"
     autoload :Context, "#{__dir__}/selagraph/context"
     autoload :Value, "#{__dir__}/selagraph/value"
     autoload :Diagnostic, "#{__dir__}/selagraph/diagnostic"

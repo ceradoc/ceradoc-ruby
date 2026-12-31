@@ -99,6 +99,8 @@ module Ceradoc
       autoload :ConfigEntry, "#{__dir__}/model/config_entry"
       autoload :ModuleConfig, "#{__dir__}/model/module_config"
       autoload :MetadataBlock, "#{__dir__}/model/metadata_block"
+      # Edition 5 typed brace block `{ type: … }` (ceradoc-ruby#781).
+      autoload :TypedBlock, "#{__dir__}/model/typed_block"
 
       # ---- statements ----
       autoload :Argument, "#{__dir__}/model/argument"
@@ -148,6 +150,8 @@ module Ceradoc
       autoload :Superscript, "#{__dir__}/model/inline"
       autoload :Subscript, "#{__dir__}/model/inline"
       autoload :Link, "#{__dir__}/model/inline"
+      # Edition 5 typed brace inline node `{ type: … | … }` (ceradoc-ruby#781).
+      autoload :TypedNode, "#{__dir__}/model/inline"
 
       # ---- declaration lists and typed-block fields ----
       # Reopened after the model autoloads, for the same load-order reason

@@ -65,7 +65,8 @@ module Ceradoc
         raise LoadError, 'ceradoc native extension is required' unless Native.available?
 
         text = NativeMarkup.normalize(text, format: :asciidoc, profile: markup_profile) if markup_profile
-        Native::Engine.shared(Parser::GrammarBackend::ARTIFACT_PATH).parse_to_core_rich_model(text)
+        document = Native::Engine.shared(Parser::GrammarBackend::ARTIFACT_PATH).parse_to_core_rich_model(text)
+        CoreModel::DocumentProfile.assign!(document)
       end
 
       def custom_admonition_styles?
@@ -87,7 +88,7 @@ module Ceradoc
       # @param document [Ceradoc::AsciiDoc::Model::Base] AsciiDoc document model
       # @return [Ceradoc::CoreModel::Base] CoreModel
       def to_core(document)
-        Transform::ToCoreModel.transform(document)
+        CoreModel::DocumentProfile.assign!(Transform::ToCoreModel.transform(document))
       end
 
       # Canonical-format AsciiDoc text (#110): parse to the model

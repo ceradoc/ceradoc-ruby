@@ -47,7 +47,8 @@ module Ceradoc
             attrs: Node::Section::Attrs.new(
               id: element.id,
               title: element.title,
-              level: element.heading_level
+              level: element.heading_level,
+              document_profile: element.document_profile
             ),
             content: content
           )
@@ -55,7 +56,21 @@ module Ceradoc
 
         def self.section_type_for(element)
           style = section_style(element)
-          SECTION_STYLE_TO_JS_TYPE[style] || 'clause'
+          SECTION_STYLE_TO_JS_TYPE[style] || section_profile_type(element) || 'clause'
+        end
+
+        SECTION_PROFILE_TO_JS_TYPE = {
+          'bibliography' => 'references',
+          'terms' => 'terms',
+          'annex' => 'annex',
+          'abstract' => 'abstract',
+          'foreword' => 'foreword',
+          'introduction' => 'introduction',
+          'acknowledgements' => 'acknowledgements'
+        }.freeze
+
+        def self.section_profile_type(element)
+          SECTION_PROFILE_TO_JS_TYPE[element.document_profile]
         end
 
         # Reads `style` then `role` from SectionElement#attributes via the

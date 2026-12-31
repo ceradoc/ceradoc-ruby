@@ -19,7 +19,8 @@ module Ceradoc
 
         THIS = 'this'
         META = 'meta'
-        IMPLICIT_MODULES = %w[document].freeze
+        IMPLICIT_MODULES = %w[document root doc].freeze
+        RAW_MATH_TYPES = %w[math.formula].freeze
 
         def check(document, path)
           vocabulary = vocabulary_of(document)
@@ -89,7 +90,23 @@ module Ceradoc
         end
 
         def interpolations(document)
+          raw_math = raw_math_interpolations(document)
           nodes(document).grep(Ceradoc::Selagraph::Model::Interpolation)
+                         .reject { |node| raw_math[node] }
+        end
+
+        # A formula's content is AsciiMath/LaTeX source, not inline markup:
+        # its braces are math syntax, so an interpolation-looking run inside
+        # a math.formula typed node is not an interpolation to resolve.
+        def raw_math_interpolations(document)
+          raw = {}.compare_by_identity
+          nodes(document).grep(Ceradoc::Selagraph::Model::TypedNode).each do |typed|
+            next unless RAW_MATH_TYPES.include?(typed.type_name)
+
+            found = Ceradoc::Lint::Walker.nodes(typed).grep(Ceradoc::Selagraph::Model::Interpolation)
+            found.each { |node| raw[node] = true }
+          end
+          raw
         end
 
         def vocabulary_of(document)

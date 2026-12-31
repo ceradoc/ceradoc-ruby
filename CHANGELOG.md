@@ -2,6 +2,36 @@
 
 ### Added
 
+- Selagraph edition 5 model fill-in syntax (#781): map-valued fields
+  (`key: { … }`, carried with a `map_value` flag), one-line groups,
+  typed brace inline nodes (`{ type: … | … }`) and typed brace blocks
+  (`{ type: … }`, one-line and multi-line) parse into typed model nodes
+  (`ConfigEntry`, `TypedNode`, `TypedBlock`) and lift to the typed
+  CoreModel nodes `TypedBlock`/`TypedEntry`/`TypedLine`/`TypedInline`
+  (footnote and math formula typed nodes lift to `FootnoteElement` /
+  `FootnoteReference` / `StemElement`). `ceradoc/spec/fixtures/selagraph/
+  rice.sel` is synced to the edition 5 corpus and the Selagraph vectors
+  are re-sealed.
+- Selagraph LML document fill-in inside evaluation (#635): a typed
+  section or typed block whose `type:` names a class of an imported LML
+  schema is validated (`lml_validate`), filled (`lml_fill`) and
+  materialized through the model's own mappings (`lml_materialize`,
+  `options[:materialize_format]`, default `json`); constraint failures
+  are `schema_violation` diagnostics and each valid instance is recorded
+  on `EvaluationResult#materializations` (alias `#instances`) as a
+  `Ceradoc::Selagraph::Materialization`. `ImportedSchema` retains the
+  engine vocabulary table and resolves `class_name_for`.
+- CoreModel document-profile labels (#783): the typed
+  `document_profile` attribute is assigned after the parse → CoreModel
+  transform by `Ceradoc::CoreModel::DocumentProfile.assign!` for
+  AsciiDoc, Markdown and Selagraph (`bibliography`, `note`, `tip`,
+  `warning`, `important`, `caution`, `example`, `scope`, `terms`,
+  `clause`, `annex`, `foreword`, `introduction`, `preface`, `abstract`,
+  `glossary`, `normref`, `acknowledgements`), rides the CoreModel
+  JSON/YAML wire and the Mirror projection (`attrs.document_profile`),
+  and survives CoreModel → syntax → CoreModel for expressible
+  constructs.
+
 - `ceradoc mcp` serves MCP resources and prompts alongside its tools (#766).
   `resources/list`, `resources/read` and `resources/templates/list` expose
   the format catalogue (`ceradoc://formats`), the reference docs pages

@@ -7,6 +7,8 @@ module Ceradoc
         def build(node)
           CoreModel::ExampleBlock.new(
             title: node.attrs&.title,
+            id: node.attrs&.id,
+            document_profile: node.attrs&.document_profile,
             children: build_content(node)
           )
         end

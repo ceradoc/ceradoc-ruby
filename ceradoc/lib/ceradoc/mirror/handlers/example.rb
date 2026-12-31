@@ -9,7 +9,8 @@ module Ceradoc
           return nil if content.empty?
 
           Node::Example.new(
-            attrs: Node::Example::Attrs.new(id: element.id, title: element.title),
+            attrs: Node::Example::Attrs.new(id: element.id, title: element.title,
+                                            document_profile: element.document_profile),
             content: content
           )
         end

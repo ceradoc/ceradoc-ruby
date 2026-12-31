@@ -23,7 +23,7 @@ module Ceradoc
       # The `format` discriminator of the engine's vocabulary table.
       VOCABULARY_FORMAT = 'ceradoc.lml.vocabulary/1'
 
-      attr_reader :module_name, :path, :model_name, :versions, :types
+      attr_reader :module_name, :path, :model_name, :versions, :types, :table_json
 
       # Build from the engine's vocabulary table JSON for the module named in
       # the `use` clause.
@@ -32,7 +32,7 @@ module Ceradoc
         valid = table['format'] == VOCABULARY_FORMAT && table['classes'].is_a?(Array)
         raise ArgumentError, 'not an LML vocabulary table' unless valid
 
-        new(module_name: module_name, path: path, table: table)
+        new(module_name: module_name, path: path, table: table, table_json: table_json)
       end
 
       # The kind segment of an LML class name: its case boundaries written as
@@ -45,14 +45,26 @@ module Ceradoc
             .downcase
       end
 
-      def initialize(module_name:, path:, table:)
+      def initialize(module_name:, path:, table:, table_json: JSON.generate(table))
         @module_name = module_name.to_s.dup.freeze
         @path = path.to_s.dup.freeze
+        @table_json = table_json.to_s.dup.freeze
         model_name = table['model']
         @model_name = model_name.nil? ? nil : model_name.to_s.dup.freeze
         @versions = (table['versions'] || {}).transform_values { |version| version.to_s.freeze }.freeze
-        @types = Array(table['classes']).map { |klass| type_entry(klass) }.freeze
+        classes = Array(table['classes'])
+        @types = classes.map { |klass| type_entry(klass) }.freeze
+        @class_names = classes.each_with_object({}) do |klass, map|
+          segment = self.class.kind_segment(klass['name'])
+          map["#{@module_name}.#{segment}"] = klass['name'].to_s.freeze
+        end.freeze
         freeze
+      end
+
+      # The LML class a qualified type name fills (e.g. `ceramics.ceramic`
+      # → `Ceramic`), or nil when the schema has no such class.
+      def class_name_for(type_name)
+        @class_names[type_name.to_s]
       end
 
       # The model version the schema declares (`models Ceramics version

@@ -11,6 +11,8 @@ module Ceradoc
       # a metadata block flattened into — is read back off the typed
       # attributes rather than sniffed out of prose.
       class FromCoreModel
+        TYPED_NODE_KEY = 'selagraph.typed_node'
+
         class << self
           def transform(core_model)
             new.transform(core_model)
@@ -220,6 +222,7 @@ module Ceradoc
           when CoreModel::ListBlock then [convert_list(node)]
           when CoreModel::Bibliography then [convert_bibliography(node)]
           when CoreModel::DefinitionList then convert_definition_list(node)
+          when CoreModel::TypedBlock then [convert_typed_block(node)]
           when CoreModel::SourceBlock
             [delimited_block(node, '--',
                              block_attributes: ["source,#{node.language}".delete_suffix(',')],
@@ -385,6 +388,90 @@ module Ceradoc
           end
         end
 
+        # ---- typed blocks and typed nodes (edition 5) ----
+
+        def convert_typed_block(node)
+          Model::TypedBlock.new(
+            type_name: node.type_name,
+            entries: Array(node.entries).map { |entry| convert_typed_entry(entry) },
+            body: Array(node.body).map do |item|
+              case item
+              when CoreModel::TypedBlock then convert_typed_block(item)
+              when CoreModel::TypedLine then Model::Text.new(text: item.text.to_s)
+              else Model::Text.new(text: inline_text(convert_inlines(Array(item.children))))
+              end
+            end
+          )
+        end
+
+        def convert_typed_entry(entry)
+          Model::ConfigEntry.new(
+            key: entry.key,
+            value: entry.value,
+            map_value: entry.map_value ? true : nil,
+            entries: Array(entry.entries).map { |child| convert_typed_entry(child) }
+          )
+        end
+
+        # The `[type_name, fields]` an edition 5 typed node attached to its
+        # semantic CoreModel element, or nil for an ordinary element.
+        def typed_marker(node)
+          attributes = Array(node.element_attributes)
+          marker = attributes.find { |attribute| attribute.name == TYPED_NODE_KEY }
+          return nil unless marker
+
+          fields = attributes.reject { |attribute| attribute.name == TYPED_NODE_KEY }.map do |attribute|
+            Model::NamedValue.new(name: attribute.name, value: attribute.value)
+          end
+          [marker.value, fields]
+        end
+
+        def with_field(fields, name, value)
+          return fields if value.nil? || value.to_s.empty?
+          return fields if Array(fields).any? { |field| field.name == name }
+
+          Array(fields) + [Model::NamedValue.new(name: name, value: value)]
+        end
+
+        def convert_footnote_element(node)
+          marker = typed_marker(node)
+          return [Model::Footnote.new(note_id: node.target, content: node.content)] unless marker && marker[0] == 'footnote'
+
+          inlines = convert_inlines(node.children)
+          content = inlines.empty? ? node.content.to_s : inline_text(inlines)
+          fields = with_field(marker[1], 'id', node.target)
+          [Model::TypedNode.new(type_name: 'footnote', fields: fields, content: content,
+                                inlines: inlines)]
+        end
+
+        def convert_footnote_reference(node)
+          marker = typed_marker(node)
+          return [Model::FootnoteReference.new(target: node.id)] unless marker && marker[0] == 'footnote'
+
+          fields = with_field(marker[1], 'reuse', node.id)
+          [Model::TypedNode.new(type_name: 'footnote', fields: fields, content: '', inlines: [])]
+        end
+
+        def convert_stem_element(node)
+          marker = typed_marker(node)
+          return [Model::Stem.new(content: node.content)] unless marker && marker[0] == 'math.formula'
+
+          inlines = convert_inlines(node.children)
+          content = inlines.empty? ? node.content.to_s : inline_text(inlines)
+          [Model::TypedNode.new(type_name: 'math.formula', fields: marker[1],
+                                content: content, inlines: inlines)]
+        end
+
+        def convert_typed_inline(node)
+          inlines = convert_inlines(node.children)
+          content = inlines.empty? ? node.content.to_s : inline_text(inlines)
+          fields = Array(node.fields).map do |field|
+            Model::NamedValue.new(name: field.key, value: field.value)
+          end
+          [Model::TypedNode.new(type_name: node.type_name, fields: fields,
+                                content: content, inlines: inlines)]
+        end
+
         # ---- inline ----
 
         def convert_inlines(nodes)
@@ -407,11 +494,10 @@ module Ceradoc
             [Model::Link.new(target: node.target, children: convert_inlines(node.children))]
           when CoreModel::CrossReferenceElement
             [Model::CrossReference.new(target: cross_reference_target(node), style: 'xref')]
-          when CoreModel::StemElement then [Model::Stem.new(content: node.content)]
-          when CoreModel::FootnoteElement
-            [Model::Footnote.new(note_id: node.target, content: node.content)]
-          when CoreModel::FootnoteReference
-            [Model::FootnoteReference.new(target: node.id)]
+          when CoreModel::StemElement then convert_stem_element(node)
+          when CoreModel::FootnoteElement then convert_footnote_element(node)
+          when CoreModel::FootnoteReference then convert_footnote_reference(node)
+          when CoreModel::TypedInline then convert_typed_inline(node)
           when CoreModel::SpanElement
             span_inlines(node)
           when CoreModel::InlineElement
@@ -458,6 +544,7 @@ module Ceradoc
             when Model::FootnoteReference then "footnoteref:[#{node.target}]"
             when Model::Link then node.target.to_s
             when Model::RoleSpan then node.text.to_s
+            when Model::TypedNode then Ceradoc::Selagraph::Serializer.new.serialize(node)
             when Model::Bold, Model::Italic, Model::Monospace,
                  Model::Superscript, Model::Subscript
               inline_text(node.children)

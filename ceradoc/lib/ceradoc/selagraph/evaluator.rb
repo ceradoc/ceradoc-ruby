@@ -82,10 +82,11 @@ module Ceradoc
         document = derive(@document, expressions, diagnostics)
         document = interpolate(document, expressions, diagnostics)
         validate_types(document, vocabulary, diagnostics)
+        materializations = materialize_imported(document, vocabulary, diagnostics)
         assertions = evaluate_assertions(document, expressions, diagnostics)
         EvaluationResult.new(mode: @document.mode, document: document,
                              diagnostics: diagnostics.uniq, assertions: assertions,
-                             vocabulary: vocabulary)
+                             vocabulary: vocabulary, materializations: materializations)
       end
 
       private
@@ -96,6 +97,7 @@ module Ceradoc
         declarations = Tree.collect(@document, Model::ModuleDeclaration)
         declarations.concat(extra_module_declarations)
         imports = resolve_imports(diagnostics)
+        @imported_schemas = imports
         vocabulary = Vocabulary.build(declarations, imported: imports)
         check_imports(vocabulary, diagnostics)
         vocabulary
@@ -237,6 +239,203 @@ module Ceradoc
                                         message: "unknown module: #{import.name}",
                                         path: import.name)
         end
+      end
+
+      # ---- LML document fill-in (ceradoc-ruby#635) ----
+
+      # A document that imports an LML schema fills it: a typed section or
+      # typed block whose `type:` names a class of an imported schema is an
+      # instance of that class. Its declared slot values are read off the
+      # node (the section attribute block or the typed block's scalar
+      # entries), the engine validates and fills the instance
+      # (`lml_validate`, `lml_fill`) and writes it through the model's own
+      # mapping (`lml_materialize`). Constraint failures are
+      # `schema_violation` diagnostics; each valid instance is recorded as a
+      # {Materialization} on the {EvaluationResult}.
+      def materialize_imported(document, vocabulary, diagnostics)
+        schemas = Array(@imported_schemas)
+        return [] if schemas.empty?
+
+        by_module = schemas.each_with_object({}) { |schema, map| map[schema.module_name] = schema }
+        format = materialization_format
+        materializations = []
+        typed_instance_nodes(document).each do |node|
+          type_name = semantic_type_of(node)
+          schema = schema_for(type_name, by_module)
+          next if schema.nil?
+
+          class_name = schema.class_name_for(type_name)
+          next if class_name.nil?
+
+          fields = instance_fields(node, vocabulary, type_name)
+          data_json = JSON.generate(fields)
+          path = instance_path(node)
+          next unless validation_clean?(schema, class_name, type_name, data_json, path, diagnostics)
+
+          instance = fill_instance(schema, class_name, type_name, data_json, format, path, diagnostics)
+          materializations << instance if instance
+        end
+        materializations
+      end
+
+      def materialization_format
+        (@options[:materialize_format] || @options['materialize_format'] || 'json').to_s
+      end
+
+      def typed_instance_nodes(document)
+        Tree.collect(document, Model::Section).reject { |section| section.semantic_type.to_s.empty? } +
+          Tree.collect(document, Model::TypedBlock).reject { |block| block.type_name.to_s.empty? }
+      end
+
+      def semantic_type_of(node)
+        node.is_a?(Model::Section) ? node.semantic_type.to_s : node.type_name.to_s
+      end
+
+      def schema_for(type_name, by_module)
+        module_name, = type_name.split('.', 2)
+        schema = by_module[module_name]
+        return nil if schema.nil? || schema.class_name_for(type_name).nil?
+
+        schema
+      end
+
+      # The declared slots of the imported class the node fills.
+      def instance_fields(node, vocabulary, type_name)
+        type = vocabulary.type(type_name)
+        slots = type.nil? ? {} : Array(type.slots).to_h { |slot| [slot.name, slot] }
+        values = node_slot_values(node)
+        fields = {}
+        values.each do |key, entries|
+          slot = slots[key]
+          next if slot.nil?
+
+          value = entries.size > 1 ? entries : entries.first
+          value = [value] if slot.collection? && !value.is_a?(Array)
+          fields[key] = if value.is_a?(Array)
+                          value.map { |item| coerce_slot_value(slot, item) }
+                        else
+                          coerce_slot_value(slot, value)
+                        end
+        end
+        add_instance_id(fields, node, slots)
+        add_instance_content(fields, node, slots)
+        fields
+      end
+
+      def node_slot_values(node)
+        values = Hash.new { |hash, key| hash[key] = [] }
+        if node.is_a?(Model::Section)
+          Array(node.attributes).each do |attribute|
+            next if attribute.key.to_s.empty? || attribute.value.to_s.empty?
+
+            values[attribute.key.to_s] << attribute.value.to_s
+          end
+        else
+          Array(node.entries).each do |entry|
+            next unless Array(entry.entries).empty?
+            next if entry.value.nil? || entry.value.to_s.empty?
+
+            values[entry.key.to_s] << entry.value.to_s
+          end
+        end
+        values
+      end
+
+      def add_instance_id(fields, node, slots)
+        return unless slots.key?('id') && !fields.key?('id')
+
+        id = if node.is_a?(Model::Section)
+               node.id || Array(node.anchors).first || node.declaration('id')
+             else
+               Array(node.entries).find { |entry| entry.key == 'id' }&.value
+             end
+        fields['id'] = coerce_slot_value(slots['id'], id.to_s) unless id.to_s.empty?
+      end
+
+      def add_instance_content(fields, node, slots)
+        return unless slots.key?('content') && !fields.key?('content')
+
+        text = instance_content_text(node)
+        fields['content'] = text unless text.empty?
+      end
+
+      def instance_content_text(node)
+        if node.is_a?(Model::Section)
+          children = Array(node.blocks).reject do |block|
+            PROGRAM_NODES.any? { |klass| block.is_a?(klass) }
+          end
+          children.select { |child| child.is_a?(Model::Paragraph) }
+                  .map { |paragraph| paragraph.text.to_s }
+                  .reject(&:empty?)
+                  .join("\n\n")
+        else
+          Array(node.body).select { |item| item.is_a?(Model::Text) }
+                          .map { |item| item.text.to_s }
+                          .join("\n")
+                          .strip
+        end
+      end
+
+      def coerce_slot_value(slot, value)
+        return value unless value.is_a?(String)
+
+        case slot.type.to_s.downcase
+        when 'integer', 'int' then Integer(value, 10)
+        when 'float', 'decimal', 'double' then Float(value)
+        when 'boolean', 'bool' then %w[true yes 1].include?(value.strip.downcase)
+        else value
+        end
+      rescue ArgumentError
+        value
+      end
+
+      def instance_path(node)
+        anchor = if node.is_a?(Model::Section)
+                   node.id || Array(node.anchors).first || node.declaration('id') || node.title.to_s
+                 else
+                   id = Array(node.entries).find { |entry| entry.key == 'id' }&.value
+                   id || Array(node.entries).find { |entry| entry.key == 'title' }&.value || ''
+                 end
+        anchor.to_s.empty? ? 'document' : "document.#{anchor}"
+      end
+
+      def validation_clean?(schema, class_name, type_name, data_json, path, diagnostics)
+        problems = JSON.parse(Ceradoc::Native.lml_validate(schema.table_json, class_name, data_json))
+        problems.each do |problem|
+          diagnostics << Diagnostic.new(
+            code: :schema_violation,
+            message: "#{type_name}: #{problem['message']}",
+            path: path
+          )
+        end
+        problems.empty?
+      rescue StandardError, LoadError => e
+        diagnostics << Diagnostic.new(
+          code: :materialization_failed,
+          message: "cannot validate #{type_name}: #{e.message}",
+          path: path
+        )
+        false
+      end
+
+      def fill_instance(schema, class_name, type_name, data_json, format, path, diagnostics)
+        filled = Ceradoc::Native.lml_fill(schema.table_json, class_name, data_json)
+        text = Ceradoc::Native.lml_materialize(schema.table_json, class_name, data_json, format)
+        Materialization.new(
+          path: path,
+          type_name: type_name,
+          class_name: class_name,
+          instance: JSON.parse(filled),
+          format: format,
+          text: text
+        )
+      rescue StandardError, LoadError => e
+        diagnostics << Diagnostic.new(
+          code: :materialization_failed,
+          message: "cannot materialize #{type_name} as #{format}: #{e.message}",
+          path: path
+        )
+        nil
       end
 
       # ---- rules ----

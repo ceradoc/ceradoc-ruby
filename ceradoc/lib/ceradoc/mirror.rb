@@ -120,7 +120,8 @@ module Ceradoc
       # ── Include directive (text-graph edge) ──
       registry.register(CoreModel::Include, Handlers::Include)
 
-      # ── Generic Block (catch-all for unrecognized block types) ──
+      # ── Typed block / Generic Block (catch-all for unrecognized block types) ──
+      registry.register(CoreModel::TypedBlock, Handlers::TypedBlock)
       registry.register(CoreModel::Block, Handlers::GenericBlock)
 
       registry

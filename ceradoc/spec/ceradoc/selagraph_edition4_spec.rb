@@ -256,16 +256,17 @@ RSpec.describe 'Selagraph edition 4 markup constructs' do
   describe 'the corpus' do
     let(:rice) { File.read(File.expand_path('../fixtures/selagraph/rice.sel', __dir__)) }
 
-    it 'keeps every term body of rice.sel through the hub' do
+    it 'keeps every definition and block body of rice.sel through the hub' do
       output = hub(rice)
 
       [
+        'rice retaining its husk after threshing',
+        'The term "cargo rice" is shown as deprecated, and Note 1 to entry is not included here.',
         'The starch of waxy rice consists almost entirely of amylopectin.',
-        'This category includes whole or broken kernels that are yellow due to alteration.',
-        'kernel, whole or broken, which is unripe and/or underdeveloped',
-        'amount of husked rice obtained from paddy',
-        'It is expressed as a mass fraction of dry product, as a percentage.',
-        'See <<figureC-1>>.'
+        'Lower mass fractions of moisture are sometimes needed',
+        'This table is based on { xref(#iso7301, locality: "table 1") }.',
+        'puts "Hello, world."',
+        'Water for analytical laboratory use'
       ].each { |text| expect(output).to include(text) }
     end
   end

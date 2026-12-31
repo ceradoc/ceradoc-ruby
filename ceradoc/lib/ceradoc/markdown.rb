@@ -249,7 +249,7 @@ module Ceradoc
       # @param document [Ceradoc::Markdown::Document] The Markdown document
       # @return [Ceradoc::CoreModel::StructuralElement] The CoreModel document
       def to_core_model(document)
-        Transform::ToCoreModel.transform(document)
+        CoreModel::DocumentProfile.assign!(Transform::ToCoreModel.transform(document))
       end
       alias to_core to_core_model
 
@@ -261,9 +261,12 @@ module Ceradoc
         raise LoadError, 'ceradoc native extension is required' unless Native.available?
 
         content = NativeMarkup.normalize(content, format: :markdown, profile: markup_profile) if markup_profile
-        return Directives.to_core(content) if Directives.directive_source?(content)
-
-        Native.md_to_core_model(Native.parse_markdown_model(content))
+        document = if Directives.directive_source?(content)
+                     Directives.to_core(content)
+                   else
+                     Native.md_to_core_model(Native.parse_markdown_model(content))
+                   end
+        CoreModel::DocumentProfile.assign!(document)
       end
 
       def native_parse_to_core_document(content)
