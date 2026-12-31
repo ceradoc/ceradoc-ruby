@@ -19,7 +19,7 @@ module Ceradoc
 
         THIS = 'this'
         META = 'meta'
-        IMPLICIT_MODULES = %w[document].freeze
+        IMPLICIT_MODULES = %w[document root doc].freeze
 
         def check(document, path)
           vocabulary = vocabulary_of(document)

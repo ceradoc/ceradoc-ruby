@@ -14,6 +14,7 @@ module Ceradoc
             title: title,
             level: attrs&.level,
             id: attrs&.id,
+            document_profile: attrs&.document_profile,
             title_children: title_children_for(title),
             children: build_content(node)
           )

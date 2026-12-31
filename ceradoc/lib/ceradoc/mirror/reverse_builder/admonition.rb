@@ -5,9 +5,14 @@ module Ceradoc
     module ReverseBuilder
       class Admonition < Base
         def build(node)
+          attrs = node.attrs
           children = build_inline_children(node)
           CoreModel::AnnotationBlock.new(
-            annotation_type: node.attrs&.admonition_type,
+            annotation_type: attrs&.admonition_type,
+            annotation_label: attrs&.label,
+            id: attrs&.id,
+            title: attrs&.title,
+            document_profile: attrs&.document_profile,
             # The forward parse carries both shapes on an admonition:
             # structured children next to the flattened content string.
             content: children.map(&:display_text).join,

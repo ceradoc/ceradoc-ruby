@@ -175,6 +175,14 @@ RSpec.describe 'CoreModel document profiles' do
       expect(profiles).to include('bibliography', 'scope', 'terms', 'clause', 'annex',
                                   'note', 'example')
     end
+
+    it 'keeps the labels through the Mirror round trip' do
+      core = parse_document
+      transformer = Ceradoc::Mirror::Transformer.new
+      restored = transformer.to_core_model(transformer.from_core_model(core))
+
+      expect(labels(restored)).to eq(labels(core))
+    end
   end
 
   describe 'AsciiDoc' do

@@ -13,6 +13,7 @@ module Ceradoc
             block_semantic_type: attrs&.semantic_type || 'generic',
             title: attrs&.title,
             id: attrs&.id,
+            document_profile: attrs&.document_profile,
             content: extract_text(node)
           )
         end

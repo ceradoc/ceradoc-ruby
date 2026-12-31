@@ -125,6 +125,13 @@ RSpec.describe 'Selagraph lint rules' do
       expect(lint(text)).to be_empty
     end
 
+    it 'reads root and doc paths against the document root' do
+      text = "#{vocabulary}\n{ root.bibdata.ext.editorialGroup.technicalCommittee.number }\n" \
+             "{ doc.bibdata.identifier.docnumber }\n"
+
+      expect(lint(text)).to be_empty
+    end
+
     it 'reads a this-qualified path against the same vocabulary' do
       text = "#{vocabulary}\n{ this.iso-standard.meta.identifier.docnumber }\n"
 

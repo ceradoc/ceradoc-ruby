@@ -131,6 +131,18 @@ RSpec.describe 'Selagraph edition 5 model fill-in constructs' do
       expect(serialize(parse(source))).to eq(source)
     end
 
+    it 'keeps math formula braces as raw math, not interpolations' do
+      source = "Aperture { type: math.formula, surface: asciimath | {:(+0.02),(0):} } mm.\n"
+
+      paragraph = parse(source).blocks.first
+      node = paragraph.inlines.grep(Ceradoc::Selagraph::Model::TypedNode).first
+
+      expect(node.content).to eq('{:(+0.02),(0):}')
+      expect(node.inlines).to be_empty
+      expect(paragraph.inlines.grep(Ceradoc::Selagraph::Model::Interpolation)).to be_empty
+      expect(serialize(parse(source))).to eq(source)
+    end
+
     it 'lifts to the semantic CoreModel inline elements' do
       nodes = walk(to_core(source).children)
 
