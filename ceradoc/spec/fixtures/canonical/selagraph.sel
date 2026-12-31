@@ -2,7 +2,7 @@
 use iso-standard
 
 module iso-standard {
-  type scope extends section { requires: title, allows: [paragraph, list] }
+  type scope extends section { requires: title, allows: [paragraph, list, block] }
   type bare extends section { allows: [paragraph] }
   meta identifier { docnumber: string }
 }
