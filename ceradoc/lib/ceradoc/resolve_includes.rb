@@ -312,13 +312,13 @@ module Ceradoc
     def parse_included(text, format)
       return empty_core if text.nil? || text.empty?
 
-      if @parse_cache.is_a?(Ceradoc::ParseCache)
-        return @parse_cache.fetch([format.to_sym, text]) do
-          Ceradoc.parse(text, format: format)
-        end
-      end
-
       if @parse_cache
+        if @parse_cache.is_a?(Ceradoc::ParseCache)
+          return @parse_cache.fetch([format.to_sym, text]) do
+            Ceradoc.parse(text, format: format)
+          end
+        end
+
         cached = @parse_cache[[format.to_sym, text]]
         return cached if cached
       end
