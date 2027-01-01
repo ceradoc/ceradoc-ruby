@@ -80,6 +80,7 @@ module Ceradoc
                    include_formats: nil,
                    source_path: nil,
                    diagnostics: nil,
+                   parse_cache: nil,
                    context: Ceradoc.context)
       @resolver = Ceradoc::IncludeResolver.coerce(resolver, base_dir: base_dir)
       @context = context
@@ -90,6 +91,7 @@ module Ceradoc
       @include_formats = include_formats && Array(include_formats).map { |f| @context.normalize_format(f) }
       @source_path = source_path && File.expand_path(source_path)
       @diagnostics = diagnostics || []
+      @parse_cache = parse_cache
     end
 
     # Walk + transform. Returns a NEW CoreModel with includes expanded.
@@ -299,6 +301,10 @@ module Ceradoc
     def parse_included(text, format)
       return empty_core if text.nil? || text.empty?
 
+      if @parse_cache
+        cached = @parse_cache[[format.to_sym, text]]
+        return cached if cached
+      end
       Ceradoc.parse(text, format: format)
     end
 

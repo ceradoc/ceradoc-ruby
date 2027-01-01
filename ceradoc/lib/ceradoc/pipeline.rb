@@ -32,6 +32,7 @@ module Ceradoc
                            include_formats: nil,
                            source_path: nil,
                            diagnostics: nil,
+                           parse_cache: nil,
                            context: Ceradoc.context)
         resolver = Ceradoc::IncludeResolver.coerce(
           resolver,
@@ -47,6 +48,7 @@ module Ceradoc
           include_formats: include_formats,
           source_path: source_path,
           diagnostics: diagnostics,
+          parse_cache: parse_cache,
           context: context
         )
       end

@@ -45,6 +45,11 @@ end
 # Now define the module methods after all dependencies are loaded
 module Ceradoc
   module AsciiDoc
+    SHIFT_SKIP_ATTRIBUTES = %i[
+      attributes attrs document_attributes header element_order
+      metadata_entries element_attributes edges
+    ].freeze
+
     class << self
       # Parse AsciiDoc text and return an AsciiDoc document model
       #
@@ -67,6 +72,42 @@ module Ceradoc
         text = NativeMarkup.normalize(text, format: :asciidoc, profile: markup_profile) if markup_profile
         document = Native::Engine.shared(Parser::GrammarBackend::ARTIFACT_PATH).parse_to_core_rich_model(text)
         CoreModel::DocumentProfile.assign!(document)
+      end
+
+      # Parse AsciiDoc text once and return both the format model and the
+      # rich CoreModel produced from that same native parse. This avoids
+      # parsing the same source twice when a caller needs both layers (for
+      # example the model front end pairing source rules with CoreModel).
+      #
+      # @param text [String] AsciiDoc content
+      # @return [Array(Ceradoc::AsciiDoc::Model::Document, Ceradoc::CoreModel::DocumentElement)]
+      def parse_with_core(text, markup_profile: nil, **)
+        raise LoadError, 'ceradoc native extension is required' unless Native.available?
+
+        text = NativeMarkup.normalize(text, format: :asciidoc, profile: markup_profile) if markup_profile
+        engine = Native::Engine.shared(Parser::GrammarBackend::ARTIFACT_PATH)
+        model, core = engine.parse_document_and_core_rich_models(text)
+        CoreModel::DocumentProfile.assign!(core)
+        [model, core]
+      end
+
+      # Parse an included fragment once into both models. Section-only
+      # fragments are parsed under a synthetic document title and both
+      # trees have their source lines shifted back. Pass +cache+ (a Hash)
+      # to make the parsed CoreModel available to
+      # +Ceradoc.resolve_includes(..., parse_cache: cache)+.
+      def parse_included_with_core(text, cache: nil)
+        content = text.to_s
+        if content.match?(/\A=\s/)
+          model, core = parse_with_core(content)
+        else
+          model, core = parse_with_core("= Included\n\n#{content}")
+          strip_synthetic_title!(core)
+          shift_source_lines(model, 2)
+          shift_source_lines(core, 2)
+        end
+        cache[[:asciidoc, content]] = core if cache
+        [model, core]
       end
 
       def custom_admonition_styles?
@@ -142,6 +183,41 @@ module Ceradoc
       # documents serialize losslessly, no hydration required.
       def preserves_unresolved_includes?
         true
+      end
+
+      private
+
+      def strip_synthetic_title!(core)
+        return unless core.is_a?(CoreModel::DocumentElement)
+
+        core.title = nil if core.title.to_s == 'Included'
+        children = Array(core.children)
+        header = children.find do |child|
+          child.is_a?(CoreModel::HeaderElement) && child.title.to_s == 'Included'
+        end
+        core.children = children.reject { |child| child.equal?(header) } if header
+      end
+
+      def shift_source_lines(node, delta, seen = {}.compare_by_identity)
+        return if node.nil? || seen[node]
+
+        seen[node] = true
+        if node.is_a?(Array)
+          node.each { |child| shift_source_lines(child, delta, seen) }
+          return
+        end
+        return unless node.is_a?(Lutaml::Model::Serializable)
+
+        if node.class.attributes.key?(:source_line) && node.source_line
+          node.source_line = [node.source_line - delta, 1].max
+        end
+        node.class.attributes.each_key do |name|
+          next if SHIFT_SKIP_ATTRIBUTES.include?(name)
+
+          value = node.public_send(name)
+          shift_source_lines(value, delta, seen) if
+            value.is_a?(Array) || value.is_a?(Lutaml::Model::Serializable)
+        end
       end
     end
 

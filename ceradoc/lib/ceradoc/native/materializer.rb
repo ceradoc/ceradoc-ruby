@@ -29,8 +29,12 @@ module Ceradoc
       # @return [Object] the model tree the layer's root class builds
       # @raise [ArgumentError] when +layer+ is not declared
       def from_json(layer, text)
+        from_wire(layer, JSON.parse(text))
+      end
+
+      # Materialize a model tree from an already-parsed wire hash.
+      def from_wire(layer, original)
         entry = LayerCatalog.fetch(layer)
-        original = JSON.parse(text)
         raw = entry.normalize(original)
         model = entry.root_class(raw).from_hash(prepare_model_hash(raw, entry))
         preserve_omitted_defaults(model, raw)
