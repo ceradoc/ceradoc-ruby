@@ -102,64 +102,8 @@ module Ceradoc
   # severity rather than reaching stderr ({Ceradoc::Warnings}).
   Warnings.install!
 
-  # Load the native extension on the main Ractor at require time: a
-  # worker Ractor cannot issue its own Kernel#require on Ruby 3.3.
-  Native.preload
-
-  # Publish HTML's built-in converter classes as global read-only content.
-  # A worker reads the frozen class map and instantiates its own
-  # stateless converter instead of relying on main-Ractor autoload state.
-  Html::Converters.ensure_converters_loaded if RactorSupport.main_ractor?
-
-  # Publish AsciiDoc's built-in serializer classes as frozen global
-  # read-only content so worker Ractors can serialize without depending
-  # on main-Ractor load state. Load the full model tree and serializer
-  # tree before sealing so lazy AdocWrap/AdocBlock registrations are
-  # included in the shared snapshot.
-  if RactorSupport.main_ractor?
-    AsciiDoc::Model.name
-    AsciiDoc::Serializer.name
-    AsciiDoc::Serializer::ElementRegistry.seal!
-    AsciiDoc::Transform::ElementTransformers::AdmonitionStyles.name
-    Mirror::Node.name
-    Mirror::Mark.name
-    Mirror::ParseError.name
-    Mirror::Parser.name
-    Mirror::MirrorToCoreModel.name
-    Mirror::MarkReverseBuilder.name
-    Reference::Materializer::Registry.seal!
-    Rst::Serializer::Serializers.name
-
-    # Ruby 3.3 refuses autoload from a non-main Ractor. Load the
-    # dependencies reached by the worker-side format lanes here so a
-    # worker never has to require them itself.
-    Html::HtmlConverter.name
-    Html::Postprocessor.name
-    Leptris::XML::XPath.name
-    Leptris::HTML.name
-    Lutaml::Xml::XmlAttribute.name
-    Lutaml::Xml::EncodingNormalizer.name
-    Lutaml::Xml::ParseSession.name
-    Markdown::Schema.name
-    Markdown::Schema::Definition.name
-    Markdown::Schema::Loader.name
-    Docx.name
-    Docx::Transform::ToCoreModel.name
-    Uniword::DocumentFactory.name
-    Uniword::FormatDetector.name
-    Uniword::Infrastructure::ZipExtractor.name
-    Uniword::Docx::Package.name
-    Uniword::Docx::PartLoader.name
-    Uniword::Docx::PartLoader::LoadContext.name
-    Uniword::Docx::PartLoader::RawPartLoader.name
-    Uniword::Docx::PartLoader::XmlModelLoader.name
-    Uniword::Docx::JunkClassifier.name
-
-    # Publish the built-in materialization layers as frozen global
-    # read-only content. Resolving a layer reads a format module and its
-    # wire discriminator table, which only the main Ractor may autoload;
-    # a worker then materializes native wire JSON without loading a format
-    # itself (see Ceradoc::Native::LayerCatalog).
-    Native::LayerCatalog.seal!
-  end
+  # Worker-Ractor dependencies are loaded lazily, immediately before the
+  # first Ractor is created, so a plain `require 'ceradoc'` stays fast for
+  # single-Ractor AsciiDoc callers and never preloads unused formats.
+  RactorSupport.install_worker_preload_hook!
 end

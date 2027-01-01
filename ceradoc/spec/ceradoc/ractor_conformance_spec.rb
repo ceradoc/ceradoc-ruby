@@ -272,6 +272,8 @@ RSpec.describe 'Ractor conformance',
     end
 
     it 'keeps global read-only tables shareable' do
+      Ceradoc::RactorSupport.preload_workers!
+
       expect(Ractor.shareable?(Ceradoc::FormatCatalog::FORMAT_LOADERS)).to be(true)
       expect(Ractor.shareable?(Ceradoc::CoreModel::TYPE_TO_CLASS)).to be(true)
       expect(Ractor.shareable?(Ceradoc::Markdown::Serialization::TYPE_TO_CLASS)).to be(true)

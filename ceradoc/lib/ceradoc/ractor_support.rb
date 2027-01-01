@@ -24,7 +24,90 @@ module Ceradoc
     UNDEFINED = Object.new.freeze
     private_constant :UNDEFINED
 
+    # Constants a worker Ractor needs loaded on the main Ractor first:
+    # Ruby 3.3 refuses autoload from a non-main Ractor, and the sealed
+    # registries in {preload_worker_dependencies} must be built before a
+    # worker inherits them.
+    PRELOAD_CONSTANTS = %w[
+      Ceradoc::AsciiDoc::Model
+      Ceradoc::AsciiDoc::Serializer
+      Ceradoc::AsciiDoc::Transform::ElementTransformers::AdmonitionStyles
+      Ceradoc::Mirror::Node
+      Ceradoc::Mirror::Mark
+      Ceradoc::Mirror::ParseError
+      Ceradoc::Mirror::Parser
+      Ceradoc::Mirror::MirrorToCoreModel
+      Ceradoc::Mirror::MarkReverseBuilder
+      Ceradoc::Rst::Serializer::Serializers
+      Ceradoc::Html::HtmlConverter
+      Ceradoc::Html::Postprocessor
+      Leptris::XML::XPath
+      Leptris::HTML
+      Lutaml::Xml::XmlAttribute
+      Lutaml::Xml::EncodingNormalizer
+      Lutaml::Xml::ParseSession
+      Ceradoc::Markdown::Schema
+      Ceradoc::Markdown::Schema::Definition
+      Ceradoc::Markdown::Schema::Loader
+      Ceradoc::Docx
+      Ceradoc::Docx::Transform::ToCoreModel
+      Uniword::DocumentFactory
+      Uniword::FormatDetector
+      Uniword::Infrastructure::ZipExtractor
+      Uniword::Docx::Package
+      Uniword::Docx::PartLoader
+      Uniword::Docx::PartLoader::LoadContext
+      Uniword::Docx::PartLoader::RawPartLoader
+      Uniword::Docx::PartLoader::XmlModelLoader
+      Uniword::Docx::JunkClassifier
+    ].freeze
+    private_constant :PRELOAD_CONSTANTS
+
+    # Prepended to Ractor's singleton class so creating the first worker on
+    # the main Ractor prepares the shared read-only tables it needs.
+    module WorkerPreload
+      def new(...)
+        Ceradoc::RactorSupport.preload_workers!
+        super
+      end
+    end
+
     class << self
+      # Install the lazy worker-preload hook. No-op without Ractor or off
+      # the main Ractor.
+      def install_worker_preload_hook!
+        return unless defined?(::Ractor)
+        return unless main_ractor?
+        return if ::Ractor.singleton_class.ancestors.include?(WorkerPreload)
+
+        ::Ractor.singleton_class.prepend(WorkerPreload)
+        nil
+      end
+
+      # Load the constants and seal the global read-only tables a worker
+      # Ractor depends on. Runs at most once on the main Ractor, lazily
+      # before the first worker is created. A plain `require 'ceradoc'`
+      # does not pay for formats this process never uses.
+      def preload_workers!
+        return unless main_ractor?
+
+        @preload_mutex ||= Mutex.new
+        @preload_mutex.synchronize do
+          return if @workers_preloaded
+
+          preload_worker_dependencies
+          @workers_preloaded = true
+        end
+        nil
+      end
+
+      # True once {preload_workers!} has completed on the main Ractor.
+      def workers_preloaded?
+        return false unless main_ractor?
+
+        @workers_preloaded == true
+      end
+
       # True in the main Ractor, and on runtimes without Ractor.
       def main_ractor?
         return true unless defined?(::Ractor)
@@ -76,6 +159,15 @@ module Ceradoc
       end
 
       private
+
+      def preload_worker_dependencies
+        Ceradoc::Native.preload
+        Ceradoc::Html::Converters.ensure_converters_loaded
+        PRELOAD_CONSTANTS.each { |name| Object.const_get(name) }
+        Ceradoc::AsciiDoc::Serializer::ElementRegistry.seal!
+        Ceradoc::Reference::Materializer::Registry.seal!
+        Ceradoc::Native::LayerCatalog.seal!
+      end
 
       def local_store
         if defined?(::Ractor)
