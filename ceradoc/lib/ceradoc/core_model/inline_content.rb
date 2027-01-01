@@ -11,6 +11,35 @@ module Ceradoc
     # via #with_content, Strings are replaced with new instances.
     module InlineContent
       class << self
+        # Return a flat stream of structured {Ceradoc::CoreModel::InlineToken}
+        # values for a mixed inline content value (String, TextContent,
+        # InlineElement, table-cell/block children). Emphasis and other
+        # containers emit an +open+ token, their nested tokens at
+        # +depth + 1+, and a +close+ token; leaves carry kind, text and
+        # source_line. The model is never mutated.
+        #
+        # @param content [Object] mixed inline content
+        # @param depth [Integer] nesting depth for emitted tokens
+        # @return [Array<Ceradoc::CoreModel::InlineToken>]
+        def tokens_of(content, depth: 0)
+          case content
+          when nil
+            []
+          when String
+            [text_token(content, depth)]
+          when Array
+            content.flat_map { |item| tokens_of(item, depth: depth) }
+          when CoreModel::TextContent
+            [text_token(content.text.to_s, depth, source_line: content.source_line)]
+          when CoreModel::InlineElement
+            inline_tokens(content, depth)
+          when CoreModel::ChildrenContent
+            content_tokens(content, depth)
+          else
+            [text_token(content.to_s, depth)]
+          end
+        end
+
         # Extract plain text from a mixed content value.
         #
         # nil → '' / String → itself / Array → text_of mapped + joined /
@@ -83,6 +112,54 @@ module Ceradoc
 
         def item_text(item)
           item.is_a?(String) ? item : item.content.to_s
+        end
+
+        def text_token(text, depth, source_line: nil)
+          CoreModel::InlineToken.new(kind: 'text', role: CoreModel::InlineToken::ROLE_LEAF,
+                                     text: text, source_line: source_line, depth: depth)
+        end
+
+        def inline_tokens(element, depth)
+          kind = element.resolve_format_type || 'inline'
+          nested = Array(element.children) + Array(element.nested_elements)
+          return [leaf_element_token(element, kind, depth)] if nested.empty?
+
+          open = element_token(element, kind, CoreModel::InlineToken::ROLE_OPEN, depth)
+          inner = []
+          inner << text_token(element.content.to_s, depth + 1) unless element.content.to_s.empty?
+          inner.concat(nested.flat_map { |child| tokens_of(child, depth: depth + 1) })
+          close = element_token(element, kind, CoreModel::InlineToken::ROLE_CLOSE, depth)
+          [open, *inner, close]
+        end
+
+        def content_tokens(node, depth)
+          children = Array(node.children)
+          return children.flat_map { |child| tokens_of(child, depth: depth) } unless children.empty?
+
+          content = node.content
+          return [] if content.nil? || content.to_s.empty?
+
+          [text_token(content.to_s, depth, source_line: node.source_line)]
+        end
+
+        def leaf_element_token(element, kind, depth)
+          if %w[hard_line_break line_break].include?(kind)
+            return element_token(element, kind, CoreModel::InlineToken::ROLE_LEAF, depth,
+                                 text: kind == 'hard_line_break' ? "\n" : '')
+          end
+
+          element_token(element, kind, CoreModel::InlineToken::ROLE_LEAF, depth,
+                        text: element.content.to_s)
+        end
+
+        def element_token(element, kind, role, depth, text: nil)
+          CoreModel::InlineToken.new(
+            kind: kind, role: role, text: text,
+            source_line: element.source_line,
+            format_type: element.format_type || element.resolve_format_type,
+            target: element.target, stem_type: element.stem_type,
+            constraint: element.constraint, depth: depth
+          )
         end
       end
     end

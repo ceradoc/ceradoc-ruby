@@ -2,6 +2,32 @@
 
 ### Added
 
+- Include trusted roots and provenance (#836): `Ceradoc.resolve_includes`
+  accepts `trusted_roots:` (paths may traverse into those roots but are
+  rejected outside them with diagnostic `INC005` before raising
+  `UnsafeIncludeError`) and `provenance:` (a caller-owned array filled with
+  `Ceradoc::IncludeProvenance::Edge` records carrying source file, target,
+  resolved path, line, depth and format).
+- External-asset manifest (#837): `Ceradoc.manifest(sources)` runs the
+  external-reference check and validation lifecycle over a document set and
+  its include closure, adding SHA-256 checksums and sizes for
+  readable local assets without retaining content; missing and invalid
+  assets are reported before compile.
+- Hook failure diagnostics and per-document plugin context (#838):
+  `Hooks::Registry` records structured `HOOK001` `Ceradoc::Lint::Diagnostic`
+  findings naming the failing hook, hook point, error class and callback
+  source file/line (in both skip and strict modes), and exposes
+  `with_document`/`document` (`Ceradoc::Hooks.with_document`,
+  `Ceradoc::Hooks.current_document`) for per-document plugin state.
+- Structured inline tokens (#839): `CoreModel::InlineToken` and
+  `InlineContent.tokens_of` / `#inline_tokens` expose a flat token stream
+  (text, emphasis open/close pairs with nesting depth, hard and soft line
+  breaks, links, xrefs, stems, footnotes and table-cell content) with
+  `source_line` preserved instead of pre-merged strings.
+- Content-addressed `Ceradoc::ParseCache` (#840): caches CoreModel parses by
+  format, content hash and options, records hits/misses and accumulated
+  `parse_seconds`, exposes `stats`, and plugs into `resolve_includes`'s
+  `parse_cache:` contract (Hash-compatible).
 - Single-pass AsciiDoc parse pair: `Ceradoc::AsciiDoc.parse_with_core`
   returns the AsciiDoc format model and rich CoreModel from one native
   parse; `Ceradoc::AsciiDoc.parse_included_with_core` parses an included

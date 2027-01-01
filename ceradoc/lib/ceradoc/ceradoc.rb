@@ -116,6 +116,8 @@ module Ceradoc
 
     def validate_refs(sources, **) = ExternalReferences.validate(sources, **)
 
+    def manifest(sources, **) = ExternalReferences.manifest(sources, **)
+
     def realize_all(report) = ExternalReferences.realize_all(report)
 
     # Tree/model validation over a CoreModel document (#2173).

@@ -81,8 +81,12 @@ module Ceradoc
                    source_path: nil,
                    diagnostics: nil,
                    parse_cache: nil,
+                   trusted_roots: nil,
+                   provenance: nil,
                    context: Ceradoc.context)
-      @resolver = Ceradoc::IncludeResolver.coerce(resolver, base_dir: base_dir)
+      @resolver = Ceradoc::IncludeResolver.coerce(
+        resolver, base_dir: base_dir, trusted_roots: trusted_roots
+      )
       @context = context
       @base_dir = base_dir
       @missing_policy = missing_include
@@ -92,6 +96,8 @@ module Ceradoc
       @source_path = source_path && File.expand_path(source_path)
       @diagnostics = diagnostics || []
       @parse_cache = parse_cache
+      @trusted_roots = Array(trusted_roots).map { |root| File.expand_path(root) }.freeze
+      @provenance = provenance
     end
 
     # Walk + transform. Returns a NEW CoreModel with includes expanded.
@@ -154,11 +160,16 @@ module Ceradoc
       enforce_depth!(include_node, depth)
 
       full_target = resolve_target_path(include_node.target, base_dir)
+      enforce_trusted_root!(include_node, full_target: full_target,
+                                          current_file: current_file)
       enforce_cycle!(include_node, full_target: full_target, chain: chain,
                                    current_file: current_file)
 
       format = dispatch_format(include_node, full_target: full_target, anchor: anchor_for(current_file))
       return include_node if format.nil? # policy-blocked: directive stays put
+
+      record_provenance(include_node, full_target: full_target, depth: depth,
+                                      current_file: current_file, format: format)
 
       new_chain = chain + [full_target]
 
@@ -301,6 +312,12 @@ module Ceradoc
     def parse_included(text, format)
       return empty_core if text.nil? || text.empty?
 
+      if @parse_cache.is_a?(Ceradoc::ParseCache)
+        return @parse_cache.fetch([format.to_sym, text]) do
+          Ceradoc.parse(text, format: format)
+        end
+      end
+
       if @parse_cache
         cached = @parse_cache[[format.to_sym, text]]
         return cached if cached
@@ -334,6 +351,38 @@ module Ceradoc
         target: include_node.target,
         depth: depth,
         max: @max_depth
+      )
+    end
+
+    def enforce_trusted_root!(include_node, full_target:, current_file:)
+      return if @trusted_roots.empty?
+
+      return if @trusted_roots.any? do |root|
+        prefix = root.end_with?(File::SEPARATOR) ? root : "#{root}#{File::SEPARATOR}"
+        full_target == root || full_target.start_with?(prefix)
+      end
+
+      Lint::IncludeRules.diagnostic(
+        Lint::IncludeRules::IncludeOutsideTrustedRoot,
+        include_node: include_node,
+        anchor: anchor_for(current_file),
+        message: "include target #{include_node.target} resolves outside the " \
+                 "trusted roots (#{@trusted_roots.join(', ')}): #{full_target}"
+      ).tap { |d| @diagnostics << d }
+
+      raise Ceradoc::UnsafeIncludeError, full_target
+    end
+
+    def record_provenance(include_node, full_target:, depth:, current_file:, format:)
+      return unless @provenance
+
+      @provenance << Ceradoc::IncludeProvenance::Edge.new(
+        source: anchor_for(current_file),
+        target: include_node.target,
+        resolved_path: full_target,
+        line: include_node.source_line,
+        depth: depth,
+        format: format&.to_s
       )
     end
 

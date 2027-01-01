@@ -34,6 +34,8 @@ module Ceradoc
     autoload :Walker, "#{__dir__}/lint/walker"
     # The include-graph rule family (#380), emitted by ResolveIncludes.
     autoload :IncludeRules, "#{__dir__}/lint/include_rules"
+    # Hook-failure diagnostics (#838), emitted by Hooks::Registry.
+    autoload :HookRules, "#{__dir__}/lint/hook_rules"
 
     class << self
       # The default Context's rule registry: the core INC family plus
