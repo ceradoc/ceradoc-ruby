@@ -208,8 +208,8 @@ module Ceradoc
         end
         return unless node.is_a?(Lutaml::Model::Serializable)
 
-        if node.class.attributes.key?(:source_line) && node.source_line
-          node.source_line = [node.source_line - delta, 1].max
+        if node.class.attributes.key?(:source_line)
+          node.source_line = [node.source_line - delta, 1].max if node.source_line
         end
         node.class.attributes.each_key do |name|
           next if SHIFT_SKIP_ATTRIBUTES.include?(name)
