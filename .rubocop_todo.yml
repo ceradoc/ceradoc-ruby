@@ -6,14 +6,6 @@
 # Note that changes in the inspected code, or installation of new
 # versions of RuboCop, may require this file to be generated again.
 
-# Offense count: 3
-# Configuration parameters: EnforcedStyle, AllowedGems, Include.
-# SupportedStyles: Gemfile, gems.rb, gemspec
-# Include: **/*.gemspec, **/Gemfile, **/gems.rb
-Gemspec/DevelopmentDependencies:
-  Exclude:
-    - 'ceradoc-plugin-kotoshu/ceradoc-plugin-kotoshu.gemspec'
-
 # Offense count: 32
 # Configuration parameters: AllowKeywordBlockArguments.
 Lint/UnderscorePrefixedVariableName:
@@ -74,7 +66,7 @@ Metrics/PerceivedComplexity:
 # Offense count: 1
 Naming/FileName:
   Exclude:
-    - 'ceradoc-adoc/lib/ceradoc-adoc.rb'
+    - 'ceradoc/lib/ceradoc-adoc.rb'
 
 # Offense count: 41
 RSpec/MultipleDescribes:

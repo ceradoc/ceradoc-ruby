@@ -152,15 +152,14 @@
   own files instead of searching `$LOAD_PATH`, so the older `ceradoc-adoc`
   2.0.57 duplicate gem can no longer shadow the serializer tree and omit
   the `Inline::Macro` and `Inline::Citation` registrations.
+- The deprecated `ceradoc-adoc` and `ceradoc-plugin-kotoshu` gemspecs are
+  removed: the single `ceradoc` gem now ships the `ceradoc-adoc` compatibility
+  entrypoint, the Kotoshu plugin library and the `ceradoc-kotoshu` executable.
 - AsciiDoc CoreModel parsing keeps the enclosing section scope and its tail
   after block headers with attribute lists on both sides of a title, block
   delimiter lines with trailing whitespace, and list continuations separated
   from their item by blank lines; a standalone `+` line remains a paragraph
   instead of ending the section.
-- The deprecated `ceradoc-adoc` shim gem (2.0.58) requires `ceradoc >= 3.0.23`,
-  the release that ships the AsciiDoc frontend and fixed bibliography
-  serializers, so a fresh bundle constrained to `ceradoc >= 3.0.14, < 3.0.24`
-  resolves 3.0.23 instead of 3.0.18.
 - reStructuredText table header rows survive serialization by honoring the
   table's `header_rows` count, and the `figure`/`image` `:alt:` option is
   written back (#793, #796).
