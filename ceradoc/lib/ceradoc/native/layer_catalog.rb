@@ -88,9 +88,13 @@ module Ceradoc
           entries.delete(layer.to_s)
         end
 
-        # Every layer name this Ractor can materialize.
+        # Every layer name this Ractor can materialize, in the canonical
+        # declaration order followed by runtime registrations.
         def registered_layers
-          (BUILTIN.keys + entries.keys).uniq
+          builtin_names = LAYER_LOADERS.keys.map(&:to_s)
+          built = builtin_names.select { |name| BUILTIN.key?(name) } +
+                  (BUILTIN.keys - builtin_names)
+          (built + entries.keys).uniq
         end
 
         private
