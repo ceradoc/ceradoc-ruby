@@ -36,7 +36,8 @@ module Ceradoc
       def from_wire(layer, original)
         entry = LayerCatalog.fetch(layer)
         raw = entry.normalize(original)
-        model = entry.root_class(raw).from_hash(prepare_model_hash(raw, entry))
+        prepared = RactorSupport.main_ractor? ? raw : prepare_model_hash(raw, entry)
+        model = entry.root_class(raw).from_hash(prepared)
         preserve_omitted_defaults(model, raw)
         entry.restore(model, original)
       end

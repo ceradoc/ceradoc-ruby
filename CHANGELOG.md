@@ -300,6 +300,14 @@
 
 ### Changed
 
+- `require 'ceradoc'` no longer preloads Ractor worker dependencies (Docx,
+  Uniword, HTML, Markdown, Cham, LaTeX, Selagraph and Mirror models and
+  serializers); `Ceradoc::RactorSupport.preload_workers!` loads and seals
+  them lazily immediately before the first Ractor worker is created.
+- Main-Ractor `Ceradoc::Native::Materializer` loads wire hashes directly
+  through Lutaml's generated mappings without the recursive
+  `prepare_model_hash` copy and pre-materialization walk; non-main Ractors
+  keep explicit nested materialization.
 - The feature matrix documents the Selagraph LML model-schema import as
   implemented (the engine's `lml_import` and the `Ceradoc::Native` LML entry
   points), links the edition 5 Selagraph specification series, and records

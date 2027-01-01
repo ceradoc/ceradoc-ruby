@@ -120,6 +120,8 @@ RSpec.describe Ceradoc::Native::LayerCatalog do
 
   describe 'BUILTIN' do
     it 'is published frozen and shareable for worker Ractors' do
+      Ceradoc::RactorSupport.preload_workers!
+
       expect(described_class::BUILTIN).to be_frozen
       expect(Ractor.shareable?(described_class::BUILTIN)).to be(true)
       expect(Ractor.shareable?(described_class::BUILTIN['adoc'])).to be(true)
