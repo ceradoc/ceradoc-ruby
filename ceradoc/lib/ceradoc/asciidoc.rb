@@ -211,6 +211,8 @@ module Ceradoc
         source_line = node.source_line
         can_shift = node.class.attributes.key?(:source_line) && source_line
         node.source_line = [source_line - delta, 1].max if can_shift
+        return if relative_source_line_container?(node)
+
         node.class.attributes.each_key do |name|
           next if SHIFT_SKIP_ATTRIBUTES.include?(name)
 
@@ -218,6 +220,15 @@ module Ceradoc
           shift_source_lines(value, delta, seen) if
             value.is_a?(Array) || value.is_a?(Lutaml::Model::Serializable)
         end
+      end
+
+      # TableCell descendants carry source lines relative to the start of
+      # their cell, not the document. Prepending a synthetic document title
+      # moves only document-absolute lines, so descendants of a TableCell
+      # must keep their relative values.
+      def relative_source_line_container?(node)
+        node.is_a?(Ceradoc::AsciiDoc::Model::TableCell) ||
+          node.is_a?(Ceradoc::CoreModel::TableCell)
       end
     end
 

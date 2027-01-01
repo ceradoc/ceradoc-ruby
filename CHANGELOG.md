@@ -165,6 +165,11 @@
 
 ### Fixed
 
+- `Ceradoc::AsciiDoc.parse_included_with_core` keeps cell-relative
+  `source_line` values for descendants of a `TableCell` unchanged when it
+  removes the synthetic document title, so table-cell inline runs, nested
+  list items and their subtrees match `parse_to_core` instead of being
+  shifted and clamped by the two synthetic title lines.
 - AsciiDoc table cell format specs parse `[colspan][.rowspan]` in order:
   `3.16+a` yields colspan 3 and rowspan 16, and `16+a` yields colspan 16
   with no rowspan, instead of reading the digits before `+` as a rowspan
