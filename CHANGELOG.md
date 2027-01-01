@@ -300,6 +300,13 @@
 
 ### Changed
 
+- Creating a `Context` no longer eagerly loads every built-in format module:
+  built-in formats are registered on first format access (`get_format` loads
+  only the requested format; `registered_formats`, `detect_format`, `lint`
+  and the public `registry` load the catalog). Hook-only callers such as
+  `Ceradoc::Hooks.register` and configuration setup no longer load
+  DOCX/Uniword or other unused formats, cutting cold-start time for
+  AsciiDoc-only callers.
 - `require 'ceradoc'` no longer preloads Ractor worker dependencies (Docx,
   Uniword, HTML, Markdown, Cham, LaTeX, Selagraph and Mirror models and
   serializers); `Ceradoc::RactorSupport.preload_workers!` loads and seals

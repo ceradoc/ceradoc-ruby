@@ -24,7 +24,7 @@ module Ceradoc
   # Built-in formats are registered from each format module's frozen
   # FORMAT_REGISTRATION declaration, never by a load-time side effect.
   class Context
-    attr_reader :registry, :hooks
+    attr_reader :hooks
     # @return [Configurable::Configuration] this Context's configuration
     attr_accessor :config
 
@@ -35,34 +35,46 @@ module Ceradoc
       @hooks = Hooks::Registry.new
       @lint = nil
       @validation_schema = nil
-      FormatCatalog.load_builtin_formats(self)
+      @builtins_loaded = false
+      @early_formats = {}
     end
 
     # ---- Formats ----
 
+    # The format registry, with every built-in format registered. Creating
+    # a Context does not load built-in format modules; hook-only and
+    # configuration-only callers avoid loading unused formats.
+    def registry
+      ensure_builtins_loaded!
+      @registry
+    end
+
     def register_format(format_name, format_module, **options)
       format_module.extend(FormatModule::Interface) unless format_module.is_a?(FormatModule::Interface)
-      registry.register(format_name, format_module, options)
+      @registry.register(format_name, format_module, options)
+      @early_formats[format_name] = [format_module, options] unless @builtins_loaded
       seed_lint_rules(format_module, into: @lint) if @lint
       FormatModule.validate!(format_module, format_name)
     end
 
     def registered_formats
-      registry.list
+      ensure_builtins_loaded!
+      @registry.list
     end
 
     def get_format(format_name)
-      registry.get(format_name) || FormatCatalog.load_format(format_name, self)
+      @registry.get(format_name) || FormatCatalog.load_format(format_name, self)
     end
 
     # Longest-extension match over the registered formats, so
     # "x.cham.md" detects as :cham before :markdown.
     def detect_format(filename)
+      ensure_builtins_loaded!
       downcase_name = filename.to_s.downcase
       best = nil
       best_length = -1
-      registry.each_key do |name|
-        (registry.options_for(name) || {})[:extensions]&.each do |ext|
+      @registry.each_key do |name|
+        (@registry.options_for(name) || {})[:extensions]&.each do |ext|
           suffix = ext.to_s.downcase
           next unless downcase_name.end_with?(suffix)
           next unless suffix.length > best_length
@@ -75,15 +87,17 @@ module Ceradoc
     end
 
     def binary_format?(format)
-      registry.options_for(format)&.fetch(:binary, false) == true
+      ensure_builtins_loaded!
+      @registry.options_for(format)&.fetch(:binary, false) == true
     end
 
     def normalize_format(name)
       return nil unless name
 
+      ensure_builtins_loaded!
       key = name.to_s.downcase
-      registry.each_key do |format_name|
-        aliases = registry.options_for(format_name)[:aliases]
+      @registry.each_key do |format_name|
+        aliases = @registry.options_for(format_name)[:aliases]
         return format_name if aliases&.include?(key)
       end
       key.to_sym
@@ -121,9 +135,10 @@ module Ceradoc
     # family, built on first use so formats registered before then are
     # included.
     def lint
+      ensure_builtins_loaded!
       @lint ||= Lint::Registry.new.tap do |rules|
         Lint::IncludeRules::RULES.each { |rule| rules.register(rule) }
-        registry.each_value { |format_module| seed_lint_rules(format_module, into: rules) }
+        @registry.each_value { |format_module| seed_lint_rules(format_module, into: rules) }
       end
     end
 
@@ -159,6 +174,18 @@ module Ceradoc
     def resolve_snippets(document, **) = Pipeline.resolve_snippets(document, context: self, **)
 
     private
+
+    def ensure_builtins_loaded!
+      return if @builtins_loaded
+
+      @builtins_loaded = true
+      early_formats = @early_formats
+      @early_formats = {}
+      FormatCatalog.load_builtin_formats(self)
+      early_formats.each do |format_name, (format_module, options)|
+        register_format(format_name, format_module, **options)
+      end
+    end
 
     def seed_lint_rules(format_module, into: lint)
       return unless format_module.const_defined?(:Lint, false)
