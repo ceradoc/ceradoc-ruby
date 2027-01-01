@@ -79,6 +79,20 @@ module Ceradoc
         instance
       end
 
+      # Validate this document tree (structural checks plus registered
+      # profiles) and return a Ceradoc::TreeValidation::Report. Malformed
+      # content is reported as diagnostics, never raised.
+      #
+      # @param profiles [Array<String, Symbol, #call>] validation profiles
+      # @param source [String, nil] source path for diagnostic locations
+      # @param source_text [String, nil] source text for column lookup
+      # @return [Ceradoc::TreeValidation::Report]
+      def validate(profiles: [], source: nil, source_text: nil)
+        Ceradoc::TreeValidation.validate(
+          self, profiles: profiles, source: source, source_text: source_text
+        )
+      end
+
       # Get all metadata as a hash, or a specific metadata value by key
       # @overload metadata
       #   @return [Hash] All metadata as key-value pairs

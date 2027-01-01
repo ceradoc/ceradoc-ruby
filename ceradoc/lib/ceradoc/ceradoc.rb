@@ -110,6 +110,17 @@ module Ceradoc
     # integrity (#762). See Ceradoc::Refs.
     def refs(sources, **) = Refs.check(sources, **)
 
+    # External-reference lifecycle (#2173): check existence/readability,
+    # validate with pluggable validators, and opt-in content realization.
+    def check_refs(sources, **) = ExternalReferences.check(sources, **)
+
+    def validate_refs(sources, **) = ExternalReferences.validate(sources, **)
+
+    def realize_all(report) = ExternalReferences.realize_all(report)
+
+    # Tree/model validation over a CoreModel document (#2173).
+    def validate(document, **) = TreeValidation.validate(document, **)
+
     # The semantic fingerprint of a document (#767): a SHA-256 digest of the
     # CoreModel tree, stable across formatting and (when the conversion is
     # meaning-preserving) across formats. Each input may be a CoreModel,
