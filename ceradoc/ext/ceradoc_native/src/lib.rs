@@ -161,6 +161,18 @@ fn ruby_engine_parse_to_core_rich(handle: u64, input: String) -> Result<String, 
     .map_err(runtime_error)
 }
 
+fn ruby_engine_parse_document_and_core_rich(handle: u64, input: String) -> Result<String, Error> {
+    with_engine(handle, move |engine| {
+        let format_model = engine.parse("document", &input)?;
+        let core = ceradoc::adoc_core::transform_with_engine_rich(engine, &format_model)?;
+        let mut pair = serde_json::Map::new();
+        pair.insert("format_model".to_string(), format_model);
+        pair.insert("core".to_string(), core);
+        json_text(&Value::Object(pair))
+    })
+    .map_err(runtime_error)
+}
+
 fn ruby_parse_to_core(artifact_json: String, input: String) -> Result<String, Error> {
     without_gvl(move || {
         let engine = Engine::new(&artifact_json)?;
@@ -716,6 +728,10 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     module.define_module_function(
         "engine_parse_to_core_rich",
         function!(ruby_engine_parse_to_core_rich, 2),
+    )?;
+    module.define_module_function(
+        "engine_parse_document_and_core_rich",
+        function!(ruby_engine_parse_document_and_core_rich, 2),
     )?;
     module.define_module_function("parse_to_core", function!(ruby_parse_to_core, 2))?;
     module.define_module_function("engine_parse_shape", function!(ruby_engine_parse_shape, 3))?;

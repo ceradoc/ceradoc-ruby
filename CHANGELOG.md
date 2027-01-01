@@ -2,6 +2,13 @@
 
 ### Added
 
+- Single-pass AsciiDoc parse pair: `Ceradoc::AsciiDoc.parse_with_core`
+  returns the AsciiDoc format model and rich CoreModel from one native
+  parse; `Ceradoc::AsciiDoc.parse_included_with_core` parses an included
+  fragment once into both layers and records the CoreModel in a parse
+  cache that `Ceradoc.resolve_includes(..., parse_cache:)` reuses. This
+  removes the duplicate parse of every included file when callers resolve
+  both the format model and the CoreModel.
 - External-reference lifecycle (#2173, #814): `Ceradoc.check_refs` and
   `Ceradoc.validate_refs` return a typed `Ceradoc::ExternalReferences::Report`
   of `Reference` nodes (include, embed, image, snippet, link, data) carrying

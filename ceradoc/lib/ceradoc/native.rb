@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'json'
+
 module Ceradoc
   # Ruby facade over the ceradoc-rs native binding (#543).
   #
@@ -1078,6 +1080,25 @@ module Ceradoc
 
       def parse_to_core_rich(input)
         @extension.engine_parse_to_core_rich(open_handle!, input)
+      end
+
+      # Parse once and return both the AsciiDoc format model and the rich
+      # CoreModel produced from the same PARG parse. Older native
+      # extensions without the combined entry point fall back to two
+      # independent parses.
+      def parse_document_and_core_rich_models(input)
+        return parse_models_separately(input) unless
+          @extension.methods.include?(:engine_parse_document_and_core_rich)
+
+        pair = JSON.parse(
+          @extension.engine_parse_document_and_core_rich(open_handle!, input)
+        )
+        [Materializer.from_wire('adoc', pair['format_model']),
+         Materializer.from_wire('core', pair['core'])]
+      end
+
+      def parse_models_separately(input)
+        [parse_document_model(input), parse_to_core_rich_model(input)]
       end
 
       def parse_to_core_model(input)
