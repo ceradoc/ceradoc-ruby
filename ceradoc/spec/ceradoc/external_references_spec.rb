@@ -47,7 +47,7 @@ RSpec.describe 'Ceradoc::ExternalReferences' do
     missing = report.references.find { |ref| ref.target == 'missing.png' }
     expect(missing.checked).to be(false)
     expect(missing.checked?).to be(false)
-    expect(missing.state).to eq('unchecked')
+    expect(missing.state).to eq('missing')
     expect(missing.element_path).to include('Image')
 
     diagnostic = report.diagnostics.find { |item| item.target == 'missing.png' }
@@ -257,5 +257,130 @@ RSpec.describe 'Ceradoc::ExternalReferences validation and realization' do
     Ceradoc.realize_all(report2)
     expect(report2.references.first.realized).to be(true)
     expect(report2.references.first.content).to eq('<svg/>')
+  end
+end
+
+RSpec.describe 'Ceradoc::ExternalReferences cache and edges' do
+  let(:dir) { Dir.mktmpdir('ceradoc-extrefs') }
+
+  after { FileUtils.remove_entry(dir) }
+
+  def write(name, content)
+    path = File.join(dir, name)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, content)
+    path
+  end
+
+  def ractor_value(ractor)
+    if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('4.0')
+      ractor.value
+    else
+      ractor.take
+    end
+  end
+
+  it 'caches validation metadata per Ractor without retaining content' do
+    Ceradoc::ExternalReferences.clear_cache!
+    write('schemas.yaml', "schemas:\n  - id: one\n")
+    doc = write('document.adoc', <<~ADOC)
+      = Title
+
+      [data2text,data=schemas.yaml]
+      ----
+      body
+      ----
+    ADOC
+    calls = 0
+    registry = Ceradoc::ExternalReferences::ValidatorRegistry.new
+    registry.register('yaml', lambda do |_ref|
+      calls += 1
+      nil
+    end, name: 'counter')
+
+    first = Ceradoc.validate_refs(doc, validators: registry)
+    ref = first.references.first
+    expect(ref.state).to eq('validated')
+    expect(ref.realized).to be(false)
+    expect(ref.content).to be_nil
+    expect(calls).to eq(1)
+    expect(Ceradoc::ExternalReferences.cache.size).to be >= 1
+
+    Ceradoc.validate_refs(doc, validators: registry)
+    expect(calls).to eq(1)
+
+    Ceradoc::ExternalReferences.clear_cache!
+    expect(Ceradoc::ExternalReferences.cache.size).to eq(0)
+    Ceradoc.validate_refs(doc, validators: registry)
+    expect(calls).to eq(2)
+  end
+
+  it 'clears transient content realized by a built-in validator' do
+    Ceradoc::ExternalReferences.clear_cache!
+    write('schemas.yaml', "schemas:\n  - id: one\n")
+    doc = write('document.adoc', <<~ADOC)
+      = Title
+
+      [data2text,data=schemas.yaml]
+      ----
+      body
+      ----
+    ADOC
+
+    report = Ceradoc.validate_refs(doc)
+    ref = report.references.first
+
+    expect(ref.state).to eq('validated')
+    expect(ref.realized).to be(false)
+    expect(ref.content).to be_nil
+  end
+
+  it 'keeps registry and cache state isolated per Ractor' do
+    Ceradoc::ExternalReferences.cache.store([:probe], [])
+    value = ractor_value(Ractor.new do
+      Ceradoc::ExternalReferences.cache.fetch([:probe])
+    end)
+
+    expect(value).to be_nil
+  end
+
+  it 'matches validator keys when the media type carries parameters' do
+    registry = Ceradoc::ExternalReferences::ValidatorRegistry.new
+    registry.register('image/svg+xml', ->(_ref) { [] }, name: 'svg')
+    ref = Ceradoc::ExternalReferences::Reference.new(
+      kind: 'image', target: 'a.svg',
+      media_type: 'image/svg+xml; charset=utf-8'
+    )
+
+    expect(registry.for(ref).map(&:name)).to eq(['svg'])
+  end
+
+  it 'builds and validates a node from a CoreModel image_ref edge' do
+    write('figure.svg', "<svg xmlns='http://www.w3.org/2000/svg'/>")
+    core = Ceradoc.parse("= Title\n\nimage::figure.svg[Figure]\n",
+                         format: :asciidoc)
+    image = core.children.find do |child|
+      child.is_a?(Ceradoc::CoreModel::Image)
+    end
+    edge = image.derive_edge
+    registry = Ceradoc::ExternalReferences::ValidatorRegistry.new
+    registry.register('image/svg+xml', lambda do |ref|
+      Ceradoc::ExternalReferences::Diagnostic.new(
+        code: 'svg_checked', severity: 'warning',
+        message: "checked #{ref.target}"
+      )
+    end, name: 'svg')
+
+    node = Ceradoc::ExternalReferences.check_edge(
+      edge,
+      source: File.join(dir, 'document.adoc'), line: 3,
+      base_dir: dir, validators: registry
+    )
+
+    expect(node.kind).to eq('image')
+    expect(node.resolved_path).to eq(File.join(dir, 'figure.svg'))
+    expect(node.checked).to be(true)
+    expect(node.state).to eq('validated')
+    expect(node.diagnostics.map(&:code)).to include('svg_checked')
   end
 end

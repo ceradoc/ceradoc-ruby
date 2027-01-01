@@ -39,12 +39,14 @@ module Ceradoc
       private_class_method :text_content?
 
       def initialize(context: Ceradoc.context, base_dir: nil,
-                     allow_unsafe: false, resolver: nil, validators: nil)
+                     allow_unsafe: false, resolver: nil, validators: nil,
+                     cache: nil)
         @context = context
         @base_dir = base_dir
         @allow_unsafe = allow_unsafe
         @resolver = resolver
         @validators = validators || ExternalReferences.validators
+        @cache = cache == false ? nil : (cache || ExternalReferences.cache)
       end
 
       # Cheap check: resolve and stat every reference without reading
@@ -63,6 +65,13 @@ module Ceradoc
           validate_reference(reference)
         end
         build_report(references)
+      end
+
+      # Check and validate one prepared Reference node (edge helper).
+      def check_single(reference, validate: true)
+        check_reference(reference)
+        validate_reference(reference) if validate
+        reference
       end
 
       private
@@ -104,7 +113,7 @@ module Ceradoc
           missing!(reference, "external reference is not a file: #{reference.target}")
         elsif !File.readable?(path)
           reference.checked = false
-          reference.state = Reference::STATE_UNCHECKED
+          reference.state = Reference::STATE_MISSING
           add_diagnostic(
             reference,
             Diagnostic.new(
@@ -128,7 +137,7 @@ module Ceradoc
 
       def missing!(reference, message)
         reference.checked = false
-        reference.state = Reference::STATE_UNCHECKED
+        reference.state = Reference::STATE_MISSING
         add_diagnostic(
           reference,
           Diagnostic.new(
@@ -149,17 +158,59 @@ module Ceradoc
         matched = @validators.for(reference)
         return if matched.empty?
 
+        was_realized = reference.realized?
         reference.validated = true
         ok = true
         matched.each do |entry|
-          diagnostics = run_validator(entry, reference)
-          diagnostics.each do |diagnostic|
+          cached_or_run_validator(entry, reference).each do |diagnostic|
             diagnostic = complete_diagnostic(diagnostic, reference, entry.name)
             add_diagnostic(reference, diagnostic)
             ok = false if diagnostic.error?
           end
         end
         reference.state = ok ? Reference::STATE_VALIDATED : Reference::STATE_INVALID
+        clear_transient_content(reference, was_realized)
+      end
+
+      def cached_or_run_validator(entry, reference)
+        key = @cache && cache_key(reference, entry)
+        if key
+          cached = @cache.fetch(key)
+          return cached.map { |diagnostic| diagnostic_copy(diagnostic) } if cached
+        end
+        diagnostics = run_validator(entry, reference)
+        @cache.store(key, diagnostics.map { |d| diagnostic_copy(d) }) if key
+        diagnostics
+      end
+
+      def cache_key(reference, entry)
+        path = reference.resolved_path
+        return nil unless path && File.file?(path)
+
+        stat = File.stat(path)
+        [path, stat.size, stat.mtime.to_i, stat.mtime.nsec,
+         entry.key, entry.name, entry.validator.object_id]
+      rescue SystemCallError
+        nil
+      end
+
+      def diagnostic_copy(diagnostic)
+        return diagnostic unless diagnostic.is_a?(Diagnostic)
+
+        Diagnostic.new(
+          code: diagnostic.code, severity: diagnostic.severity,
+          message: diagnostic.message, source: diagnostic.source,
+          line: diagnostic.line, column: diagnostic.column,
+          validator: diagnostic.validator, repair: diagnostic.repair
+        )
+      end
+
+      def clear_transient_content(reference, was_realized)
+        return if was_realized || !reference.realized?
+
+        reference.content = nil
+        reference.content_encoding = nil
+        reference.realized = false
       end
 
       def run_validator(entry, reference)

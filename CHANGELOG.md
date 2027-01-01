@@ -2,15 +2,19 @@
 
 ### Added
 
-- External-reference lifecycle (#2173): `Ceradoc.check_refs` and
+- External-reference lifecycle (#2173, #814): `Ceradoc.check_refs` and
   `Ceradoc.validate_refs` return a typed `Ceradoc::ExternalReferences::Report`
   of `Reference` nodes (include, embed, image, snippet, link, data) carrying
   source span, resolved path/URI, media type and lifecycle state (`unchecked`,
-  `checked`, `validated`, `invalid`). `ValidatorRegistry` hooks validators by
-  media type or extension (with built-in YAML and JSON syntax validators),
-  validator failures become structured diagnostics with optional repair
-  instructions, and `realize`/`realize_all`/`internalize_all` internalize
-  referenced content on demand.
+  `checked`, `validated`, `invalid`, `missing`). `ValidatorRegistry` hooks
+  validators by media type (parameters stripped) or extension (with built-in
+  YAML and JSON syntax validators), validator failures become structured
+  diagnostics with optional repair instructions, and
+  `realize`/`realize_all`/`internalize_all` internalize referenced content on
+  demand. Validation results are cached as per-Ractor, clearable metadata
+  without retaining asset bytes, and validation drops transient content after
+  checking. `reference_from_edge`/`check_edge` build and validate nodes from
+  `Reference::Edge`, including `CoreModel::Image#derive_edge`.
 - Tree validation (#2173): `Ceradoc.validate(document, profiles:)` and
   `CoreModel::Base#validate` report duplicate ids, unresolved local
   cross-references, structural issues and registered profile diagnostics with

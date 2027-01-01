@@ -32,6 +32,7 @@ module Ceradoc
     autoload :ValidatorError, "#{__dir__}/external_references/validator_error"
     autoload :ValidatorRegistry, "#{__dir__}/external_references/validator_registry"
     autoload :Validators, "#{__dir__}/external_references/validators"
+    autoload :ValidationCache, "#{__dir__}/external_references/validation_cache"
 
     # Media types by lower-case extension (with no leading dot). Unknown
     # extensions fall back to application/octet-stream when resolved.
@@ -84,10 +85,12 @@ module Ceradoc
       # @param validators [ValidatorRegistry, nil] default registry when nil
       # @return [Report]
       def validate(sources, source: nil, base_dir: nil, allow_unsafe: false,
-                   resolver: nil, validators: nil, context: Ceradoc.context)
+                   resolver: nil, validators: nil, cache: nil,
+                   context: Ceradoc.context)
         Checker.new(context: context, base_dir: base_dir,
                     allow_unsafe: allow_unsafe, resolver: resolver,
-                    validators: validators || self.validators)
+                    validators: validators || self.validators,
+                    cache: cache)
                .validate(sources, source: source)
       end
 
@@ -110,10 +113,72 @@ module Ceradoc
                             ValidatorRegistry.default_registry)
       end
 
+      # The metadata-only validation cache for the current Ractor.
+      def cache
+        RactorSupport.fetch(:ceradoc_external_ref_cache) do
+          ValidationCache.new
+        end
+      end
+
+      # Clear the current Ractor's validation cache.
+      def clear_cache!
+        RactorSupport.store(:ceradoc_external_ref_cache, ValidationCache.new)
+      end
+
       # Realize one reference's content into memory (opt-in). Returns the raw
       # bytes/string and records size, checksum and content on the reference.
       def realize(reference)
         Checker.realize(reference)
+      end
+
+      # Build an unchecked external-reference node from a Reference::Edge
+      # (for example the image_ref edge maintained on CoreModel::Image).
+      def reference_from_edge(edge, source: nil, line: nil, column: nil,
+                              base_dir: nil, imagesdir: nil)
+        address = edge.address
+        return nil unless address.is_a?(Ceradoc::Reference::Address)
+
+        target = address.target.to_s
+        return nil if target.empty?
+
+        kind = edge_kind(edge.kind)
+        if address.scheme == 'url'
+          return Reference.new(
+            kind: kind, target: target, source: source, line: line,
+            column: column, element_id: edge.source_id,
+            element_path: edge.source_id, uri: target,
+            media_type: media_type_for(target), external: true,
+            state: Reference::STATE_UNCHECKED, checked: false
+          )
+        end
+
+        resolved = resolve_edge_path(kind, target, imagesdir, base_dir)
+        Reference.new(
+          kind: kind, target: target, source: source, line: line,
+          column: column, element_id: edge.source_id,
+          element_path: edge.source_id, resolved_path: resolved,
+          uri: resolved ? "file://#{resolved}" : nil,
+          media_type: media_type_for(resolved || target),
+          state: Reference::STATE_UNCHECKED, checked: false
+        )
+      end
+
+      # Check and validate a single Reference::Edge, returning a checked
+      # (and validated when a validator matches) Reference node.
+      def check_edge(edge, source: nil, line: nil, column: nil, base_dir: nil,
+                     imagesdir: nil, validators: nil, cache: nil,
+                     context: Ceradoc.context)
+        reference = reference_from_edge(
+          edge,
+          source: source, line: line, column: column,
+          base_dir: base_dir, imagesdir: imagesdir
+        )
+        return nil unless reference
+
+        Checker.new(
+          context: context, base_dir: base_dir, validators: validators,
+          cache: cache
+        ).check_single(reference)
       end
 
       # Realize every non-remote, checked reference in a report, populating
@@ -128,6 +193,22 @@ module Ceradoc
         path = target.to_s.split(/[?#]/, 2).first.to_s
         ext = File.extname(path).delete_prefix('.').downcase
         EXTENSION_MEDIA_TYPES[ext] || 'application/octet-stream'
+      end
+
+      private
+
+      def edge_kind(raw)
+        name = raw.to_s
+        name.end_with?('_ref') ? name.delete_suffix('_ref') : name
+      end
+
+      def resolve_edge_path(kind, target, imagesdir, base_dir)
+        base = base_dir ? File.expand_path(base_dir) : Dir.pwd
+        if kind == 'image' && imagesdir && !imagesdir.to_s.empty?
+          File.expand_path(File.join(imagesdir.to_s, target), base)
+        else
+          File.expand_path(target, base)
+        end
       end
     end
   end
