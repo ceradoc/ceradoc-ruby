@@ -2,6 +2,19 @@
 
 ### Added
 
+- External-reference lifecycle (#2173): `Ceradoc.check_refs` and
+  `Ceradoc.validate_refs` return a typed `Ceradoc::ExternalReferences::Report`
+  of `Reference` nodes (include, embed, image, snippet, link, data) carrying
+  source span, resolved path/URI, media type and lifecycle state (`unchecked`,
+  `checked`, `validated`, `invalid`). `ValidatorRegistry` hooks validators by
+  media type or extension (with built-in YAML and JSON syntax validators),
+  validator failures become structured diagnostics with optional repair
+  instructions, and `realize`/`realize_all`/`internalize_all` internalize
+  referenced content on demand.
+- Tree validation (#2173): `Ceradoc.validate(document, profiles:)` and
+  `CoreModel::Base#validate` report duplicate ids, unresolved local
+  cross-references, structural issues and registered profile diagnostics with
+  source spans, returning diagnostics instead of raising on malformed input.
 - Selagraph edition 5 model fill-in syntax (#781): map-valued fields
   (`key: { … }`, carried with a `map_value` flag), one-line groups,
   typed brace inline nodes (`{ type: … | … }`) and typed brace blocks

@@ -47,6 +47,8 @@ module Ceradoc
   autoload :Query, "#{__dir__}/ceradoc/query"
   autoload :Diff, "#{__dir__}/ceradoc/diff"
   autoload :Refs, "#{__dir__}/ceradoc/refs"
+  autoload :ExternalReferences, "#{__dir__}/ceradoc/external_references"
+  autoload :TreeValidation, "#{__dir__}/ceradoc/tree_validation"
   autoload :Fingerprint, "#{__dir__}/ceradoc/fingerprint"
   autoload :Fidelity, "#{__dir__}/ceradoc/fidelity"
   autoload :Validation, "#{__dir__}/ceradoc/validation"
