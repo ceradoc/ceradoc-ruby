@@ -167,7 +167,7 @@ module Ceradoc
           Array(nodes).flat_map do |node|
             convert_node(node).map do |converted|
               converted = attach_declarations(converted, node)
-              converted.source_line ||= node.source_line if converted.respond_to?(:source_line=)
+              converted.source_line ||= node.source_line if converted.is_a?(CoreModel::Base)
               converted
             end
           end
