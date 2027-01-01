@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'open3'
 
 module ContextSpecProbe
   # A minimal custom format: enough of FormatModule::Interface to
@@ -33,6 +34,25 @@ RSpec.describe Ceradoc::Context do
       expect(rules.rule_ids(:markdown)).to include('MD001')
       expect(rules.rule_ids(:asciidoc)).not_to be_empty
       expect(rules.rule_ids(:include)).to include('INC001')
+    end
+
+    it 'does not load built-in format modules for hook-only callers' do
+      root = File.expand_path('../../..', __dir__)
+      script = <<~'RUBY'
+        require 'ceradoc'
+        Ceradoc::Hooks.register(:before_parse) { |content, **| content }
+        pattern = %r{/ceradoc/(?:docx|uniword|markdown|cham|latex|selagraph|html|mirror)(?:/|\.rb)}
+        loaded = -> { $LOADED_FEATURES.map { |path| path.tr('\\', '/') }.grep(pattern) }
+        abort "hook registration loaded formats: #{loaded.call.inspect}" unless loaded.call.empty?
+        Ceradoc.get_format(:asciidoc)
+        abort "format lookup loaded unused formats: #{loaded.call.inspect}" if loaded.call.any?
+        puts 'ok'
+      RUBY
+      env = { 'BUNDLE_GEMFILE' => File.join(root, 'Gemfile'), 'RUBYLIB' => nil }
+      out, status = Open3.capture2e(env, Gem.ruby, '-rbundler/setup', '-e', script, chdir: root)
+
+      expect(status).to be_success, out
+      expect(out.strip).to eq('ok')
     end
   end
 
@@ -71,6 +91,14 @@ RSpec.describe Ceradoc::Context do
       expect(context_a.get_format(:probe)).to eq(ContextSpecProbe::FORMAT)
       expect(context_b.get_format(:probe)).to be_nil
       expect(Ceradoc.get_format(:probe)).to be_nil
+    end
+
+    it 'keeps a custom format registered before built-in formats are loaded' do
+      context_a.register_format(:latex, ContextSpecProbe::FORMAT, extensions: ['.tex'])
+
+      expect(context_a.registered_formats).to include(:latex)
+      expect(context_a.get_format(:latex)).to eq(ContextSpecProbe::FORMAT)
+      expect(context_a.detect_format('paper.tex')).to eq(:latex)
     end
 
     it 'keeps hooks per context' do
