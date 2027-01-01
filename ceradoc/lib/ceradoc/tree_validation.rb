@@ -28,8 +28,8 @@ module Ceradoc
 
       # Register a profile validator. The validator is called with the
       # document and returns nil, a Diagnostic, or an array of Diagnostics.
-      def register_profile(name, validator = nil, &block)
-        profiles.register(name, validator, &block)
+      def register_profile(name, validator = nil, &)
+        profiles.register(name, validator, &)
       end
 
       def profiles

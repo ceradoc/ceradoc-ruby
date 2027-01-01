@@ -12,8 +12,8 @@ module Ceradoc
       attribute :references, Reference, collection: true, default: -> { [] }
       attribute :diagnostics, Diagnostic, collection: true, default: -> { [] }
 
-      def each(&block)
-        Array(references).each(&block)
+      def each(&)
+        Array(references).each(&)
       end
 
       def errors

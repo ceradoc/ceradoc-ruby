@@ -155,9 +155,7 @@ module Ceradoc
         resolved = resolved_path || resolve_target_path(kind, target, base_dir,
                                                         options: options)
         error = nil
-        if resolved.is_a?(Array)
-          resolved, error = resolved
-        end
+        resolved, error = resolved if resolved.is_a?(Array)
         @references << Reference.new(
           kind: kind, target: target, source: document.path,
           line: raw_line, column: column,
@@ -246,10 +244,10 @@ module Ceradoc
       def substitute_attributes(text, attributes)
         return text if attributes.empty?
 
-        result = text.gsub(/\{([A-Za-z0-9_\-]+)\}/) do |match|
+        result = text.gsub(/\{([A-Za-z0-9_-]+)\}/) do |match|
           attributes.fetch(Regexp.last_match(1), match)
         end
-        result.match?(/\{[A-Za-z0-9_\-]+\}/) ? text : result
+        result.match?(/\{[A-Za-z0-9_-]+\}/) ? text : result
       end
 
       def column_for(path, line, target)

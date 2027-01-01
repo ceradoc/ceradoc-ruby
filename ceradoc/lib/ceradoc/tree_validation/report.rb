@@ -11,8 +11,8 @@ module Ceradoc
 
       attribute :diagnostics, Diagnostic, collection: true, default: -> { [] }
 
-      def each(&block)
-        Array(diagnostics).each(&block)
+      def each(&)
+        Array(diagnostics).each(&)
       end
 
       def errors
@@ -35,7 +35,7 @@ module Ceradoc
       def to_s
         return 'valid' if ok? && Array(diagnostics).empty?
 
-        Array(diagnostics).map(&:to_s).join("\n")
+        Array(diagnostics).join("\n")
       end
     end
   end

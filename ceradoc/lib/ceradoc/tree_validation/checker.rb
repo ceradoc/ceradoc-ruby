@@ -20,13 +20,12 @@ module Ceradoc
 
       def call(document)
         unless document.is_a?(Ceradoc::CoreModel::Base)
-          return report([
-            Diagnostic.new(
-              code: 'invalid_document', severity: Diagnostic::SEVERITY_ERROR,
-              message: 'validation target is not a CoreModel document',
-              source: @source
-            )
-          ])
+          diagnostic = Diagnostic.new(
+            code: 'invalid_document', severity: Diagnostic::SEVERITY_ERROR,
+            message: 'validation target is not a CoreModel document',
+            source: @source
+          )
+          return report([diagnostic])
         end
 
         walk(document, [], nil)
@@ -34,12 +33,11 @@ module Ceradoc
         run_profiles(document)
         report(@diagnostics)
       rescue StandardError => e
-        report([
-          Diagnostic.new(
-            code: 'validation_error', severity: Diagnostic::SEVERITY_ERROR,
-            message: "#{e.class}: #{e.message}", source: @source
-          )
-        ])
+        diagnostic = Diagnostic.new(
+          code: 'validation_error', severity: Diagnostic::SEVERITY_ERROR,
+          message: "#{e.class}: #{e.message}", source: @source
+        )
+        report([diagnostic])
       end
 
       private
@@ -123,18 +121,14 @@ module Ceradoc
         case node
         when Ceradoc::CoreModel::CrossReferenceElement
           target = node.target.to_s.strip
-          unless target.empty?
-            @xrefs << { target: target, path: path, line: line, node: node }
-          end
+          @xrefs << { target: target, path: path, line: line, node: node } unless target.empty?
         when Ceradoc::CoreModel::TextContent
           text = node.text.to_s
           return unless text.include?('xref:')
 
-          text.scan(XREF_MACRO_PATTERN) do |target, _label|
-            target = target.to_s.strip
-            unless target.empty?
-              @xrefs << { target: target, path: path, line: line, node: node }
-            end
+          text.scan(XREF_MACRO_PATTERN) do |macro_target, _label|
+            macro_target = macro_target.to_s.strip
+            @xrefs << { target: macro_target, path: path, line: line, node: node } unless macro_target.empty?
           end
         end
       end

@@ -93,8 +93,8 @@ module Ceradoc
 
       # Register a validator on the default registry, keyed by media type or
       # extension (e.g. +'image/svg+xml'+, +'svg'+, +'.svg'+).
-      def register_validator(key, validator = nil, name: nil, &block)
-        validators.register(key, validator, name: name, &block)
+      def register_validator(key, validator = nil, name: nil, &)
+        validators.register(key, validator, name: name, &)
       end
 
       # The default validator registry for the current Ractor.
@@ -125,8 +125,8 @@ module Ceradoc
 
       # Media type for a path, URI or extension string.
       def media_type_for(target)
-        ext = File.extname(target.to_s.split(/[?#]/, 2).first.to_s)
-                   .delete_prefix('.').downcase
+        path = target.to_s.split(/[?#]/, 2).first.to_s
+        ext = File.extname(path).delete_prefix('.').downcase
         EXTENSION_MEDIA_TYPES[ext] || 'application/octet-stream'
       end
     end

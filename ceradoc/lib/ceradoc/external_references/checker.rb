@@ -58,8 +58,10 @@ module Ceradoc
       # Check and then run every matching validator on checked references.
       def validate(sources, source: nil)
         references = collect(sources, source: source)
-        references.each { |reference| check_reference(reference) }
-        references.each { |reference| validate_reference(reference) }
+        references.each do |reference|
+          check_reference(reference)
+          validate_reference(reference)
+        end
         build_report(references)
       end
 
