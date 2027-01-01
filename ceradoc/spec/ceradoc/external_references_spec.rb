@@ -6,15 +6,12 @@ require 'fileutils'
 require 'tmpdir'
 
 RSpec.describe 'Ceradoc::ExternalReferences' do
-  around do |example|
-    Dir.mktmpdir('ceradoc-extrefs') do |dir|
-      @dir = dir
-      example.run
-    end
-  end
+  let(:dir) { Dir.mktmpdir('ceradoc-extrefs') }
+
+  after { FileUtils.remove_entry(dir) }
 
   def write(name, content)
-    path = File.join(@dir, name)
+    path = File.join(dir, name)
     FileUtils.mkdir_p(File.dirname(path))
     File.write(path, content)
     path
@@ -93,8 +90,8 @@ RSpec.describe 'Ceradoc::ExternalReferences' do
     end
 
     expect(data_ref).not_to be_nil
-    expect(data_ref.source).to eq(File.join(@dir, 'templates', 'annex.adoc'))
-    expect(data_ref.resolved_path).to eq(File.join(@dir, 'schemas.yaml'))
+    expect(data_ref.source).to eq(File.join(dir, 'templates', 'annex.adoc'))
+    expect(data_ref.resolved_path).to eq(File.join(dir, 'schemas.yaml'))
     expect(data_ref.state).to eq('validated')
     expect(report.errors).to be_empty
   end
@@ -121,13 +118,26 @@ RSpec.describe 'Ceradoc::ExternalReferences' do
     doc = write('document.adoc', "= Title\n\nimage::figure.svg[Figure]\n")
     core = Ceradoc.parse(File.read(doc), format: :asciidoc)
 
-    report = Ceradoc.check_refs(core, source: doc, base_dir: @dir)
+    report = Ceradoc.check_refs(core, source: doc, base_dir: dir)
     image = report.references.find { |ref| ref.target == 'figure.svg' }
 
     expect(image).not_to be_nil
-    expect(image.resolved_path).to eq(File.join(@dir, 'figure.svg'))
+    expect(image.resolved_path).to eq(File.join(dir, 'figure.svg'))
     expect(image.checked).to be(true)
     expect(image.line).to eq(3)
+  end
+end
+
+RSpec.describe 'Ceradoc::ExternalReferences validation and realization' do
+  let(:dir) { Dir.mktmpdir('ceradoc-extrefs') }
+
+  after { FileUtils.remove_entry(dir) }
+
+  def write(name, content)
+    path = File.join(dir, name)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, content)
+    path
   end
 
   it 'validates JSON and arbitrary extension hooks' do
@@ -209,7 +219,7 @@ RSpec.describe 'Ceradoc::ExternalReferences' do
   it 'turns a validator exception into a structured diagnostic with repair' do
     write('figure.svg', "<svg>\u0001</svg>")
     doc = write('document.adoc', "= Title\n\nimage::figure.svg[Figure]\n")
-    figure_path = File.join(@dir, 'figure.svg')
+    figure_path = File.join(dir, 'figure.svg')
 
     registry = Ceradoc::ExternalReferences::ValidatorRegistry.new
     registry.register('image/svg+xml', lambda do |reference|
@@ -233,7 +243,7 @@ RSpec.describe 'Ceradoc::ExternalReferences' do
   end
 
   it 'realizes reference content only on demand and internalizes all' do
-    write('figure.svg', "<svg/>")
+    write('figure.svg', '<svg/>')
     doc = write('document.adoc', "= Title\n\nimage::figure.svg[Figure]\n")
     report = Ceradoc.check_refs(doc)
 
