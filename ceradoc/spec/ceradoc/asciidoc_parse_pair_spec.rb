@@ -40,4 +40,29 @@ RSpec.describe 'Ceradoc::AsciiDoc.parse_with_core' do
       expect(JSON.parse(cached.to_json)).to eq(JSON.parse(plain.to_json))
     end
   end
+
+  it 'keeps cell-relative source lines when parsing an included fragment' do
+    text = "== Section\n\n|===\na| * item one\ncontinuation *bold*\n* item two\n| other\n|===\n"
+    _, included_core = Ceradoc::AsciiDoc.parse_included_with_core(text)
+    plain_core = Ceradoc::AsciiDoc.parse_to_core(text)
+    collect_lines = lambda do |node, out = []|
+      case node
+      when Hash
+        out << node['source_line'] if node.key?('source_line') && node['source_line']
+        node.each_value { |value| collect_lines.call(value, out) }
+      when Array
+        node.each { |value| collect_lines.call(value, out) }
+      end
+      out
+    end
+
+    included_lines = collect_lines.call(JSON.parse(included_core.to_json))
+    plain_lines = collect_lines.call(JSON.parse(plain_core.to_json))
+
+    expect(included_lines).to eq(plain_lines)
+    root = JSON.parse(included_core.to_json)
+    cell = root.dig('children', 0, 'children', 0, 'rows', 0, 'cells', 0)
+    cell_list_item_lines = collect_lines.call(cell)
+    expect(cell_list_item_lines).to include(1, 2, 3)
+  end
 end
