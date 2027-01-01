@@ -69,6 +69,7 @@ module Ceradoc
               end
             when Model::MetadataBlock
               flatten_entries(node.entries, [node.namespace, 'meta'].compact.join('.'), metadata)
+              flatten_header_entries(node.entries, metadata) if node.namespace.nil?
             when Model::ModuleConfig
               flatten_attributes(node.entries, node.module_name, element_attributes)
             when Model::DocumentAttribute
@@ -125,6 +126,22 @@ module Ceradoc
           end
         end
 
+        # A document-level `meta { language: en }` is also the document's
+        # header attribute surface: CoreModel consumers (the AsciiDoc-derived
+        # Metanorma builder, the Metadata readers) read flat header keys,
+        # while Selagraph references read the `meta.` path. Keep both views
+        # of the same entry; FromCoreModel folds them back into one block.
+        def flatten_header_entries(entries, metadata, prefix = nil)
+          Array(entries).each do |entry|
+            path = [prefix, entry.key].compact.join('.')
+            if Array(entry.entries).empty?
+              metadata[path] = entry.value unless entry.value.nil?
+            else
+              flatten_header_entries(entry.entries, metadata, path)
+            end
+          end
+        end
+
         # Module configuration is a different channel from metadata: it
         # configures the vocabulary rather than describing the document, so
         # it rides on typed element attributes under a `config.` prefix and
@@ -148,7 +165,11 @@ module Ceradoc
 
         def convert_all(nodes)
           Array(nodes).flat_map do |node|
-            convert_node(node).map { |converted| attach_declarations(converted, node) }
+            convert_node(node).map do |converted|
+              converted = attach_declarations(converted, node)
+              converted.source_line ||= node.source_line if converted.respond_to?(:source_line=)
+              converted
+            end
           end
         end
 
@@ -269,10 +290,12 @@ module Ceradoc
           # its title and its blocks at the first sectioning level.
           CoreModel::SectionElement.new(
             level: node.level.to_i.zero? ? 1 : node.level,
-            title: node.title,
+            title: node.title || node.declared_title,
             id: anchor_of(node),
+            source_line: node.source_line,
             element_attributes: semantic_attributes(node) + declaration_attributes(node) +
                                 block_attribute_attributes(node),
+            title_children: convert_inlines(Array(node.title_inlines)),
             children: convert_all(Array(node.blocks))
           )
         end

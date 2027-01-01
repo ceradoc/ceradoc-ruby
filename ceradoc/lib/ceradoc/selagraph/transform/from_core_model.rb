@@ -84,8 +84,16 @@ module Ceradoc
         # metadata block; `meta.<path>` is the document-level one.
         def metadata_blocks(metadata)
           groups = Hash.new { |hash, key| hash[key] = {} }
-          Array(metadata.entries).each do |entry|
-            next if entry.key.start_with?('selagraph.')
+          entries = Array(metadata.entries)
+          keys = entries.map { |entry| entry.key.to_s }
+          entries.each do |entry|
+            key = entry.key.to_s
+            next if key.start_with?('selagraph.')
+            # ToCoreModel also writes the flat header alias of each
+            # document-level metadata entry (`language` beside
+            # `meta.language`); the `meta.` entry is the canonical one for
+            # the Selagraph syntax, so skip the alias on the way back.
+            next if !key.start_with?('meta.') && keys.include?("meta.#{key}")
 
             namespace, rest = namespace_of(entry.key)
             groups[namespace][rest] = entry.value
