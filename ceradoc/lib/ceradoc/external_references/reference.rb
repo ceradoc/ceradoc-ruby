@@ -15,6 +15,7 @@ module Ceradoc
       STATE_CHECKED = 'checked'
       STATE_VALIDATED = 'validated'
       STATE_INVALID = 'invalid'
+      STATE_MISSING = 'missing'
 
       attribute :kind, :string
       attribute :target, :string
@@ -60,7 +61,7 @@ module Ceradoc
       end
 
       def missing?
-        !external? && !checked?
+        state == STATE_MISSING || (!external? && !checked?)
       end
 
       def invalid?

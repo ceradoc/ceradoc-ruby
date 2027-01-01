@@ -58,7 +58,7 @@ module Ceradoc
 
       def keys_for(reference)
         keys = []
-        media = reference.media_type.to_s.strip.downcase
+        media = reference.media_type.to_s.split(';', 2).first.to_s.strip.downcase
         keys << normalize_key(media) unless media.empty?
         %i[target resolved_path].each do |field|
           path = reference.public_send(field).to_s
