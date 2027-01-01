@@ -53,6 +53,22 @@ module Ceradoc
         Ceradoc.context.hooks.list(hook_point)
       end
 
+      def diagnostics(hook_point = nil)
+        Ceradoc.context.hooks.diagnostics(hook_point)
+      end
+
+      def clear_diagnostics
+        Ceradoc.context.hooks.clear_diagnostics
+      end
+
+      def current_document
+        Ceradoc.context.hooks.document
+      end
+
+      def with_document(document, &)
+        Ceradoc.context.hooks.with_document(document, &)
+      end
+
       def invoke(hook_point, *, **)
         Ceradoc.context.hooks.invoke(hook_point, *, **)
       end
@@ -85,10 +101,43 @@ module Ceradoc
         @registry = {}
         @sequence_counter = nil
         @strict_mode = false
+        @diagnostics = []
+        @document = nil
       end
 
       # @return [Boolean] see Hooks.strict_mode
       attr_accessor :strict_mode
+
+      # @return [Object, nil] the document currently being processed by a
+      #   caller using {#with_document}
+      attr_reader :document
+
+      # Structured diagnostics for hook failures in this Context.
+      # @param hook_point [Symbol, nil] filter to one hook point when given
+      # @return [Array<Ceradoc::Lint::Diagnostic>]
+      def diagnostics(hook_point = nil)
+        return Array(@diagnostics) unless hook_point
+
+        Array(@diagnostics).select do |diagnostic|
+          diagnostic.params.any? do |param|
+            param.name == 'hook_point' && param.value == hook_point.to_s
+          end
+        end
+      end
+
+      def clear_diagnostics
+        @diagnostics = []
+      end
+
+      # Run a block with +document+ exposed as the current plugin
+      # document context; restores the previous document on exit.
+      def with_document(document)
+        previous = @document
+        @document = document
+        yield
+      ensure
+        @document = previous
+      end
 
       def register(hook_point, priority: 100, name: nil, &block)
         Hooks.validate_hook_point!(hook_point)
@@ -96,7 +145,10 @@ module Ceradoc
 
         hook_id = name || "#{hook_point}_#{SecureRandom.hex(8)}"
         hooks = @registry[hook_point] || []
-        hooks += [{ id: hook_id, priority: priority, sequence: next_sequence, callback: block }]
+        source_file, source_line = block.source_location
+        hooks += [{ id: hook_id, priority: priority, sequence: next_sequence,
+                    callback: block, source_file: source_file,
+                    source_line: source_line }]
         @registry[hook_point] = hooks.sort_by { |h| [h[:priority], h[:sequence]] }
         hook_id
       end
@@ -146,7 +198,7 @@ module Ceradoc
         return args.first if hooks.nil? || hooks.empty?
 
         result = args.first
-        hooks.each { |hook| result = invoke_hook(hook[:callback], result, kwargs) }
+        hooks.each { |hook| result = invoke_hook(hook_point, hook, result, kwargs) }
         result
       end
 
@@ -170,7 +222,8 @@ module Ceradoc
         @sequence_counter = (@sequence_counter || 0) + 1
       end
 
-      def invoke_hook(callback, result, kwargs)
+      def invoke_hook(hook_point, hook, result, kwargs)
+        callback = hook[:callback]
         arity = callback.arity
 
         if kwargs.empty?
@@ -184,10 +237,22 @@ module Ceradoc
           callback.call(result, **kwargs)
         end
       rescue StandardError => e
+        record_failure(hook_point, hook, e)
         raise if @strict_mode
 
         Ceradoc::Logger.warn("Hook failed: #{e.message}")
         result
+      end
+
+      def record_failure(hook_point, hook, error)
+        @diagnostics << Lint::HookRules.diagnostic(
+          Lint::HookRules::HookFailed,
+          hook_point: hook_point,
+          hook_id: hook[:id],
+          error: error,
+          source: hook[:source_file],
+          line: hook[:source_line]
+        )
       end
 
       def invoke_error_hooks(error, hook_point, args, kwargs)

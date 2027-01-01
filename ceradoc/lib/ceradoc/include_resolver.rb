@@ -43,21 +43,30 @@ module Ceradoc
       # @param value [Object, nil] the resolver or built-in name
       # @param base_dir [String] required for built-in filesystem resolvers
       # @param allow_unsafe [Boolean] opt-out of path-traversal protection
+      # @param trusted_roots [Array<String>, nil] additional absolute roots
+      #   that include targets may resolve inside
       # @return [Object] something callable as a resolver
-      def coerce(value, base_dir:, allow_unsafe: false)
-        return Filesystem.new(base_dir: base_dir, allow_unsafe: allow_unsafe) if value.nil?
+      def coerce(value, base_dir:, allow_unsafe: false, trusted_roots: nil)
+        if value.nil?
+          return Filesystem.new(base_dir: base_dir, allow_unsafe: allow_unsafe,
+                                trusted_roots: trusted_roots)
+        end
 
         case value
-        when Symbol then coerce_symbol(value, base_dir: base_dir, allow_unsafe: allow_unsafe)
+        when Symbol
+          coerce_symbol(value, base_dir: base_dir, allow_unsafe: allow_unsafe,
+                               trusted_roots: trusted_roots)
         else value
         end
       end
 
       private
 
-      def coerce_symbol(name, base_dir:, allow_unsafe:)
+      def coerce_symbol(name, base_dir:, allow_unsafe:, trusted_roots: nil)
         case name
-        when :filesystem then Filesystem.new(base_dir: base_dir, allow_unsafe: allow_unsafe)
+        when :filesystem
+          Filesystem.new(base_dir: base_dir, allow_unsafe: allow_unsafe,
+                         trusted_roots: trusted_roots)
         else
           raise ArgumentError, "Unknown include resolver: #{name.inspect}"
         end

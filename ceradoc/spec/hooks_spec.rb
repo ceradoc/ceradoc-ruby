@@ -354,3 +354,62 @@ RSpec.describe 'Hooks pipeline integration' do
     end
   end
 end
+
+RSpec.describe 'Hooks diagnostics and document context' do
+  after do
+    Ceradoc::Hooks.clear_all
+    Ceradoc::Hooks.clear_diagnostics
+  end
+
+  it 'records a structured HOOK001 diagnostic naming the failing hook and source' do
+    Ceradoc::Hooks.clear_diagnostics
+    Ceradoc::Hooks.register(:before_parse, name: 'failing_hook') { |_c| raise 'boom' }
+    Ceradoc::Hooks.register(:before_parse, name: 'next_hook') { |c| "#{c}_ok" }
+
+    result = nil
+    expect { result = Ceradoc::Hooks.invoke(:before_parse, 'text') }
+      .to output(/Hook failed: boom/).to_stderr
+
+    expect(result).to eq('text_ok')
+    diagnostic = Ceradoc::Hooks.diagnostics(:before_parse).first
+    expect(diagnostic).to be_a(Ceradoc::Lint::Diagnostic)
+    expect(diagnostic.code).to eq('HOOK001')
+    expect(diagnostic.severity).to eq('error')
+    expect(diagnostic.message).to include('failing_hook')
+    expect(diagnostic.message).to include('RuntimeError: boom')
+    expect(diagnostic.anchor).to match(/hooks_spec\.rb\z/)
+    expect(diagnostic.line).to be_a(Integer)
+    params = diagnostic.params.to_h { |param| [param.name, param.value] }
+    expect(params).to include('hook_id' => 'failing_hook',
+                              'hook_point' => 'before_parse',
+                              'error_class' => 'RuntimeError')
+    expect(Ceradoc::Hooks.diagnostics(:after_parse)).to be_empty
+  end
+
+  it 'records the diagnostic before raising in strict mode' do
+    context = Ceradoc::Context.new
+    context.hooks.strict_mode = true
+    context.hooks.register(:before_parse, name: 'strict_hook') { |_c| raise 'strict boom' }
+
+    expect { context.hooks.invoke(:before_parse, 'text') }
+      .to raise_error(RuntimeError, 'strict boom')
+    diagnostic = context.hooks.diagnostics.first
+    expect(diagnostic.code).to eq('HOOK001')
+    expect(diagnostic.params.map(&:value)).to include('strict_hook')
+  end
+
+  it 'exposes and restores per-document plugin context state' do
+    document = Ceradoc::CoreModel::DocumentElement.new(title: 'Doc')
+    observed = []
+    Ceradoc::Hooks.with_document(document) do
+      observed << Ceradoc::Hooks.current_document
+      Ceradoc::Hooks.with_document(nil) do
+        observed << Ceradoc::Hooks.current_document
+      end
+      observed << Ceradoc::Hooks.current_document
+    end
+
+    expect(observed).to eq([document, nil, document])
+    expect(Ceradoc::Hooks.current_document).to be_nil
+  end
+end

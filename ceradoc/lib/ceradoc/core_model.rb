@@ -15,6 +15,7 @@ module Ceradoc
     autoload :EdgeCarrier, "#{__dir__}/core_model/edge_carrier"
     autoload :HasChildren, "#{__dir__}/core_model/has_children"
     autoload :InlineContent, "#{__dir__}/core_model/inline_content"
+    autoload :InlineToken, "#{__dir__}/core_model/inline_token"
     autoload :Callout, "#{__dir__}/core_model/callout"
     autoload :CalloutText, "#{__dir__}/core_model/callout_text"
     autoload :Block, "#{__dir__}/core_model/block"
