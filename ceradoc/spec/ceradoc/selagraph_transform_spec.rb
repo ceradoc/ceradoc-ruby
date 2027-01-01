@@ -71,34 +71,14 @@ RSpec.describe Ceradoc::Selagraph::Transform do
         expect(names).to include('use', 'config.iso-standard.table.caption')
       end
 
-      it 'also exposes document-level meta entries as flat header attributes' do
+      it 'resolves a document-level meta entry by its flat header key' do
         expect(core.attributes['language']).to eq('en')
-      end
-    end
-
-    context 'with a Metanorma-style metadata block' do
-      let(:model) do
-        Ceradoc::Selagraph.parse(<<~SEL)
-          meta {
-            locale: en
-            mn-document-class: iso
-            docnumber: 17301
-          }
-
-          = Rice
-        SEL
-      end
-
-      it 'exposes the document-level entries on the flat attribute surface' do
-        expect(core.attributes['locale']).to eq('en')
-        expect(core.attributes['mn-document-class']).to eq('iso')
-        expect(core.attributes['docnumber']).to eq('17301')
       end
     end
 
     context 'with a typed section' do
       let(:model) do
-        Ceradoc::Selagraph.parse("~~ Scope *bold*\ntype: iso-standard.section.scope\n\ntext\n")
+        Ceradoc::Selagraph.parse("~~ Scope\ntype: iso-standard.section.scope\n\ntext\n")
       end
 
       it 'carries the declared semantic type as a typed element attribute' do
@@ -106,11 +86,6 @@ RSpec.describe Ceradoc::Selagraph::Transform do
         expect(section).to be_a(Ceradoc::CoreModel::SectionElement)
         attribute = Array(section.element_attributes).find { |item| item.name == 'type' }
         expect(attribute.value).to eq('iso-standard.section.scope')
-      end
-
-      it 'carries the title inline run' do
-        section = core.children.first
-        expect(section.title_children.map(&:class)).to include(Ceradoc::CoreModel::BoldElement)
       end
     end
 

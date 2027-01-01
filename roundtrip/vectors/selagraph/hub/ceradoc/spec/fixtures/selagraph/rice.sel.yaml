@@ -324,7 +324,6 @@ children:
     - type: TypedLine
       text: For further information on the Foreword, see **ISO/IEC Directives, Part
         2, 2016, Clause 12.**
-  title_children: []
 - type: SectionElement
   document_profile: introduction
   element_attributes:
@@ -512,10 +511,6 @@ children:
         those identified above. ISO shall not be held responsible for
         identifying any or all such patent rights.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Patent Notice
-  title_children: []
 - type: SectionElement
   document_profile: scope
   element_attributes:
@@ -562,7 +557,6 @@ children:
       text: It is not applicable to cooked rice products.
     content: It is not applicable to cooked rice products.
     callouts: []
-  title_children: []
 - type: SectionElement
   document_profile: normref
   element_attributes:
@@ -835,7 +829,6 @@ children:
 
       '
     callouts: []
-  title_children: []
 - type: SectionElement
   document_profile: terms
   element_attributes:
@@ -1748,7 +1741,6 @@ children:
           value: '"3.1"'
           entries: []
     body: []
-  title_children: []
 - type: SectionElement
   title: Specifications
   document_profile: clause
@@ -1801,9 +1793,6 @@ children:
         permitted. This should be determined before separating the bulk sample into
         test samples.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: General, organoleptic and health characteristics
   - type: SectionElement
     title: Physical and chemical characteristics
     document_profile: clause
@@ -2049,12 +2038,6 @@ children:
         text: ''
       - type: TypedLine
         text: Only full red husked (cargo) rice is considered in this table.
-    title_children:
-    - type: TextContent
-      text: Physical and chemical characteristics
-  title_children:
-  - type: TextContent
-    text: Specifications
 - type: SectionElement
   title: Sampling
   document_profile: clause
@@ -2081,9 +2064,6 @@ children:
     content: 'Sampling shall be carried out in accordance with { xref(#iso24333, locality:
       "clause 5") }'
     callouts: []
-  title_children:
-  - type: TextContent
-    text: Sampling
 - type: SectionElement
   title: Test methods
   document_profile: clause
@@ -2120,9 +2100,6 @@ children:
         Determine the mass fraction of moisture in accordance with the method specified
         in { xref(#iso712) }.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Moisture content
   - type: SectionElement
     title: Waxy rice content
     document_profile: clause
@@ -2151,9 +2128,6 @@ children:
         Determine the mass fraction of waxy rice. { xref(#AnnexB) } gives an example of a
         suitable method.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Waxy rice content
   - type: SectionElement
     title: Nitrogen content and crude protein content
     document_profile: clause
@@ -2261,9 +2235,6 @@ children:
         { xref(#iso20483, locality: "annex C") } and Table C.1, that is adapted to the
         type of cereals or pulses { xref(#ref13) }{ xref(#ref14) } and to their use.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Nitrogen content and crude protein content
   - type: SectionElement
     title: Gelatinization time
     document_profile: clause
@@ -2331,9 +2302,6 @@ children:
         text: "."
       content: Report the results as specified in { xref(#clause7) }.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Gelatinization time
   - type: SectionElement
     title: Husked rice yield
     document_profile: clause
@@ -2384,9 +2352,6 @@ children:
         content: Determine the husked rice yield in accordance with { xref(#iso6646)
           }.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Determination
     - type: SectionElement
       title: Precision
       document_profile: clause
@@ -2421,9 +2386,6 @@ children:
           content: The results of an interlaboratory test are given in { xref(#AnnexD)
             } for information
           callouts: []
-        title_children:
-        - type: TextContent
-          text: Interlaboratory test
       - type: SectionElement
         title: Repeatability
         document_profile: clause
@@ -2498,9 +2460,6 @@ children:
             value: is the repeatability limit.
             entries: []
           body: []
-        title_children:
-        - type: TextContent
-          text: Repeatability
       - type: SectionElement
         title: Reproducibility
         document_profile: clause
@@ -2573,18 +2532,6 @@ children:
             value: is the reproducibility limit.
             entries: []
           body: []
-        title_children:
-        - type: TextContent
-          text: Reproducibility
-      title_children:
-      - type: TextContent
-        text: Precision
-    title_children:
-    - type: TextContent
-      text: Husked rice yield
-  title_children:
-  - type: TextContent
-    text: Test methods
 - type: SectionElement
   title: Test report
   document_profile: clause
@@ -2643,9 +2590,6 @@ children:
       7. any unusual features (anomalies) observed during the test;
       8. the date of the test.
     callouts: []
-  title_children:
-  - type: TextContent
-    text: Test report
 - type: SectionElement
   title: Packaging
   document_profile: clause
@@ -2695,9 +2639,6 @@ children:
       If bags are used, they shall comply with the requirements of
       { xref(#iso8351-1, locality: "clause 9") }, or { xref(#iso8351-2) }, as appropriate.
     callouts: []
-  title_children:
-  - type: TextContent
-    text: Packaging
 - type: SectionElement
   title: Marking
   document_profile: clause
@@ -2717,9 +2658,6 @@ children:
       The packages shall be marked or labelled as required by the country of
       destination.
     callouts: []
-  title_children:
-  - type: TextContent
-    text: Marking
 - type: SectionElement
   title: Determination of defects
   document_profile: annex
@@ -2756,9 +2694,6 @@ children:
         separated manually according to the following types: husked rice, milled rice,
         husked parboiled rice and milled parboiled rice. Each type is then weighed.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Principle
   - type: SectionElement
     title: Apparatus
     document_profile: clause
@@ -2809,9 +2744,6 @@ children:
           distribution system, e.g. "Split-it-right" sample divider, such as that shown
           in { xref(#figureA-1) }.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Sample divider
     - type: SectionElement
       title: Sieve
       document_profile: clause
@@ -2830,9 +2762,6 @@ children:
           text: with round perforations of diameter 1,4 mm.
         content: with round perforations of diameter 1,4 mm.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Sieve
     - type: SectionElement
       title: Tweezers
       document_profile: clause
@@ -2845,9 +2774,6 @@ children:
         value: 'true'
       level: 4
       children: []
-      title_children:
-      - type: TextContent
-        text: Tweezers
     - type: SectionElement
       title: Scalpel
       document_profile: clause
@@ -2860,9 +2786,6 @@ children:
         value: 'true'
       level: 4
       children: []
-      title_children:
-      - type: TextContent
-        text: Scalpel
     - type: SectionElement
       title: Paintbrush
       document_profile: clause
@@ -2875,9 +2798,6 @@ children:
         value: 'true'
       level: 4
       children: []
-      title_children:
-      - type: TextContent
-        text: Paintbrush
     - type: SectionElement
       title: Steel bowls
       document_profile: clause
@@ -2899,9 +2819,6 @@ children:
           text: of diameter 100 mm ± 5 mm; seven per test sample.
         content: of diameter 100 mm ± 5 mm; seven per test sample.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Steel bowls
     - type: SectionElement
       title: Balance
       document_profile: clause
@@ -2920,12 +2837,6 @@ children:
           text: which can be read to the nearest 0,01 g.
         content: which can be read to the nearest 0,01 g.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Balance
-    title_children:
-    - type: TextContent
-      text: Apparatus
   - type: SectionElement
     title: Sampling
     document_profile: clause
@@ -2950,9 +2861,6 @@ children:
         text: "."
       content: See { xref(#clause5) }.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Sampling
   - type: SectionElement
     title: Procedure
     document_profile: clause
@@ -3032,12 +2940,6 @@ children:
             value: '"rice_images/rice_image1.png"'
             entries: []
           body: []
-      title_children:
-      - type: TextContent
-        text: Preparation of test sample
-    title_children:
-    - type: TextContent
-      text: Procedure
   - type: SectionElement
     title: Determination
     document_profile: clause
@@ -3095,9 +2997,6 @@ children:
         text: Weigh, to the nearest 0,01 g, the fractions so obtained.
       content: Weigh, to the nearest 0,01 g, the fractions so obtained.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Determination
   - type: SectionElement
     title: Calculation
     document_profile: clause
@@ -3194,9 +3093,6 @@ children:
         value: is the mass, in grams, of the test sample.
         entries: []
       body: []
-    title_children:
-    - type: TextContent
-      text: Calculation
   - type: SectionElement
     title: Test report
     document_profile: clause
@@ -3221,12 +3117,6 @@ children:
         text: "."
       content: Report the results as specified in { xref(#clause7) }.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Test report
-  title_children:
-  - type: TextContent
-    text: Determination of defects
 - type: SectionElement
   title: Determination of the waxy rice content of parboiled rice
   document_profile: annex
@@ -3261,9 +3151,6 @@ children:
         Waxy rice kernels have a reddish brown colour when stained in an iodine
         solution, while non-waxy rice kernels show a dark blue colour.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Principle
   - type: SectionElement
     title: Apparatus
     document_profile: clause
@@ -3300,9 +3187,6 @@ children:
           text: capable of weighing to the nearest 0,01 g.
         content: capable of weighing to the nearest 0,01 g.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Balance
     - type: SectionElement
       title: Glass beaker
       document_profile: clause
@@ -3324,9 +3208,6 @@ children:
           text: of capacity 250 ml.
         content: of capacity 250 ml.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Glass beaker
     - type: SectionElement
       title: Small white colour bowls
       document_profile: clause
@@ -3348,9 +3229,6 @@ children:
           text: or any white colour container of a suitable size.
         content: or any white colour container of a suitable size.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Small white colour bowls
     - type: SectionElement
       title: Wire sieve
       document_profile: clause
@@ -3403,9 +3281,6 @@ children:
           { :(+0.02),(0): } mm) × (20 mm
           { :(+2),(-1): } mm).
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Wire sieve
     - type: SectionElement
       title: Stirrer rod
       document_profile: clause
@@ -3421,9 +3296,6 @@ children:
         value: 'true'
       level: 4
       children: []
-      title_children:
-      - type: TextContent
-        text: Stirrer rod
     - type: SectionElement
       title: Tweezers or forceps
       document_profile: clause
@@ -3439,9 +3311,6 @@ children:
         value: 'true'
       level: 4
       children: []
-      title_children:
-      - type: TextContent
-        text: Tweezers or forceps
     - type: SectionElement
       title: Tissue paper
       document_profile: clause
@@ -3457,12 +3326,6 @@ children:
         value: 'true'
       level: 4
       children: []
-      title_children:
-      - type: TextContent
-        text: Tissue paper
-    title_children:
-    - type: TextContent
-      text: Apparatus
   - type: SectionElement
     title: Reagents
     document_profile: clause
@@ -3521,9 +3384,6 @@ children:
           text: "."
         content: Grade 3 quality as specified in { xref(#iso3696) }.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Deionized water
     - type: SectionElement
       title: Iodine stock solution
       document_profile: clause
@@ -3563,9 +3423,6 @@ children:
           containing a mass fraction of 4,1 % iodine and 6,3 % potassium iodide in
           deionized water such as Lugols.Lugols is an example of a suitable product available commercially. This information is given for the convenience of users of this document and does not constitute an endorsement by ISO of this product.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Iodine stock solution
     - type: SectionElement
       title: Iodine working solution
       document_profile: clause
@@ -3615,12 +3472,6 @@ children:
           text: Prepare fresh daily.
         content: Prepare fresh daily.
         callouts: []
-      title_children:
-      - type: TextContent
-        text: Iodine working solution
-    title_children:
-    - type: TextContent
-      text: Reagents
   - type: SectionElement
     title: Sampling
     document_profile: clause
@@ -3645,9 +3496,6 @@ children:
         text: "."
       content: Sampling shall be carried out in accordance with { xref(#clause5) }.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Sampling
   - type: SectionElement
     title: Determination
     document_profile: clause
@@ -3811,9 +3659,6 @@ children:
         and the non-waxy rice portion (m_2)
         to the nearest 0,1 g.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Determination
   - type: SectionElement
     title: Calculation
     document_profile: clause
@@ -3913,9 +3758,6 @@ children:
         value: is the mass, expressed in grams, of the non-waxy rice portion.
         entries: []
       body: []
-    title_children:
-    - type: TextContent
-      text: Calculation
   - type: SectionElement
     title: Test report
     document_profile: clause
@@ -3951,12 +3793,6 @@ children:
         Report the results as specified in { xref(#clause7) }, giving the results
         calculated using { xref(#formulaB-1) }.
       callouts: []
-    title_children:
-    - type: TextContent
-      text: Test report
-  title_children:
-  - type: TextContent
-    text: Determination of the waxy rice content of parboiled rice
 - type: SectionElement
   title: Gelatinization
   document_profile: annex
@@ -4198,9 +4034,6 @@ children:
           value: '"rice_images/rice_image3_3.png"'
           entries: []
         body: []
-  title_children:
-  - type: TextContent
-    text: Gelatinization
 - type: SectionElement
   title: Results of interlaboratory test for husked rice yields
   document_profile: annex
@@ -4316,9 +4149,6 @@ children:
       text: "| Reproducibility limit, { type: math.formula, surface: asciimath | R
         } (= 2,83 { type: math.formula, surface: asciimath | s_R }) | 2,89 | 0,57
         | 2,26 | 6,06 |"
-  title_children:
-  - type: TextContent
-    text: Results of interlaboratory test for husked rice yields
 - type: SectionElement
   title: Extraneous information
   document_profile: annex
@@ -4402,9 +4232,6 @@ children:
       text: ''
     - type: TypedLine
       text: puts "Hello, world."
-  title_children:
-  - type: TextContent
-    text: Extraneous information
 - type: SectionElement
   document_profile: bibliography
   element_attributes:
@@ -4993,7 +4820,6 @@ children:
         meals. Cereal Chem. 1969, 46 (4) pp 419-423
       entries: []
     body: []
-  title_children: []
 attributes:
   type: Metadata
   entries:
@@ -5005,13 +4831,4 @@ attributes:
     value: latn
   - type: MetadataEntry
     key: meta.revdate
-    value: '2016-05-01'
-  - type: MetadataEntry
-    key: locale
-    value: '"en"'
-  - type: MetadataEntry
-    key: script
-    value: latn
-  - type: MetadataEntry
-    key: revdate
     value: '2016-05-01'

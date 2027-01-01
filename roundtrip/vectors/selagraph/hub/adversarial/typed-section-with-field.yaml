@@ -19,6 +19,3 @@ children:
       text: Text.
     content: Text.
     callouts: []
-  title_children:
-  - type: TextContent
-    text: Scope

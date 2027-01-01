@@ -26,7 +26,8 @@ module Ceradoc
       def [](key)
         return nil if entries.nil?
 
-        find_entry(key)&.value
+        entry = find_entry(key) || document_level_alias(key)
+        entry&.value
       end
 
       # Set a metadata value
@@ -48,7 +49,7 @@ module Ceradoc
       def key?(key)
         return false if entries.nil?
 
-        !find_entry(key).nil?
+        !find_entry(key).nil? || !document_level_alias(key).nil?
       end
 
       # Get all keys
@@ -60,6 +61,17 @@ module Ceradoc
       end
 
       private
+
+      # Document-level Selagraph metadata is stored under its canonical
+      # `meta.<key>` reference path. A flat header key resolves to the same
+      # entry for CoreModel consumers without duplicating the entry in the
+      # serialized metadata block.
+      def document_level_alias(key)
+        text = key.to_s
+        return nil if text.start_with?('meta.')
+
+        find_entry("meta.#{text}")
+      end
 
       def find_entry(key)
         return nil if entries.nil?

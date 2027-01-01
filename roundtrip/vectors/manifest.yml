@@ -10997,8 +10997,8 @@ entries:
       yaml: selagraph/hub/adversarial/metadata-nested.yaml
     sha256:
       input: 95ef967588311b78c5319d0064a30a1cde3b823364367bf946b95446d9dab295
-      json: feaa6c7eba841be1a609b6878292cc9da62d2abdeaf837f4708420362faecde7
-      yaml: 127f50fb697b6b1edf0c63d2150e2f99783b3e603f6e10c192ad505cd9ad2de9
+      json: 2ca316d1ce8cfcae369e8249ea6f1f750baa1820525ffe708b05b32237544f3c
+      yaml: f8f2033417ffdb15625a1db86801558aa4ff789da915e05b16bc1c73bac77c07
   selagraph:adversarial/typed-section-with-field@format-model:
     layer: format-model
     format: selagraph
@@ -11019,8 +11019,8 @@ entries:
       yaml: selagraph/hub/adversarial/typed-section-with-field.yaml
     sha256:
       input: a577f4a99ebf1a76bb2203295dea2554d2a533bcb5a13bea906d717a3fcd25fb
-      json: 319b4f315e98d7eccb0e0803e7a1c2d6faf4a1bcef1ef45d3bd68b457b171015
-      yaml: 548624956cee560c0970f42fe6ebdec2c420d93585f3d42e78a43b7b17f92914
+      json: 7e31d4e4fbf999087f5f0c9f1fcc0a1c7a086ddeead8aef907c7c9838e27897c
+      yaml: eb5f96c79f59acfb46895d5374f88ed63707c7de43a652b60a59ac375a1fa070
   selagraph:adversarial/xref-with-text@format-model:
     layer: format-model
     format: selagraph
@@ -11063,8 +11063,8 @@ entries:
       yaml: selagraph/hub/ceradoc/spec/fixtures/selagraph/rice.sel.yaml
     sha256:
       input: 6efb0ed8d76b90c780c8bcaf0e11857955bf068740fcd69228943afd42b51f6f
-      json: d91200620085c4090269d874aedf8d42208b6712654ad7ee20aa28f25ec9def8
-      yaml: 9cf301aadce636a5cf00879d1fdee6cb23ffcd528deacb832f3385715d0022d0
+      json: 4d9dddd81f19f2c7e7b6627e66e3808d888695b48595e150b8da8a05e6c8f472
+      yaml: 2f4985cd16b3a070a22ca6cc398163c522b7676fbc38db2d7b2678a56b86fbe8
   selagraph:ceradoc/spec/fixtures/selagraph/sample.sel@format-model:
     layer: format-model
     format: selagraph
@@ -11283,8 +11283,8 @@ entries:
       yaml: selagraph/hub/edge/metadata-block.yaml
     sha256:
       input: d2c8e102d9cf773d9f265f77542c0c9630fedd3a5f0bd191af00f010d622a567
-      json: 24571cc06b533a08ecf0475b37cfc652598bbc47d4b2d8074337a5d0f3115a22
-      yaml: d7e9e210916c38d5f037a5805813113919223372749fcb099e6e292acdd6b17e
+      json: a0505a7697f77b412b41c5a7d7d58d62b085ff9ca4819438cb64653106c8345d
+      yaml: 264db0dd4564dccc3d351eacd5a82631f07d3cb575113f18228903e93f0cd2fc
   selagraph:edge/module-import@format-model:
     layer: format-model
     format: selagraph
@@ -11349,8 +11349,8 @@ entries:
       yaml: selagraph/hub/edge/nested-sections.yaml
     sha256:
       input: af1f3c86d9f5244703a99533e9e055e150a1222d01b102cdc3d2e1220536518a
-      json: 89d0be19af504e66115a764c60e946ffcebfa5c26c63c73fcc7bb9801bdee0f1
-      yaml: '08e1d518056459b5a753a6382b1c7151166c7a7d397973379256075a27be0ba1'
+      json: d4f6c06443f9f60097f36a68a6ce90a3ba372d72320cbfb5952b9083cbeed378
+      yaml: bcbaab026d845b3c3c0830a33b435f28fe1a6d5a379e43de7abfdfa0746d4047
   selagraph:edge/nested-unordered@format-model:
     layer: format-model
     format: selagraph
@@ -11481,8 +11481,8 @@ entries:
       yaml: selagraph/hub/edge/typed-section.yaml
     sha256:
       input: '08256df806ab6a6086ef4f4b04a7ee0608cb1ed48062cab12f0dd5f878bc6319'
-      json: df75c9831c5e41f4bd438ce91390833bd225263e2c635c340e843b038289bcc8
-      yaml: e0f92a1ba761caad7eae5b88af4dec1a6b060c10a7f9a57f3f4655a0e7950b64
+      json: d00a1153f13a9dedf2301e94506cb1691141fd69b654f8f0ea39aa3c3a4ca9a3
+      yaml: d4a3838480d4e7f9130c6cd5a699c07f023d921e115f115e3926900beba9f00e
   selagraph:edge/unicode@format-model:
     layer: format-model
     format: selagraph

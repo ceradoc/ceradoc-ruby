@@ -69,7 +69,6 @@ module Ceradoc
               end
             when Model::MetadataBlock
               flatten_entries(node.entries, [node.namespace, 'meta'].compact.join('.'), metadata)
-              flatten_header_entries(node.entries, metadata) if node.namespace.nil?
             when Model::ModuleConfig
               flatten_attributes(node.entries, node.module_name, element_attributes)
             when Model::DocumentAttribute
@@ -123,22 +122,6 @@ module Ceradoc
             path = [prefix, entry.key].compact.join('.')
             metadata[path] = entry.value unless entry.value.nil?
             flatten_entries(entry.entries, path, metadata)
-          end
-        end
-
-        # A document-level `meta { language: en }` is also the document's
-        # header attribute surface: CoreModel consumers (the AsciiDoc-derived
-        # Metanorma builder, the Metadata readers) read flat header keys,
-        # while Selagraph references read the `meta.` path. Keep both views
-        # of the same entry; FromCoreModel folds them back into one block.
-        def flatten_header_entries(entries, metadata, prefix = nil)
-          Array(entries).each do |entry|
-            path = [prefix, entry.key].compact.join('.')
-            if Array(entry.entries).empty?
-              metadata[path] = entry.value unless entry.value.nil?
-            else
-              flatten_header_entries(entry.entries, metadata, path)
-            end
           end
         end
 
@@ -306,7 +289,6 @@ module Ceradoc
             source_line: node.source_line,
             element_attributes: semantic_attributes(node) + declaration_attributes(node) +
                                 block_attribute_attributes(node),
-            title_children: convert_inlines(Array(node.title_inlines)),
             children: convert_all(Array(node.blocks))
           )
         end

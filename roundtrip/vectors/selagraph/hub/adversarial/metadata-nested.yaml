@@ -10,9 +10,3 @@ attributes:
   - type: MetadataEntry
     key: meta.script
     value: latn
-  - type: MetadataEntry
-    key: language
-    value: en
-  - type: MetadataEntry
-    key: script
-    value: latn

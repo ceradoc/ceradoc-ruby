@@ -7,6 +7,3 @@ attributes:
   - type: MetadataEntry
     key: meta.language
     value: en
-  - type: MetadataEntry
-    key: language
-    value: en
