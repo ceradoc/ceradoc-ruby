@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'digest'
+
 module Ceradoc
   # External-reference lifecycle over CoreModel documents (#2173).
   #
@@ -77,6 +79,26 @@ module Ceradoc
                .check(sources, source: source)
       end
 
+      # Build an external-asset manifest for a document set / collection.
+      # Runs the full check + validate lifecycle over every source and its
+      # include closure, then records a content checksum (SHA-256) and size
+      # for each readable local asset without retaining its bytes. The
+      # returned Report is the manifest: each Reference carries resolved
+      # path, media type, checksum, check/validate state and diagnostics;
+      # missing or invalid assets are reported before compile.
+      #
+      # @param sources [String, Array<String>, SourceGraph::Graph, CoreModel::Base]
+      # @return [Report]
+      def manifest(sources, source: nil, base_dir: nil, allow_unsafe: false,
+                   resolver: nil, validators: nil, cache: nil,
+                   context: Ceradoc.context)
+        report = validate(sources, source: source, base_dir: base_dir,
+                                   allow_unsafe: allow_unsafe, resolver: resolver,
+                                   validators: validators, cache: cache, context: context)
+        report.references.each { |reference| populate_checksum(reference) }
+        report
+      end
+
       # Check and validate references with the registered validators (or an
       # explicit registry). A validator is called as +validator.call(reference)+
       # and returns nil, a {Diagnostic}, or an array of {Diagnostic}s.
@@ -92,6 +114,22 @@ module Ceradoc
                     validators: validators || self.validators,
                     cache: cache)
                .validate(sources, source: source)
+      end
+
+      # Record size and SHA-256 checksum on a checked local reference
+      # without realizing its content into memory.
+      def populate_checksum(reference)
+        return reference unless reference.is_a?(Reference)
+        return reference if reference.external? || !reference.checked?
+
+        path = reference.resolved_path
+        return reference unless path && File.file?(path)
+
+        reference.size ||= File.size(path)
+        reference.checksum ||= Digest::SHA256.file(path).hexdigest
+        reference
+      rescue SystemCallError
+        reference
       end
 
       # Register a validator on the default registry, keyed by media type or

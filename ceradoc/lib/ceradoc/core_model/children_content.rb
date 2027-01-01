@@ -41,6 +41,16 @@ module Ceradoc
       # Get content for rendering, preferring children over content.
       # When children are all TextContent (plain text), use the content
       # attribute instead since it already has proper spacing between lines.
+      # Structured inline tokens for this node's mixed content (#839):
+      # plain text, emphasis open/close runs, hard/soft breaks, links,
+      # xrefs, stems, footnotes and table-cell content, preserving
+      # +source_line+ on each token. Does not mutate the model.
+      #
+      # @return [Array<Ceradoc::CoreModel::InlineToken>]
+      def inline_tokens
+        CoreModel::InlineContent.tokens_of(self)
+      end
+
       def renderable_content
         return content if children.nil? || children.none?
         return content if content && children.all?(TextContent)

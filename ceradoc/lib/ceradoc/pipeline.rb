@@ -33,11 +33,14 @@ module Ceradoc
                            source_path: nil,
                            diagnostics: nil,
                            parse_cache: nil,
+                           trusted_roots: nil,
+                           provenance: nil,
                            context: Ceradoc.context)
         resolver = Ceradoc::IncludeResolver.coerce(
           resolver,
           base_dir: base_dir,
-          allow_unsafe: allow_unsafe
+          allow_unsafe: allow_unsafe,
+          trusted_roots: trusted_roots
         )
         Ceradoc::ResolveIncludes.call(
           document,
@@ -49,6 +52,8 @@ module Ceradoc
           source_path: source_path,
           diagnostics: diagnostics,
           parse_cache: parse_cache,
+          trusted_roots: trusted_roots,
+          provenance: provenance,
           context: context
         )
       end

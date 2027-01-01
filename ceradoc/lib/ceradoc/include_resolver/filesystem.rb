@@ -10,21 +10,26 @@ module Ceradoc
     #
     # Pass +allow_unsafe: true+ to opt out (matches +:unsafe+ mode).
     class Filesystem < IncludeResolver
-      attr_reader :base_dir, :allow_unsafe, :max_bytes
+      attr_reader :base_dir, :allow_unsafe, :max_bytes, :trusted_roots
 
       # @param base_dir [String] absolute path to the directory includes
       #   are resolved against. Usually the directory of the including
       #   document. Relative paths inside the resolver are expanded
       #   against this.
       # @param allow_unsafe [Boolean] when false (default), refuses any
-      #   resolved path that escapes +base_dir+ via .. or that is an
-      #   absolute path outside +base_dir+.
+      #   resolved path that escapes +base_dir+ (and +trusted_roots+) via
+      #   .. or that is an absolute path outside them.
       # @param max_bytes [Integer, nil] if set, refuses files larger
       #   than this. Defense against accidental megabyte-include loops.
-      def initialize(base_dir:, allow_unsafe: false, max_bytes: nil)
+      # @param trusted_roots [Array<String>, nil] additional roots outside
+      #   which paths are rejected even when they remain inside the
+      #   project root.
+      def initialize(base_dir:, allow_unsafe: false, max_bytes: nil,
+                     trusted_roots: nil)
         @base_dir = File.expand_path(base_dir)
         @allow_unsafe = allow_unsafe
         @max_bytes = max_bytes
+        @trusted_roots = Array(trusted_roots).map { |root| File.expand_path(root) }.freeze
       end
 
       def call(target:, base_dir:, options:, **)
@@ -41,12 +46,15 @@ module Ceradoc
       private
 
       def enforce_safety!(full_path, base_dir)
-        base_expanded = File.expand_path(base_dir)
-        base_with_sep = "#{base_expanded}#{File::SEPARATOR}"
-
-        return if full_path == base_expanded || full_path.start_with?(base_with_sep)
+        allowed = [File.expand_path(base_dir), *trusted_roots]
+        return if allowed.any? { |root| inside_root?(full_path, root) }
 
         raise Ceradoc::UnsafeIncludeError, full_path
+      end
+
+      def inside_root?(full_path, root)
+        root_with_sep = root.end_with?(File::SEPARATOR) ? root : "#{root}#{File::SEPARATOR}"
+        full_path == root || full_path.start_with?(root_with_sep)
       end
 
       def enforce_size!(full_path, target)

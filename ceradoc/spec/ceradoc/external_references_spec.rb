@@ -384,3 +384,56 @@ RSpec.describe 'Ceradoc::ExternalReferences cache and edges' do
     expect(node.diagnostics.map(&:code)).to include('svg_checked')
   end
 end
+
+RSpec.describe 'Ceradoc.manifest external-asset manifest' do
+  let(:dir) { Dir.mktmpdir('ceradoc-manifest') }
+
+  after { FileUtils.remove_entry(dir) }
+
+  def write(name, content)
+    path = File.join(dir, name)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, content)
+    path
+  end
+
+  it 'lists assets from included templates with checksums and check/validate state' do
+    svg = "<svg xmlns='http://www.w3.org/2000/svg'/>"
+    yaml = "schemas:\n  - id: one\n"
+    write('figure.svg', svg)
+    write('schemas.yaml', yaml)
+    write('templates/annex.adoc', <<~ADOC)
+      image::figure.svg[Figure]
+
+      [data2text,data=schemas.yaml]
+      ----
+      body
+      ----
+
+      image::missing.png[Missing]
+    ADOC
+    doc = write('document.adoc', "= Title\n\ninclude::templates/annex.adoc[]\n")
+
+    report = Ceradoc.manifest(doc)
+
+    expected_checksum = Digest::SHA256.hexdigest(svg)
+    image = report.references.find { |ref| ref.kind == 'image' && ref.target == 'figure.svg' }
+    expect(image).not_to be_nil
+    expect(image.resolved_path).to eq(File.join(dir, 'figure.svg'))
+    expect(image.media_type).to eq('image/svg+xml')
+    expect(image.checksum).to eq(expected_checksum)
+    expect(image.size).to eq(svg.bytesize)
+    expect(image.checked?).to be(true)
+    expect(image.realized).to be(false)
+    expect(image.content).to be_nil
+
+    data = report.references.find { |ref| ref.kind == 'data' && ref.target == 'schemas.yaml' }
+    expect(data.checksum).to eq(Digest::SHA256.hexdigest(yaml))
+    expect(data.source).to eq(File.join(dir, 'templates', 'annex.adoc'))
+
+    missing = report.references.find { |ref| ref.target == 'missing.png' }
+    expect(missing.checked?).to be(false)
+    expect(missing.checksum).to be_nil
+    expect(report.errors.map(&:code)).to include('ref_missing')
+  end
+end

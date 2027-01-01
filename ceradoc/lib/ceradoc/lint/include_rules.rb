@@ -49,8 +49,15 @@ module Ceradoc
         applies_to :include
       end
 
+      # Include target escapes the configured trusted roots; emitted
+      # before the resolver raises UnsafeIncludeError.
+      class IncludeOutsideTrustedRoot < Rule
+        rule_id 'INC005'
+        applies_to :include
+      end
+
       RULES = [MissingInclude, CircularInclude, FormatPolicyMismatch,
-               IncludeDepthExceeded].freeze
+               IncludeDepthExceeded, IncludeOutsideTrustedRoot].freeze
 
       class << self
         # Build one finding in the diagnostic currency. +anchor+ is the
