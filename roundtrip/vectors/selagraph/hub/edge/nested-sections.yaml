@@ -26,3 +26,12 @@ children:
           text: text
         content: text
         callouts: []
+      title_children:
+      - type: TextContent
+        text: C
+    title_children:
+    - type: TextContent
+      text: B
+  title_children:
+  - type: TextContent
+    text: A

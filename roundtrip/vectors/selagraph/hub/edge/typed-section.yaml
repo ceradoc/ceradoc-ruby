@@ -16,3 +16,6 @@ children:
       text: This document specifies.
     content: This document specifies.
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Scope

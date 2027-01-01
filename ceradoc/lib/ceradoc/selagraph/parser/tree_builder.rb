@@ -50,6 +50,9 @@ module Ceradoc
           when :typed_block then add_typed_block(body)
           when :typed_brace_block then add_typed_brace_block(body)
           when :fn_statement then add_function_statement(body)
+          when :include
+            @attribute_target = nil
+            add_block(build_include(body))
           else
             @attribute_target = nil
             add_block(build_block(kind, body))
@@ -123,7 +126,6 @@ module Ceradoc
           when :rule_declaration then build_rule_declaration(body)
           when :assert_statement then build_assert_statement(body)
           when :module_import then build_module_import(body)
-          when :include then build_include(body)
           when :brace_block then build_brace_block(body)
           when :assignment
             Model::Assignment.new(name: text_of(body, :name), expression: text_of(body, :expression))
