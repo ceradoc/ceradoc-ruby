@@ -214,6 +214,19 @@ RSpec.describe Ceradoc::Native::Materializer do
     expect(cell.content).to eq(['plain run'])
   end
 
+  it 'keeps the CoreModel wire untouched on the main Ractor' do
+    layer = Ceradoc::Native::LayerCatalog.fetch(:core)
+    wire = {
+      'type' => 'DefinitionItem', 'term' => 'T',
+      'term_children' => ['term text'],
+      'definition_children' => [{ 'type' => 'TextContent', 'text' => 'definition node' }]
+    }
+
+    expect(layer.normalize(wire)).to equal(wire)
+    expect(wire['term_children']).to eq(['term text'])
+    expect(wire['definition_children']).to eq([{ 'type' => 'TextContent', 'text' => 'definition node' }])
+  end
+
   it 'rebuilds CoreModel DefinitionItem children from the rich wire' do
     item = materialize(
       :core,
