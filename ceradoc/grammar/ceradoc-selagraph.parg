@@ -74,6 +74,9 @@ grammar CeradocSelagraph version "0.1.0" {
   import_path_char = (!(%x22 / "\n" / "\r") any_char)
   module_import = (("use" 1*" " (dotted_name as module) spaces [("from" 1*" " %x22 (1*import_path_char as from) %x22)] spaces line_ending) as module_import)
 
+  # `include "path"` / `include "path" as name` — a file include directive.
+  include_directive = (("include" 1*" " %x22 (1*import_path_char as target) %x22 [(1*" " "as" 1*" " (name_segment as alias_name))] spaces line_ending) as include)
+
   # ---- named brace blocks: module configuration and metadata ----
   # `iso-standard { … }`, `document { … }`, `meta { … }`,
   # `iso-standard.meta { … }`. One shape: a name, a brace, a body of
@@ -320,7 +323,7 @@ grammar CeradocSelagraph version "0.1.0" {
   list_marker_2 = (olist_marker_2 / ulist_marker_2)
   list_marker_3 = (olist_marker_3 / ulist_marker_3)
 
-  list_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / heading / tilde_block / typed_block / typed_brace_block / typed_brace_line / delimited_block / table_start / block_title / block_attribute / anchor_line / comment_line / admonition_line / attribute_line / block_image / mode_directive / module_declaration / rule_declaration / assert_statement / fn_statement)
+  list_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / heading / tilde_block / typed_block / typed_brace_block / typed_brace_line / delimited_block / table_start / block_title / block_attribute / anchor_line / comment_line / admonition_line / attribute_line / block_image / mode_directive / include_directive / module_declaration / rule_declaration / assert_statement / fn_statement)
   list_text_line = (!(list_interrupt) !(list_marker_1) !("\n" / "\r") (line_text as text) line_ending)
   # The list family is the marker family: an item rule pairs its own marker
   # with its own list, so a `.` item parses as ordered and a `*` item as
@@ -372,12 +375,12 @@ grammar CeradocSelagraph version "0.1.0" {
   typed_brace_line = ("{" spaces "type" spaces ":" ((1*(!("|" / "}" / "\n" / "\r") any_char)) as head) spaces "}" spaces line_ending) as typed_brace_block
 
   # ---- paragraphs ----
-  paragraph_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / fn_statement / document_title / module_import / typed_brace_block / typed_brace_line / brace_block / review_annotation / term_constructor / method_call / assignment / heading / bare_heading / tilde_block / typed_block / delimited_block / table_start / anchor_line / block_title / block_attribute / block_image / comment_line / comment_block / admonition_line / document_attribute / attribute_line / bibliography_entry / definition_line / (list_marker_1 " ") / (list_marker_2 " ") / (list_marker_3 " "))
+  paragraph_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / fn_statement / document_title / include_directive / module_import / typed_brace_block / typed_brace_line / brace_block / review_annotation / term_constructor / method_call / assignment / heading / bare_heading / tilde_block / typed_block / delimited_block / table_start / anchor_line / block_title / block_attribute / block_image / comment_line / comment_block / admonition_line / document_attribute / attribute_line / bibliography_entry / definition_line / (list_marker_1 " ") / (list_marker_2 " ") / (list_marker_3 " "))
   paragraph_line = (!(paragraph_interrupt) (line_text as text) line_ending)
   paragraph = ((1*paragraph_line) as lines) as paragraph
 
   # ---- the document ----
-  block = (blank_line / comment_block / comment_line / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / fn_statement / document_title / module_import / typed_brace_block / typed_brace_line / brace_block / review_annotation / term_constructor / method_call / assignment / admonition_line / document_attribute / anchor_line / block_title / typed_block / block_attribute / block_image / definition_line / attribute_line / bibliography / heading / bare_heading / tilde_block / delimited_block / table / list / paragraph)
+  block = (blank_line / comment_block / comment_line / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / fn_statement / document_title / include_directive / module_import / typed_brace_block / typed_brace_line / brace_block / review_annotation / term_constructor / method_call / assignment / admonition_line / document_attribute / anchor_line / block_title / typed_block / block_attribute / block_image / definition_line / attribute_line / bibliography / heading / bare_heading / tilde_block / delimited_block / table / list / paragraph)
 
   document = ([(shebang)] *(block) as blocks) as document
   entry document: document

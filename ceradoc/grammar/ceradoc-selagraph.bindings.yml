@@ -97,6 +97,12 @@ rules:
     keys: [module_import]
     model: ModuleImport
     via: module_import
+  include:
+    keys: [include]
+    model: Include
+    captures:
+      target: target
+      alias_name: alias_name
   # `meta { … }` is a MetadataBlock, any other named brace block a
   # ModuleConfig: the declared name decides.
   brace_block:

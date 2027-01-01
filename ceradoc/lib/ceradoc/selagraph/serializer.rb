@@ -95,6 +95,9 @@ module Ceradoc
         when Model::Assignment then "#{node.name} = #{node.expression}"
         when Model::DocumentAttribute
           node.value ? ":#{node.key}: #{node.value}" : ":#{node.key}:"
+        when Model::Include
+          alias_name = node.alias_name.to_s
+          alias_name.empty? ? "include \"#{node.target}\"" : "include \"#{node.target}\" as #{alias_name}"
         end
       end
 

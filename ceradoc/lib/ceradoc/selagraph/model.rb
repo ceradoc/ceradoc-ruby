@@ -70,6 +70,7 @@ module Ceradoc
       autoload :Preamble, "#{__dir__}/model/preamble"
       autoload :Shebang, "#{__dir__}/model/shebang"
       autoload :ModuleImport, "#{__dir__}/model/module_import"
+      autoload :Include, "#{__dir__}/model/include"
       autoload :ModeDirective, "#{__dir__}/model/mode_directive"
 
       # ---- interpretive layer: an authored vocabulary ----
