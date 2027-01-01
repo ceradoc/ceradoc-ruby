@@ -165,6 +165,14 @@
 
 ### Fixed
 
+- AsciiDoc table cell format specs parse `[colspan][.rowspan]` in order:
+  `3.16+a` yields colspan 3 and rowspan 16, and `16+a` yields colspan 16
+  with no rowspan, instead of reading the digits before `+` as a rowspan
+  and dropping the colspan.
+- AsciiDoc headings require whitespace after the `=` marker: a line such as
+  `=TCM2_RC_VALUE` (for example a table cell whose text starts with `=`) is
+  paragraph text with the leading `=` preserved, not a `HeaderElement` or
+  `SectionElement`.
 - AsciiDoc CoreModel parsing treats a whitespace-only line (spaces or tabs)
   inside a non-verbatim delimited block as a blank line, so the closing
   delimiter stays paired and the following section heading is no longer
