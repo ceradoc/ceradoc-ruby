@@ -659,11 +659,6 @@ jobs:
       - name: Collect source gem into pkg/
         run: cp ceradoc/pkg/*.gem pkg/
 
-      - name: Package deprecated AsciiDoc shim gem
-        run: |
-          (cd ceradoc-adoc && gem build ceradoc-adoc.gemspec)
-          mv ceradoc-adoc/ceradoc-adoc-*.gem pkg/
-
       - name: List built gems
         run: ls -la pkg/
 
@@ -679,9 +674,6 @@ jobs:
           ls -l
           final_exit=0
           for i in *.gem; do
-            case "$i" in
-              ceradoc-adoc-*.gem) continue ;;
-            esac
             if [ -f "$i" ]; then
               echo "Pushing $i..."
               gem push "$i" 2>&1 | tee push.out
@@ -698,19 +690,6 @@ jobs:
             fi
           done
           exit $final_exit
-
-      - name: Push deprecated AsciiDoc shim gem
-        working-directory: pkg/
-        run: |
-          for i in ceradoc-adoc-*.gem; do
-            [ -f "$i" ] || continue
-            echo "Pushing $i..."
-            gem push "$i" 2>&1 | tee shim-push.out
-            gemerr=${PIPESTATUS[0]}
-            if [ "$gemerr" -ne 0 ] && ! grep -q "Repushing of gem" shim-push.out; then
-              echo "::warning::Deprecated shim push failed; continuing with the ceradoc release (exit code: $gemerr)"
-            fi
-          done
 
       - name: Create GitHub release
         uses: ncipollo/release-action@v1

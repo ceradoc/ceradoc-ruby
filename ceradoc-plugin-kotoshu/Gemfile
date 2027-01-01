@@ -2,16 +2,21 @@
 
 source 'https://rubygems.org'
 
-gemspec
+# The Kotoshu plugin now ships inside the single ceradoc gem; this bundle
+# only runs its spec suite from the in-tree plugin directory.
+ceradoc_path = File.expand_path('../ceradoc', __dir__)
+gem 'ceradoc', path: ceradoc_path
 
 # Local dev: use in-tree source when present.
 kotoshu_path = File.expand_path('../../../kotoshu/kotoshu', __dir__)
-gem 'kotoshu', path: kotoshu_path if File.directory?(kotoshu_path)
+if File.directory?(kotoshu_path)
+  gem 'kotoshu', path: kotoshu_path
+else
+  gem 'kotoshu', '~> 1.0'
+end
 
-# The in-tree core gem lives in ceradoc/ beside this plugin, so resolve it
-# relative to this file rather than assuming the checkout directory is
-# named "ceradoc".
-ceradoc_path = File.expand_path('../ceradoc', __dir__)
-gem 'ceradoc', path: ceradoc_path if File.directory?(ceradoc_path)
-
+gem 'thor', '~> 1.5'
+gem 'rake', '~> 13.0'
+gem 'rspec', '~> 3.13'
 gem 'pry', '~> 0.14', group: :development
+gem 'rubocop', '~> 1.75', group: :development

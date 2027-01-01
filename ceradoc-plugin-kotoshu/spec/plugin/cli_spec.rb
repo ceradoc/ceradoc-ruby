@@ -5,7 +5,7 @@ require 'open3'
 require 'tempfile'
 
 RSpec.describe Ceradoc::Plugin::Kotoshu::Cli, '# integration' do
-  let(:exe) { File.expand_path('../../exe/ceradoc-kotoshu', __dir__) }
+  let(:exe) { File.expand_path('../../../ceradoc/exe/ceradoc-kotoshu', __dir__) }
   let(:dict) { WORDS_FIXTURE }
 
   def run_cli(*args)
