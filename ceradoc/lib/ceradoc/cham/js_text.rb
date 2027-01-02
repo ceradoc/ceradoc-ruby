@@ -9,11 +9,17 @@ module Ceradoc
       # ECMAScript WhiteSpace + LineTerminator + U+FEFF (ZWNBSP).
       JS_WS_CHARS = "\u0009\u000A\u000B\u000C\u000D\u0020\u00A0\u1680" \
                     "\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF"
-      TRIMMABLE = "[#{JS_WS_CHARS}]"
+      TRIMMABLE = "[#{JS_WS_CHARS}]".freeze
       TRIM_LEADING = /\A#{TRIMMABLE}+/
       TRIM_TRAILING = /#{TRIMMABLE}+\z/
       LEADING_WS = /\A#{TRIMMABLE}/
       SPLIT_WS = /\A#{TRIMMABLE}/
+      # `==` followed by whitespace (AsciiDoc-style section heading).
+      ADOC_HEADING = /\A==#{TRIMMABLE}/
+      # Any character outside the whitespace set (first-content search).
+      NON_WHITESPACE = /[^#{JS_WS_CHARS}]/
+      # Arbitrary whitespace separator for `String#split`.
+      WHITESPACE_SPLIT = /#{TRIMMABLE}/
 
       module_function
 

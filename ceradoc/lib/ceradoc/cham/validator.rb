@@ -54,19 +54,15 @@ module Ceradoc
           diagnostics << diagnostic('CHAM002', 'secondary CHAM frontmatter missing role', document, severity: 'warning') if meta.role.to_s.empty?
           validate_subordinate_role_and_nature(meta, document, diagnostics)
         when 'part'
-          unless meta.part.is_a?(Integer) && meta.part.positive?
-            diagnostics << diagnostic('CHAM001', 'part CHAM frontmatter missing required field: part (positive integer)', document)
-          end
+          diagnostics << diagnostic('CHAM001', 'part CHAM frontmatter missing required field: part (positive integer)', document) unless meta.part.is_a?(Integer) && meta.part.positive?
         end
       end
 
       def validate_subordinate_role_and_nature(meta, document, diagnostics)
-        if meta.role && !ROLES.include?(meta.role)
-          diagnostics << diagnostic('CHAM002', "unknown contributor role #{meta.role.inspect}", document, severity: 'warning')
-        end
-        if meta.nature && !NATURES.include?(meta.nature)
-          diagnostics << diagnostic('CHAM004', "unknown annotation nature #{meta.nature.inspect}", document, severity: 'warning')
-        end
+        diagnostics << diagnostic('CHAM002', "unknown contributor role #{meta.role.inspect}", document, severity: 'warning') if meta.role && !ROLES.include?(meta.role)
+        return unless meta.nature && !NATURES.include?(meta.nature)
+
+        diagnostics << diagnostic('CHAM004', "unknown annotation nature #{meta.nature.inspect}", document, severity: 'warning')
       end
 
       def validate_markers(document, diagnostics)

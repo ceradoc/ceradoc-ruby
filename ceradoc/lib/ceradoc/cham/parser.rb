@@ -97,7 +97,7 @@ module Ceradoc
         # section heading; a `== ` text line in markdown text is content.
         lines = body.lines
         return 'adoc' if lines.none? { |line| line.start_with?('## ') } &&
-                         lines.any? { |line| line.match?(/\A==[#{JsText::TRIMMABLE}]/) }
+                         lines.any? { |line| line.match?(JsText::ADOC_HEADING) }
 
         'markdown'
       end
@@ -289,7 +289,7 @@ module Ceradoc
 
             # 1-based file line of the block's first content character.
             block_line_start = line_number_for(body, section_offset + block_relative_offset,
-                                              block_source, base_line)
+                                               block_source, base_line)
             line_count = trimmed.split("\n", -1).length
             block_index_in_section = section_block_counts[section_index]
             section_block_counts[section_index] += 1
@@ -334,7 +334,7 @@ module Ceradoc
       # 1-based line number of the first non-whitespace character of a
       # block beginning at +chunk_offset+ within +body+.
       def line_number_for(body, chunk_offset, chunk, base_line)
-        lead = chunk.index(/[^#{JsText::JS_WS_CHARS}]/)
+        lead = chunk.index(JsText::NON_WHITESPACE)
         content_offset = chunk_offset + (lead || 0)
         base_line + body[0, content_offset].to_s.count("\n")
       end
@@ -517,7 +517,7 @@ module Ceradoc
 
         if line.start_with?('@verse:', '@position:')
           prefix = line.start_with?('@verse:') ? '@verse:' : '@position:'
-          spec = line[prefix.length..].to_s.split(/#{JsText::TRIMMABLE}/, 2).first.to_s
+          spec = line[prefix.length..].to_s.split(JsText::WHITESPACE_SPLIT, 2).first.to_s
           match = /\A(\d+)(?::(\d+)(?:-(\d+))?)?\z/.match(spec)
           return nil unless match && boundary_at?(line, prefix.length + spec.length)
 
@@ -530,7 +530,7 @@ module Ceradoc
         end
 
         if line.start_with?('@v:')
-          spec = line[3..].to_s.split(/#{JsText::TRIMMABLE}/, 2).first.to_s
+          spec = line[3..].to_s.split(JsText::WHITESPACE_SPLIT, 2).first.to_s
           return nil unless spec.match?(/\A\d+\z/) && boundary_at?(line, 3 + spec.length)
 
           return [Model::AnnotationTarget.new(type: 'verse-all', line: spec.to_i), 3 + spec.length]
