@@ -87,7 +87,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       # Build the Ruby 4.1-capable dock image for this platform (the
       # workflow-level RB_SYS_DOCK_* comment) and point rb-sys-dock at it
@@ -165,7 +165,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -180,8 +180,8 @@ jobs:
           ruby .github/scripts/test_installed_gem.rb
 
   # Smoke test the Ruby 4.1 binary the platform gem ships
-  # (lib/ceradoc/4.1/ceradoc_native.so). Every other smoke leg pins 3.4, so
-  # without this leg nothing ever loads that binary on a 4.1 Ruby.
+  # (lib/ceradoc/4.1/ceradoc_native.so) explicitly with
+  # REQUIRE_VERSIONED_NATIVE; Linux and macOS smoke legs now default to 4.1.
   smoke-linux-ruby41:
     name: Smoke test Linux x86_64 (Ruby 4.1)
     needs: native
@@ -222,7 +222,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -246,7 +246,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -298,7 +298,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -322,6 +322,9 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
+          # Intentional 3.4 compatibility leg: Windows platform gems ship
+          # 3.3-4.0 magnus binaries only (Ruby 4.1 on mingw is blocked by
+          # magnus rb_len_t); this smoke proves the shipped Windows ABI.
           ruby-version: "3.4"
 
       - uses: actions/download-artifact@v4
@@ -347,6 +350,8 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
+          # Intentional 3.4 compatibility leg: Windows platform gems ship
+          # 3.3-4.0 magnus binaries only (see smoke-windows).
           ruby-version: "3.4"
 
       - uses: actions/download-artifact@v4
@@ -370,7 +375,7 @@ jobs:
 
       - uses: oxidize-rb/actions/setup-ruby-and-rust@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
           bundler-cache: true
           cargo-cache: true
           cache-version: v2
@@ -395,7 +400,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - name: Build lib-only platform stub
         working-directory: ceradoc

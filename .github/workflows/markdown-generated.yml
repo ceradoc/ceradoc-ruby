@@ -27,7 +27,7 @@ jobs:
         run: rustup target add x86_64-pc-windows-gnu
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4'
+          ruby-version: '4.1'
           bundler-cache: true
 
       - name: Build native extension

@@ -37,7 +37,7 @@ jobs:
           # Explicit pin: never resolve the checked-out .ruby-version —
           # PR branches predating version bumps would fail provisioning
           # on refreshed runner images (#312).
-          ruby-version: '3.4'
+          ruby-version: '4.1'
           bundler-cache: true
 
       - name: Build native extension

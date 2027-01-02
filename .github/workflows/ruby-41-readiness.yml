@@ -21,7 +21,7 @@ jobs:
           fetch-depth: 1
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
       - name: Check Ruby 4.1 build-workaround readiness
         shell: bash
         env:
