@@ -191,6 +191,9 @@
 
 ### Fixed
 
+- AsciiDoc definition-list items preserve their anchors (`[[id]]`) and inline
+  definition markup (bold, links, xrefs, stems and inline images) through
+  CoreModel parsing and serialization (#861).
 - AsciiDoc footnotes accept bare macro keyword words (`deprecated`, `term`,
   `alt`, `admitted`, `preferred`, `domain`, `stem`, `latexmath`, `asciimath`)
   as plain text and balanced nested bracket content such as

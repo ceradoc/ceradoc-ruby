@@ -980,7 +980,7 @@ module Ceradoc
       end
 
       def adoc_from_core_model(core_model)
-        json = core_model.is_a?(String) ? core_model : core_model.to_json
+        json = core_model.is_a?(String) ? core_model : Ceradoc::CoreModel::NativeLayer.serializer_wire(core_model)
         Materializer.from_json('adoc', adoc_from_core(json))
       end
 
