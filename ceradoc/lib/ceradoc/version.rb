@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 module Ceradoc
-  VERSION = '3.0.65'
+  VERSION = '3.0.66'
 end
