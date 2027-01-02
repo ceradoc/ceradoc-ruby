@@ -191,6 +191,11 @@
 
 ### Fixed
 
+- AsciiDoc footnotes accept bare macro keyword words (`deprecated`, `term`,
+  `alt`, `admitted`, `preferred`, `domain`, `stem`, `latexmath`, `asciimath`)
+  as plain text and balanced nested bracket content such as
+  `span:requirement[shall not]` without truncating at the first `]`, keeping
+  named footnote definitions and references in table cells intact (#869).
 - Main-Ractor CoreModel materialization skips the recursive
   pre-materialization walk (the core layer opts out through
   `Layer#prepare_on_main`; other layers and workers keep it) and
