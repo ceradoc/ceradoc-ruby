@@ -177,6 +177,24 @@ module Ceradoc
         attribute :resolved_value, :string
       end
 
+      class SelectionRef < Base
+        attribute :kind, :string
+        attribute :block, :integer
+        attribute :offset, :integer
+        attribute :line, :integer
+        attribute :marker_id, :integer
+        attribute :section, :integer
+        attribute :entry, :integer
+        attribute :quote, :string
+        attribute :extension_name, :string
+        attribute :args, :string
+      end
+
+      class SelectionOperand < Base
+        attribute :ref, SelectionRef
+        attribute :edge, :string
+      end
+
       class AnnotationTarget < Base
         attribute :type, :string
         attribute :marker_id, :integer
@@ -185,6 +203,8 @@ module Ceradoc
         attribute :end_offset, :integer
         attribute :quote, :string
         attribute :verse_hint, :integer
+        attribute :start_operand, SelectionOperand
+        attribute :end_operand, SelectionOperand
       end
 
       class AnnotationSectionMeta < Base

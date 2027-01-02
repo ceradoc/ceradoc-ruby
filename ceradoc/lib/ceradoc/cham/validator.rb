@@ -128,6 +128,15 @@ module Ceradoc
                 document, line: entry.line, column: entry.column
               )
             end
+            if entry.target&.type == 'range'
+              begin
+                Selection.resolve(document, entry.target)
+              rescue SelectionError => e
+                diagnostics << diagnostic(
+                  e.code, e.message, document, line: entry.line, column: entry.column
+                )
+              end
+            end
             if entry.kind.to_s.empty?
               diagnostics << diagnostic('CHAM006', 'annotation entry missing kind',
                                         document, line: entry.line, column: entry.column)

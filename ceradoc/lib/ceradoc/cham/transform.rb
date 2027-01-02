@@ -153,6 +153,7 @@ module Ceradoc
           when 'text'
             prefix = target.verse_hint ? "@#{target.verse_hint}" : '@'
             "#{prefix}[#{target.quote}]"
+          when 'range' then TargetSyntax.serialize_range(target)
           else nil
           end
         end
@@ -393,6 +394,11 @@ module Ceradoc
             Model::AnnotationTarget.new(type: 'title')
           elsif raw == '@full'
             Model::AnnotationTarget.new(type: 'full')
+          elsif raw.start_with?('@range:')
+            TargetSyntax.parse_range_raw(raw) ||
+              Model::AnnotationTarget.new(type: 'marker', marker_id: span.marker_id)
+          elsif (match = /\A@verse:(\d+)\z/.match(raw))
+            Model::AnnotationTarget.new(type: 'verse-all', line: match[1].to_i)
           elsif (match = /\A@verse:(\d+):(\d+)(?:-(\d+))?\z/.match(raw))
             Model::AnnotationTarget.new(type: 'verse', line: match[1].to_i,
                                         char: match[2].to_i, end_offset: match[3]&.to_i)

@@ -152,6 +152,9 @@ module Ceradoc
         when 'text'
           prefix = target.verse_hint ? "@#{target.verse_hint}" : '@'
           "#{prefix}[#{target.quote}]"
+        when 'range'
+          TargetSyntax.serialize_range(target) ||
+            raise(ArgumentError, 'Malformed CHAM range target')
         else
           raise ArgumentError, "Unknown CHAM target type: #{target.type.inspect}"
         end
