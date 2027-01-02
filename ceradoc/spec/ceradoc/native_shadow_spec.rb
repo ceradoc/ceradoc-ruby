@@ -47,7 +47,7 @@ HUB_LANES = {
     to_text: ->(engine, input) { engine.to_rst(input) }
   },
   'cham' => {
-    vectors: 19,
+    vectors: 20,
     serializer: 'Ceradoc::Cham',
     parse_to_core: ->(engine, input) { engine.parse_cham_to_core(input) },
     serialize_core: ->(engine, core_json) { engine.serialize_core_to_cham(core_json) },
@@ -605,7 +605,7 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
     'cham' => [
       Ceradoc::Cham::Parser::ARTIFACT_PATH,
       Ceradoc::Cham::Model::Document,
-      19
+      20
     ]
   }.each do |label, (artifact_path, model_class, vector_count)|
     describe "the #{label} bindings lane" do
