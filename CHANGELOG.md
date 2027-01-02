@@ -196,6 +196,10 @@
   as plain text and balanced nested bracket content such as
   `span:requirement[shall not]` without truncating at the first `]`, keeping
   named footnote definitions and references in table cells intact (#869).
+- AsciiDoc table cells parse nested inline markup across soft and blank
+  line breaks, fold those line breaks in structured cell text so continuation
+  lines stay paragraph text instead of re-parsing as lists, and keep
+  constrained bold adjacent to an outer italic delimiter literal (#871).
 - Main-Ractor CoreModel materialization skips the recursive
   pre-materialization walk (the core layer opts out through
   `Layer#prepare_on_main`; other layers and workers keep it) and
