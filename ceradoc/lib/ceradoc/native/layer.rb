@@ -37,17 +37,25 @@ module Ceradoc
       attr_reader :normalizers
       # @return [Array<Module>] hooks fixing up the loaded model tree
       attr_reader :restorers
+      # @return [Boolean] whether main-Ractor loading pre-materializes every
+      #   nested node before lutaml loads the root. Layers whose wire
+      #   discriminator lutaml resolves directly can opt out; workers always
+      #   pre-materialize because class-level mapping state is not reliable
+      #   off the main Ractor.
+      attr_reader :prepare_on_main
 
       # Every constant named in a declaration may be given as a String so
       # the declaration stays pure data and the constant loads lazily on
       # the Ractor that resolves it.
-      def initialize(name:, root:, discriminator:, nodes: nil, normalizers: [], restorers: [])
+      def initialize(name:, root:, discriminator:, nodes: nil, normalizers: [], restorers: [],
+                     prepare_on_main: true)
         @name = name.to_s.freeze
         @discriminator = discriminator.to_s.freeze
         @root = resolve(root)
         @nodes = resolve(nodes) || {}.freeze
         @normalizers = Array(normalizers).map { |hook| resolve(hook) }.freeze
         @restorers = Array(restorers).map { |hook| resolve(hook) }.freeze
+        @prepare_on_main = prepare_on_main ? true : false
         freeze
       end
 

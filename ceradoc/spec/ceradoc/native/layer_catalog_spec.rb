@@ -33,6 +33,12 @@ RSpec.describe Ceradoc::Native::LayerCatalog do
       expect(core.nodes).to equal(Ceradoc::CoreModel::TYPE_TO_CLASS)
     end
 
+    it 'only skips main-Ractor pre-materialization for the core layer' do
+      expect(described_class.fetch(:core).prepare_on_main).to be(false)
+      expect(described_class.fetch(:adoc).prepare_on_main).to be(true)
+      expect(described_class.fetch(:md).prepare_on_main).to be(true)
+    end
+
     it 'raises ArgumentError for an undeclared layer' do
       expect { described_class.fetch(:no_such_layer) }
         .to raise_error(ArgumentError, /unknown materializer layer :no_such_layer/)
@@ -227,6 +233,21 @@ RSpec.describe Ceradoc::Native::Materializer do
     expect(normalized).not_to have_key('definition_children')
     expect(wire['term_children']).to eq(['term text'])
     expect(wire['definition_children']).to eq([{ 'type' => 'TextContent', 'text' => 'definition node' }])
+  end
+
+  it 'shares unchanged CoreModel wire subtrees copy-on-write' do
+    layer = Ceradoc::Native::LayerCatalog.fetch(:core)
+    wire = {
+      'type' => 'DocumentElement',
+      'children' => [
+        {
+          'type' => 'ParagraphBlock',
+          'children' => [{ 'type' => 'TextElement', 'content' => 'plain' }]
+        }
+      ]
+    }
+
+    expect(layer.normalize(wire)).to equal(wire)
   end
 
   it 'rebuilds CoreModel DefinitionItem children from the rich wire' do

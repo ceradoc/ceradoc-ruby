@@ -19,7 +19,9 @@ module Ceradoc
 
       # Drop the rich-wire child fields before lutaml loads: the generated
       # mappings do not declare them, and {#restore} rebuilds the children
-      # from the original wire afterwards.
+      # from the original wire afterwards. Copy-on-write shares every
+      # unchanged subtree with the input wire; only the arrays/hashes on
+      # the path to a stripped field are copied.
       def normalize(value)
         strip_rich_children_fields(value)
       end
@@ -27,16 +29,41 @@ module Ceradoc
       def strip_rich_children_fields(value)
         case value
         when Array
-          value.map { |item| strip_rich_children_fields(item) }
+          strip_rich_array(value)
         when Hash
-          value.each_with_object({}) do |(key, item), out|
-            next if RICH_CHILDREN_FIELDS.include?(key)
-
-            out[key] = strip_rich_children_fields(item)
-          end
+          strip_rich_hash(value)
         else
           value
         end
+      end
+
+      def strip_rich_array(value)
+        out = nil
+        value.each_with_index do |item, index|
+          stripped = strip_rich_children_fields(item)
+          next if stripped.equal?(item)
+
+          out ||= value.dup
+          out[index] = stripped
+        end
+        out || value
+      end
+
+      def strip_rich_hash(value)
+        out = nil
+        value.each do |key, item|
+          if RICH_CHILDREN_FIELDS.include?(key)
+            out ||= value.dup
+            out.delete(key)
+            next
+          end
+          stripped = strip_rich_children_fields(item)
+          next if stripped.equal?(item)
+
+          out ||= value.dup
+          out[key] = stripped
+        end
+        out || value
       end
 
       # Rebuild each DefinitionItem's children from the rich wire. A child
