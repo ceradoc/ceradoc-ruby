@@ -76,7 +76,11 @@ module Ceradoc
       def build_content(node)
         return [] unless node.content
 
-        node.content.flat_map do |child|
+        build_content_nodes(node.content)
+      end
+
+      def build_content_nodes(nodes)
+        Array(nodes).flat_map do |child|
           result = build_node(child)
           next [] if result.nil?
 

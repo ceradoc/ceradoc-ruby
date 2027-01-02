@@ -33,6 +33,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: actions/checkout@v6
+        with:
+          repository: hanologyorg/cham-format
+          path: cham-format
+
       - uses: dtolnay/rust-toolchain@stable
       - name: Add Windows GNU Rust target
         if: runner.os == 'Windows'
@@ -51,6 +56,8 @@ jobs:
 
 
       - name: Run tests
+        env:
+          CHAM_CONFORMANCE_DIR: ${{ github.workspace }}/cham-format/conformance/cham
         run: bundle exec rake
 
   # ceradoc-plugin-kotoshu is an in-tree plugin whose library now ships in
