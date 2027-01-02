@@ -97,10 +97,15 @@ module Ceradoc
             char_open = flat_open.length
             char_close = flat_close.length
             offset = utf16_length(flat_open)
+            length = utf16_length(flat_close) - offset
+            if length.zero?
+              add_diagnostic('CHAM007', "zero-length CHAM marker {#{id}}",
+                             line: open_pos[:line], column: open_pos[:column])
+            end
             Model::Marker.new(
               id: id, section_index: section_index, block_index: block_index,
               block_index_in_section: block_index_in_section,
-              offset: offset, length: utf16_length(flat_close) - offset,
+              offset: offset, length: length,
               text: flat_text[char_open, char_close - char_open],
               line: open_pos[:line], column: open_pos[:column]
             )

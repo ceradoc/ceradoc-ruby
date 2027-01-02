@@ -619,4 +619,30 @@ RSpec.describe Ceradoc::Cham do
     expect(rebuilt.annotations.map(&:target)).to eq(['{1}', '{1}', '@verse:0:1-2'])
     expect(Ceradoc::Mirror.transform(rebuilt).to_hash).to eq(mirror)
   end
+  it 'passes the shared CHAM conformance corpus' do
+    dir = ENV['CHAM_CONFORMANCE_DIR'] || File.expand_path('../../../../cham-format/conformance/cham', __dir__)
+    skip "CHAM conformance corpus not found at #{dir}" unless Dir.exist?(dir)
+
+    manifest = YAML.safe_load_file(File.join(dir, 'manifest.yaml'))
+    manifest.fetch('cases').each do |c|
+      source = File.read(File.join(dir, c.fetch('path')))
+      model = described_class.parse(source)
+      diagnostics = Ceradoc::Cham::Validator.validate(model)
+      has_error = diagnostics.any? { |d| d.severity == 'error' }
+      expect(!has_error).to eq(c.fetch('valid')), "#{c['name']}: #{diagnostics.map { |d| [d.code, d.severity] }.inspect}"
+      Array(c['diagnostics']).each do |expected|
+        found = diagnostics.any? do |d|
+          d.code == expected['code'] && d.severity == expected['severity']
+        end
+        expect(found).to be(true), "#{c['name']}: missing #{expected.inspect}; got #{diagnostics.map { |d| [d.code, d.severity] }.inspect}"
+      end
+      next unless c.fetch('valid')
+
+      roundtripped = described_class.parse(described_class.serialize(model))
+      expect(roundtripped.text_blocks.map(&:text)).to eq(model.text_blocks.map(&:text))
+      expect(roundtripped.markers.map { |m| [m.id, m.offset, m.length] })
+        .to eq(model.markers.map { |m| [m.id, m.offset, m.length] })
+    end
+  end
+
 end
