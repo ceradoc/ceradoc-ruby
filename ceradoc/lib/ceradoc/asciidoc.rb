@@ -174,7 +174,7 @@ module Ceradoc
         return nil unless Native.available?
 
         engine = Native::Engine.shared(Parser::GrammarBackend::ARTIFACT_PATH)
-        engine.serialize_core_to_adoc(document.to_json)
+        engine.serialize_core_to_adoc(CoreModel::NativeLayer.serializer_wire(document))
       rescue StandardError
         nil
       end

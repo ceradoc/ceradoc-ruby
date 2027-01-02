@@ -146,7 +146,7 @@ module Ceradoc
         'frontmatter-only' => "---\nid: '7'\ntitle: 詩\n---\n",
         'text-sections' => "---\n--- {}\n---\n\n### 卷:一\n\n{1}abc{/1}",
         'annotations' => "---\nid: '1'\n---\n\n{1}abc{/1}\n\n\n\n## 注釋\n\n@title commentary [題解]",
-        'diagnostics' => "---\nid: '1'\n---\n\n{1}abc\n\n## 注釋\n@bogus commentary [題解]",
+        'diagnostics' => "---\nid: '1'\n---\n\n{1}abc\n\n\n\n## 注釋\n@bogus commentary [題解]",
         'adoc-representation' => "---\nid: '1'\n---\n\n{1}abc{/1}\n\n\n\n== 注釋\n\n@title commentary [題解]",
         'markers-only' => "---\nid: '1'\n---\n\n{1}abc{/1} def {2}gh{/2}"
       }.freeze

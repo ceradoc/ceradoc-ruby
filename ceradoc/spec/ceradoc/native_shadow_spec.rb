@@ -295,6 +295,10 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
 
   def ruby_adoc_output(json_path)
     core = Ceradoc::Native::Materializer.from_json('core', File.read(json_path))
+    ruby_adoc_output_from_core(core)
+  end
+
+  def ruby_adoc_output_from_core(core)
     Ceradoc::AsciiDoc::Serializer.serialize(
       Ceradoc::AsciiDoc::Transform::FromCoreModel.transform(core)
     )
@@ -309,12 +313,13 @@ RSpec.describe 'Ceradoc::Native shadow lane' do
       failures = files.reject { |p| native_divergences.key?(vector_rel(p, hub_root)) }
                       .filter_map do |json_path|
         input = File.read(json_path.sub(/\.json\z/, '.input'))
-        expected = ruby_adoc_output(json_path)
+        expected_json = ruby_adoc_output(json_path)
+        expected_input = ruby_adoc_output_from_core(Ceradoc::AsciiDoc.parse_to_core(input))
         actual = engine.to_adoc(input)
         core_json_actual = engine.serialize_core_to_adoc(
           Ceradoc::Native::Materializer.from_json('core', File.read(json_path)).to_json
         )
-        json_path unless actual == expected && core_json_actual == expected
+        json_path unless actual == expected_input && core_json_actual == expected_json
       end
       expect(failures).to be_empty, failures.first(5).join("\n")
     end
