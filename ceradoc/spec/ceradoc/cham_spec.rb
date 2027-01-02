@@ -509,5 +509,71 @@ RSpec.describe Ceradoc::Cham do
       diagnostics = Ceradoc::Cham::Validator.validate(described_class.parse(src))
       expect(diagnostics.map(&:message)).to include('part CHAM frontmatter missing required field: part (positive integer)')
     end
+
+    it 'parses and round-trips @range selection targets' do
+      body = "第一段{1}甲乙{/1}丙丁戊。\n\n第二段己庚辛壬癸。\n\n第三段子丑寅卯辰。\n\n"
+      src = "#{wrap(body)}## 注釋\n\n@range:char:0:3-char:2:4 meaning [甲乙][說明]\n"
+      doc = described_class.parse(src)
+      target = doc.sections.first.entries.first.target
+      expect(target.type).to eq('range')
+      expect(target.start_operand.ref.kind).to eq('char')
+      expect(target.start_operand.ref.block).to eq(0)
+      expect(target.start_operand.ref.offset).to eq(3)
+      expect(target.end_operand.ref.block).to eq(2)
+      expect(target.end_operand.ref.offset).to eq(4)
+
+      out = described_class.serialize(doc)
+      expect(out).to include('@range:char:0:3-char:2:4 meaning [甲乙][說明]')
+      core_out = described_class.serialize(described_class.parse_to_core(src))
+      expect(core_out).to include('@range:char:0:3-char:2:4')
+
+      lines = [
+        '@range:marker:1.end-block:2.start meaning [邊界][說明]',
+        '@range:quote:1:[第二段] meaning [引文][說明]',
+        '@range:x-page:3:end-block:1 meaning [擴充][說明]',
+        '@range:note:0:0 meaning [註][說明]',
+        '@range:title meaning [題][說明]',
+        '@range:piece meaning [全篇][說明]'
+      ]
+      src = "#{wrap(body)}## 注釋\n\n#{lines.join("\n\n")}\n"
+      out = described_class.serialize(described_class.parse(src))
+      lines.each { |line| expect(out).to include(line) }
+    end
+
+    it 'maps legacy @verse:L to a whole-block target' do
+      src = "#{wrap("第一段。\n\n第二段。\n\n")}## 注釋\n\n@verse:1 meaning [整段][說明]\n"
+      doc = described_class.parse(src)
+      target = doc.sections.first.entries.first.target
+      expect(target.type).to eq('verse-all')
+      expect(target.line).to eq(1)
+      expect(described_class.serialize(doc)).to include('@v:1 meaning [整段][說明]')
+    end
+
+    it 'validates range selections with CHAM013-CHAM016' do
+      body = "第一段甲乙丙丁戊。\n\n第二段己庚辛壬癸。\n\n"
+      valid = "#{wrap(body)}## 注釋\n\n@range:block:0-block:1 meaning [全篇][說明]\n"
+      codes = Ceradoc::Cham::Validator.validate(described_class.parse(valid)).map(&:code)
+      expect(codes & %w[CHAM013 CHAM014 CHAM015 CHAM016]).to eq([])
+
+      entries = [
+        '@range:block:1-block:0 meaning [a][b]',
+        '@range:char:0:2-char:0:2 meaning [a][b]',
+        '@range:block:9 meaning [a][b]',
+        '@range:block:0-title meaning [a][b]',
+        '@range:x-foo:1 meaning [a][b]',
+        '@range:note:0:9 meaning [a][b]',
+        '@range:quote:[不存在] meaning [a][b]'
+      ]
+      src = "#{wrap(body)}## 注釋\n\n#{entries.join("\n\n")}\n"
+      diagnostics = Ceradoc::Cham::Validator.validate(described_class.parse(src))
+      pairs = diagnostics.map { |d| [d.code, d.message] }
+      expect(pairs).to include(['CHAM015', 'Range start is after range end'])
+      expect(pairs).to include(['CHAM015', 'Range selection is empty'])
+      expect(pairs.any? { |code, msg| code == 'CHAM014' && msg.include?('non-existent text block 9') }).to be(true)
+      expect(pairs.any? { |code, msg| code == 'CHAM016' && msg.include?('both be in the text space') }).to be(true)
+      expect(pairs.any? { |code, msg| code == 'CHAM013' && msg.include?('Unsupported extension reference') }).to be(true)
+      expect(pairs.any? { |code, msg| code == 'CHAM014' && msg.include?('does not exist') }).to be(true)
+      expect(pairs.any? { |code, msg| code == 'CHAM014' && msg.include?('not found') }).to be(true)
+    end
   end
 end

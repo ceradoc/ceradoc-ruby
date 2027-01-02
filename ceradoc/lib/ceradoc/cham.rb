@@ -14,6 +14,8 @@ module Ceradoc
     autoload :MarkupProfile, "#{__dir__}/cham/markup_profile"
     autoload :Parser, "#{__dir__}/cham/parser"
     autoload :MarkerScanner, "#{__dir__}/cham/marker_scanner"
+    autoload :TargetSyntax, "#{__dir__}/cham/target_syntax"
+    autoload :Selection, "#{__dir__}/cham/selection"
     autoload :Serializer, "#{__dir__}/cham/serializer"
     autoload :Validator, "#{__dir__}/cham/validator"
     autoload :Transform, "#{__dir__}/cham/transform"

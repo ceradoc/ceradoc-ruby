@@ -19,7 +19,7 @@ module Ceradoc
       ANNOTATION_HEADING = /\A(?:##|==)[#{JsText::TRIMMABLE}]+(.*)\z/
       STRUCTURAL_HEADING = /\A(?:###|===)[#{JsText::TRIMMABLE}]+(.*)\z/
       METADATA_LINE = /\A@([A-Za-z0-9_]+):[#{JsText::TRIMMABLE}]*(.*)\z/
-      ANNOTATION_TARGET_LINE = /\A@(?:title(?:#{JsText::TRIMMABLE}|\z)|full(?:#{JsText::TRIMMABLE}|\z)|verse:|position:|v:|\d+\[|\[)/
+      ANNOTATION_TARGET_LINE = /\A@(?:title(?:#{JsText::TRIMMABLE}|\z)|full(?:#{JsText::TRIMMABLE}|\z)|range:|verse:|position:|v:|\d+\[|\[)/
       CONFIG_KEYS = %w[book layers lexicon lexicons registry registries].freeze
 
       def initialize(representation: nil, markup_profile: nil)
@@ -515,17 +515,23 @@ module Ceradoc
         return [Model::AnnotationTarget.new(type: 'title'), 6] if boundary_target?(line, '@title', 6)
         return [Model::AnnotationTarget.new(type: 'full'), 5] if boundary_target?(line, '@full', 5)
 
+        return TargetSyntax.parse_range(line) if line.start_with?('@range:')
+
         if line.start_with?('@verse:', '@position:')
           prefix = line.start_with?('@verse:') ? '@verse:' : '@position:'
           spec = line[prefix.length..].to_s.split(JsText::WHITESPACE_SPLIT, 2).first.to_s
           match = /\A(\d+)(?::(\d+)(?:-(\d+))?)?\z/.match(spec)
           return nil unless match && boundary_at?(line, prefix.length + spec.length)
 
-          target = Model::AnnotationTarget.new(
-            type: 'verse', line: match[1].to_i,
-            char: match[2] ? match[2].to_i : 0,
-            end_offset: match[3]&.to_i
-          )
+          target = if match[2].nil?
+                     Model::AnnotationTarget.new(type: 'verse-all', line: match[1].to_i)
+                   else
+                     Model::AnnotationTarget.new(
+                       type: 'verse', line: match[1].to_i,
+                       char: match[2].to_i,
+                       end_offset: match[3]&.to_i
+                     )
+                   end
           return [target, prefix.length + spec.length]
         end
 
