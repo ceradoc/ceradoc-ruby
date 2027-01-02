@@ -10,6 +10,7 @@ module Ceradoc
     class ParseError < Error; end
 
     autoload :Model, "#{__dir__}/cham/model"
+    autoload :JsText, "#{__dir__}/cham/js_text"
     autoload :MarkupProfile, "#{__dir__}/cham/markup_profile"
     autoload :Parser, "#{__dir__}/cham/parser"
     autoload :MarkerScanner, "#{__dir__}/cham/marker_scanner"

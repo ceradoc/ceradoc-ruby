@@ -65,7 +65,7 @@ module Ceradoc
         attribute :edition, :string
         attribute :publisher, :string
         attribute :page, :string
-        attribute :relation, :string, default: -> { 'standalone' }
+        attribute :relation, :string
         attribute :range, SourceRange
 
         key_value do
@@ -75,7 +75,7 @@ module Ceradoc
           map 'edition', to: :edition
           map 'publisher', to: :publisher
           map 'page', to: :page
-          map 'relation', to: :relation, render_default: true
+          map 'relation', to: :relation
           map 'range', to: :range
         end
       end
@@ -84,7 +84,7 @@ module Ceradoc
         attribute :level, :string
         attribute :index, :integer
         attribute :label, :string
-        attribute :parent, :string
+        attribute :parent, Lutaml::Model::Type::Value
 
         key_value do
           map 'level', to: :level
@@ -96,7 +96,7 @@ module Ceradoc
 
       class Frontmatter < Base
         attribute :type, :string, default: -> { 'primary' }
-        attribute :id, :string
+        attribute :id, Lutaml::Model::Type::Value
         attribute :title, :string
         attribute :title_en, :string
         attribute :contributors, Contributor, collection: true
@@ -124,7 +124,7 @@ module Ceradoc
           map 'date', to: :date
           map 'genre', to: :genre
           map 'source', to: :source
-          map 'hierarchy', to: :hierarchy
+          map 'hierarchy', to: :hierarchy, render_empty: true
           map 'base', to: :base
           map 'contributor', to: :contributor
           map 'role', to: :role

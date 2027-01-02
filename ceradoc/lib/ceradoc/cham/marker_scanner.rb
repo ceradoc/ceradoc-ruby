@@ -39,6 +39,11 @@ module Ceradoc
         [chars.join, positions]
       end
 
+      # UTF-16 code-unit length (CHAM §07 offset unit).
+      def utf16_length(text)
+        JsText.utf16_length(text)
+      end
+
       def malformed_marker_inner?(inner)
         inner.start_with?('/') || inner.match?(/\A\d/)
       end
@@ -87,13 +92,16 @@ module Ceradoc
           open_offset = open_pos && open_pos[:offset]
           close_offset = close_pos && close_pos[:offset]
           if open_offset && close_offset && close_offset >= open_offset
-            flat_open = clean[0, open_offset].to_s.delete("\n").length
-            flat_close = clean[0, close_offset].to_s.delete("\n").length
+            flat_open = clean[0, open_offset].to_s.delete("\n")
+            flat_close = clean[0, close_offset].to_s.delete("\n")
+            char_open = flat_open.length
+            char_close = flat_close.length
+            offset = utf16_length(flat_open)
             Model::Marker.new(
               id: id, section_index: section_index, block_index: block_index,
               block_index_in_section: block_index_in_section,
-              offset: flat_open, length: flat_close - flat_open,
-              text: flat_text[flat_open, flat_close - flat_open],
+              offset: offset, length: utf16_length(flat_close) - offset,
+              text: flat_text[char_open, char_close - char_open],
               line: open_pos[:line], column: open_pos[:column]
             )
           elsif open_pos
@@ -103,11 +111,11 @@ module Ceradoc
           else
             add_diagnostic('CHAM007', "unexpected closing marker {/#{id}}",
                            line: close_pos[:line], column: close_pos[:column])
-            flat_close = clean[0, close_offset].to_s.delete("\n").length
+            flat_close = clean[0, close_offset].to_s.delete("\n")
             Model::Marker.new(
               id: id, section_index: section_index, block_index: block_index,
               block_index_in_section: block_index_in_section,
-              offset: flat_close, length: 0,
+              offset: utf16_length(flat_close), length: 0,
               line: close_pos[:line], column: close_pos[:column]
             )
           end

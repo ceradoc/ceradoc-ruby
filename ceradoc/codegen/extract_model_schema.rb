@@ -175,7 +175,7 @@ module CeradocCodegen
       klass = layer[:registry][wire]
       attrs = klass.attributes.keys.reject { |a| a == layer[:discriminator_attr] }
       wires = layer[:wire_names] ? layer[:wire_names].call(klass) : {}
-      classes[wire] = attrs.map { |a| attr_record(klass.attributes[a], layer, known_wires, wires) }
+      classes[wire] = attrs.map { |a| attr_record(klass.attributes[a], layer, known_wires, wires, klass) }
     end
     classes
   end
@@ -211,20 +211,21 @@ module CeradocCodegen
     poly_list.is_a?(Array) && poly_list.any? { |m| SCALARS.key?(m.name.to_s) }
   end
 
-  def attr_record(attr, layer, known_wires, wires = {})
+  def attr_record(attr, layer, known_wires, wires = {}, klass = nil)
     collection = attr.collection?
     poly_list = attr.options[:polymorphic]
     poly = layer[:poly_marker].call(attr, nil)
 
     render_nil = render_nil?(attr, layer)
+    render_empty = render_empty?(attr, klass)
     wire_name = wires[attr.name.to_s]
-    return record(attr, :passthrough, collection, render_nil: render_nil, wire_name: wire_name) if poly && poly_list.is_a?(Array) && poly_list.any?(Symbol)
-    return record(attr, :poly_scalar, collection, render_nil: render_nil, wire_name: wire_name) if poly && poly_scalar?(poly_list)
-    return record(attr, :poly, collection, render_nil: render_nil, wire_name: wire_name) if poly
+    return record(attr, :passthrough, collection, render_nil: render_nil, wire_name: wire_name, render_empty: render_empty) if poly && poly_list.is_a?(Array) && poly_list.any?(Symbol)
+    return record(attr, :poly_scalar, collection, render_nil: render_nil, wire_name: wire_name, render_empty: render_empty) if poly && poly_scalar?(poly_list)
+    return record(attr, :poly, collection, render_nil: render_nil, wire_name: wire_name, render_empty: render_empty) if poly
 
     type = attr.type
     type_name = type.is_a?(Class) ? type.name : type.to_s
-    return record(attr, :scalar, collection, render_nil: render_nil, scalar: SCALARS[type_name], wire_name: wire_name) if SCALARS.key?(type_name)
+    return record(attr, :scalar, collection, render_nil: render_nil, scalar: SCALARS[type_name], wire_name: wire_name, render_empty: render_empty) if SCALARS.key?(type_name)
 
     if type.is_a?(Class) && type < Lutaml::Model::Serializable
       wire = type_name.delete_prefix('Ceradoc::CoreModel::')
@@ -234,13 +235,20 @@ module CeradocCodegen
                       .delete_prefix('Ceradoc::Selagraph::Model::')
                       .delete_prefix('Ceradoc::Rst::Model::')
                       .delete_prefix('Ceradoc::Cham::Model::')
-      return record(attr, :model, collection, render_nil: render_nil, model_wire: wire, wire_name: wire_name) if known_wires.include?(wire)
+      return record(attr, :model, collection, render_nil: render_nil, model_wire: wire, wire_name: wire_name, render_empty: render_empty) if known_wires.include?(wire)
     end
 
-    record(attr, :passthrough, collection, render_nil: render_nil, wire_name: wire_name)
+    record(attr, :passthrough, collection, render_nil: render_nil, wire_name: wire_name, render_empty: render_empty)
   end
 
-  def record(attr, kind, collection, scalar: nil, model_wire: nil, render_nil: false, wire_name: nil)
+  # Whether the model's key_value mapping renders the attribute's empty
+  # value (the `render_empty: true` rule option): an explicit empty list
+  # such as `hierarchy: []` survives the round trip.
+  def render_empty?(attr, klass)
+    false
+  end
+
+  def record(attr, kind, collection, scalar: nil, model_wire: nil, render_nil: false, wire_name: nil, render_empty: false)
     record = {
       'name' => attr.name.to_s,
       'kind' => kind.to_s,
@@ -250,6 +258,7 @@ module CeradocCodegen
       'render_nil' => render_nil
     }
     record['wire_name'] = wire_name if wire_name
+    record['render_empty'] = true if render_empty
     record
   end
 end

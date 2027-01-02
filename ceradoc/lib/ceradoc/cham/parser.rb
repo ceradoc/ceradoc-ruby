@@ -16,10 +16,10 @@ module Ceradoc
       GRAMMAR_DIR = File.expand_path('../../../grammar', __dir__).freeze
       SOURCE_PATH = File.join(GRAMMAR_DIR, 'ceradoc-cham.parg').freeze
       ARTIFACT_PATH = File.join(GRAMMAR_DIR, 'ceradoc-cham.artifact.json').freeze
-      ANNOTATION_HEADING = /\A(?:##|==)\s+(.*)\z/
-      STRUCTURAL_HEADING = /\A(?:###|===)\s+(.*)\z/
-      METADATA_LINE = /\A@([A-Za-z0-9_]+):\s*(.*)\z/
-      ANNOTATION_TARGET_LINE = /\A@(?:title(?:\s|\z)|full(?:\s|\z)|verse:|position:|v:|\d+\[|\[)/
+      ANNOTATION_HEADING = /\A(?:##|==)[#{JsText::TRIMMABLE}]+(.*)\z/
+      STRUCTURAL_HEADING = /\A(?:###|===)[#{JsText::TRIMMABLE}]+(.*)\z/
+      METADATA_LINE = /\A@([A-Za-z0-9_]+):[#{JsText::TRIMMABLE}]*(.*)\z/
+      ANNOTATION_TARGET_LINE = /\A@(?:title(?:#{JsText::TRIMMABLE}|\z)|full(?:#{JsText::TRIMMABLE}|\z)|verse:|position:|v:|\d+\[|\[)/
       CONFIG_KEYS = %w[book layers lexicon lexicons registry registries].freeze
 
       def initialize(representation: nil, markup_profile: nil)
@@ -33,9 +33,13 @@ module Ceradoc
         text = text.sub(/\A﻿/, '')
         text = @markup_profile.normalize_markers(text) if @markup_profile
         @diagnostics = []
-        meta_text, body, body_start_line = split_frontmatter(text)
+        meta_text, body, body_start_line, frontmatter_present = split_frontmatter(text)
         representation = normalize_representation(@representation, body)
-        frontmatter, config = build_frontmatter(meta_text)
+        frontmatter, config = if frontmatter_present
+                                build_frontmatter(meta_text)
+                              else
+                                [nil, { book: nil, layers: [], lexicons: [], registries: [] }]
+                              end
         text_body, annotation_body, annotation_line = split_body_and_annotations(
           body, representation, body_start_line
         )
@@ -87,25 +91,31 @@ module Ceradoc
       def normalize_representation(representation, body)
         return representation.to_s if representation
 
-        return 'adoc' if body.lines.any? { |line| line.match?(/\A==\s+/) }
+        # CHAM's only normative representation is Markdown (`.cham.md`).
+        # The `cham.adoc` extension is inferred only when the body carries
+        # no Markdown annotation heading and does carry an AsciiDoc-style
+        # section heading; a `== ` text line in markdown text is content.
+        lines = body.lines
+        return 'adoc' if lines.none? { |line| line.start_with?('## ') } &&
+                         lines.any? { |line| line.match?(/\A==[#{JsText::TRIMMABLE}]/) }
 
         'markdown'
       end
 
       def split_frontmatter(source)
-        return ['', source, 1] unless source.start_with?('---')
+        return ['', source, 1, false] unless source.start_with?('---')
 
         # Frontmatter delimiter must be a line of exactly three dashes.
         lines = source.lines
-        return ['', source, 1] unless lines.first.to_s.strip == '---'
+        return ['', source, 1, false] unless JsText.trim(lines.first) == '---'
 
-        end_index = lines[1..].index { |line| line.strip == '---' }
-        return ['', source, 1] unless end_index
+        end_index = lines[1..].index { |line| JsText.trim(line) == '---' }
+        return ['', source, 1, false] unless end_index
 
         end_index += 1
         meta = lines[1...end_index].join
         body = lines[(end_index + 1)..].to_a.join
-        [meta, body, end_index + 2]
+        [meta, body, end_index + 2, true]
       end
 
       def build_frontmatter(meta_text)
@@ -209,7 +219,10 @@ module Ceradoc
       end
 
       def normalize_entry_list!(hash, key, required_keys)
-        entries = Array(hash[key]).filter_map do |entry|
+        return unless hash.key?(key)
+
+        raw = hash[key]
+        entries = Array(raw).filter_map do |entry|
           next unless entry.is_a?(Hash)
 
           item = stringify_keys(entry)
@@ -218,7 +231,9 @@ module Ceradoc
           item
         end
         if entries.empty?
-          hash.delete(key)
+          # An explicit empty list (`hierarchy: []`) is data; only drop the
+          # key when the source is not an array at all.
+          hash.delete(key) unless raw.is_a?(Array) && raw.empty?
         else
           hash[key] = entries
         end
@@ -249,28 +264,17 @@ module Ceradoc
         blocks = []
         markers = []
         text_sections = []
-        section_parts = body.split(/\n{3,}/)
         global_block_index = 0
         section_block_counts = Hash.new(0)
         active_text_section_index = nil
         section_counter = 0
-        current_line = base_line
 
-        section_parts.each_with_index do |section_text, section_index|
-          trimmed_section = section_text.strip
-          if trimmed_section.empty?
-            current_line += section_text.split("\n").length
-            next
-          end
+        split_with_offsets(body, /\n{3,}/).each_with_index do |(section_text, section_offset), section_index|
+          next if JsText.trim(section_text).empty?
 
-          block_line_start = current_line
-          section_text.split(/\n{2}/).each do |block_source|
-            trimmed = block_source.strip
-            lines_in_block = block_source.split("\n").length
-            if trimmed.empty?
-              block_line_start += lines_in_block
-              next
-            end
+          split_with_offsets(section_text, /\n{2}/).each do |block_source, block_relative_offset|
+            trimmed = JsText.trim(block_source)
+            next if trimmed.empty?
 
             if (header = parse_structural_heading(trimmed))
               text_sections[active_text_section_index].end_block = global_block_index if active_text_section_index
@@ -280,10 +284,13 @@ module Ceradoc
                 level: header[:level], label: header[:label], index: section_counter,
                 start_block: global_block_index, end_block: -1
               )
-              block_line_start += lines_in_block + 1
               next
             end
 
+            # 1-based file line of the block's first content character.
+            block_line_start = line_number_for(body, section_offset + block_relative_offset,
+                                              block_source, base_line)
+            line_count = trimmed.split("\n", -1).length
             block_index_in_section = section_block_counts[section_index]
             section_block_counts[section_index] += 1
             clean, positions = parse_markers(trimmed, line_start: block_line_start)
@@ -295,20 +302,41 @@ module Ceradoc
               display: clean,
               source: trimmed,
               line_start: block_line_start,
-              line_end: block_line_start + lines_in_block - 1,
+              line_end: block_line_start + line_count - 1,
               text_section_index: active_text_section_index
             )
             blocks << block
             markers.concat(extract_markers(positions, clean, flat_text, section_index,
                                            global_block_index, block_index_in_section))
             global_block_index += 1
-            block_line_start += lines_in_block + 1
           end
-          current_line = block_line_start + 1
         end
 
         text_sections[active_text_section_index].end_block = global_block_index if active_text_section_index
         [blocks, markers, text_sections]
+      end
+
+      # Split +text+ on +pattern+, returning [chunk, byte-independent offset]
+      # pairs with Ruby `String#split` trailing-empty semantics, so block
+      # positions can be mapped back to exact 1-based source lines.
+      def split_with_offsets(text, pattern)
+        parts = []
+        position = 0
+        while (match = pattern.match(text, position))
+          parts << [text[position...match.begin(0)], position]
+          position = match.end(0)
+        end
+        parts << [text[position..].to_s, position]
+        parts.pop while !parts.empty? && parts.last[0].empty?
+        parts
+      end
+
+      # 1-based line number of the first non-whitespace character of a
+      # block beginning at +chunk_offset+ within +body+.
+      def line_number_for(body, chunk_offset, chunk, base_line)
+        lead = chunk.index(/[^#{JsText::JS_WS_CHARS}]/)
+        content_offset = chunk_offset + (lead || 0)
+        base_line + body[0, content_offset].to_s.count("\n")
       end
 
       def parse_structural_heading(trimmed)
@@ -317,14 +345,14 @@ module Ceradoc
         match = STRUCTURAL_HEADING.match(trimmed)
         return nil unless match
 
-        content = match[1].strip
+        content = JsText.trim(match[1])
         colon = content.index(/[：:]/)
         if colon
-          { level: content[0...colon].strip, label: non_empty(content[(colon + 1)..]) }
+          { level: JsText.trim(content[0...colon]), label: non_empty(content[(colon + 1)..]) }
         else
           space = content.index(' ')
           if space
-            { level: content[0...space].strip, label: non_empty(content[(space + 1)..]) }
+            { level: JsText.trim(content[0...space]), label: non_empty(content[(space + 1)..]) }
           else
             { level: content }
           end
@@ -360,9 +388,10 @@ module Ceradoc
       end
 
       def annotation_heading(line, representation)
-        regex = representation == 'adoc' ? /\A==\s+(.*)\z/ : /\A##\s+(.*)\z/
+        marker = representation == 'adoc' ? '==' : '##'
+        regex = /\A#{marker}[#{JsText::TRIMMABLE}]+(.*)\z/
         match = regex.match(line)
-        match && match[1].strip
+        match && JsText.trim(match[1])
       end
 
       def parse_section_meta(lines, index)
@@ -377,7 +406,7 @@ module Ceradoc
           break unless match
 
           key = match[1]
-          value = match[2].strip
+          value = JsText.trim(match[2])
           case key
           when 'contributor' then meta.contributor = value
           when 'role' then meta.role = value
@@ -406,7 +435,7 @@ module Ceradoc
           break if annotation_heading(line, representation)
 
           if pending
-            if line.strip == ']'
+            if JsText.trim(line) == ']'
               pending += "\n]"
               entry = parse_annotation_entry(pending,
                                              line_number: pending_line,
@@ -420,7 +449,7 @@ module Ceradoc
             next
           end
 
-          trimmed = line.strip
+          trimmed = JsText.trim(line)
           if trimmed.empty?
             index += 1
             next
@@ -458,7 +487,7 @@ module Ceradoc
           return nil
         end
 
-        rest = line[consumed..].to_s.lstrip
+        rest = JsText.ltrim(line[consumed..])
         kind_match = /\A([\w-]+)\s*/.match(rest)
         unless kind_match
           add_diagnostic('CHAM006', 'annotation entry missing kind',
@@ -488,7 +517,7 @@ module Ceradoc
 
         if line.start_with?('@verse:', '@position:')
           prefix = line.start_with?('@verse:') ? '@verse:' : '@position:'
-          spec = line[prefix.length..].to_s.split(/\s/, 2).first.to_s
+          spec = line[prefix.length..].to_s.split(/#{JsText::TRIMMABLE}/, 2).first.to_s
           match = /\A(\d+)(?::(\d+)(?:-(\d+))?)?\z/.match(spec)
           return nil unless match && boundary_at?(line, prefix.length + spec.length)
 
@@ -501,7 +530,7 @@ module Ceradoc
         end
 
         if line.start_with?('@v:')
-          spec = line[3..].to_s.split(/\s/, 2).first.to_s
+          spec = line[3..].to_s.split(/#{JsText::TRIMMABLE}/, 2).first.to_s
           return nil unless spec.match?(/\A\d+\z/) && boundary_at?(line, 3 + spec.length)
 
           return [Model::AnnotationTarget.new(type: 'verse-all', line: spec.to_i), 3 + spec.length]
@@ -520,8 +549,7 @@ module Ceradoc
       end
 
       def boundary_at?(line, index)
-        char = line[index]
-        char.nil? || char.match?(/\s/)
+        JsText.whitespace?(line[index])
       end
 
       def parse_text_target(line, verse_hint, bracket_start)
@@ -551,7 +579,7 @@ module Ceradoc
       end
 
       def parse_bracket_value(text, line_number: nil, column: nil)
-        text = text.to_s.lstrip
+        text = JsText.ltrim(text)
         return { value: '' } unless text.start_with?('[')
 
         first_end = find_matching_bracket(text, 0)
@@ -562,7 +590,7 @@ module Ceradoc
         end
 
         first = text[1...first_end]
-        after_first = text[(first_end + 1)..].to_s.lstrip
+        after_first = JsText.ltrim(text[(first_end + 1)..])
         if after_first.start_with?('[')
           second_end = find_matching_bracket(after_first, 0)
           if second_end.negative?
@@ -587,7 +615,7 @@ module Ceradoc
 
         offset = 0
         after_open.split("\n", -1).each do |line|
-          return start + 1 + offset + line.index(']') if line.strip == ']'
+          return start + 1 + offset + line.index(']') if JsText.trim(line) == ']'
 
           offset += line.length + 1
         end

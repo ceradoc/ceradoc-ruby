@@ -83,12 +83,16 @@ module Ceradoc
       end
 
       def insert_markers(text, markers)
+        # Marker offsets/lengths are UTF-16 code units (CHAM §07); map them
+        # to character indices for splicing.
         events = Hash.new { |h, k| h[k] = { closes: [], opens: [] } }
         markers.each do |marker|
           next unless marker.length.to_i.positive?
 
-          events[marker.offset][:opens] << marker.id
-          events[marker.offset + marker.length][:closes] << marker.id
+          start_char = JsText.utf16_to_char_index(text, marker.offset)
+          end_char = JsText.utf16_to_char_index(text, marker.offset.to_i + marker.length.to_i)
+          events[start_char][:opens] << marker.id
+          events[end_char][:closes] << marker.id
         end
         return text if events.empty?
 

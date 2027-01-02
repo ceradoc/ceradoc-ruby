@@ -43,6 +43,13 @@ module Ceradoc
           data['layers'] = Array(document.layers).map(&:to_hash) unless Array(document.layers).empty?
           data['lexicons'] = Array(document.lexicons).map(&:to_hash) unless Array(document.lexicons).empty?
           data['registries'] = Array(document.registries).map(&:to_hash) unless Array(document.registries).empty?
+          # A frontmatter block that carries no values (e.g. `--- {}`) has
+          # nothing to preserve in the hub; omitting it keeps the hub JSON
+          # and the format-model JSON (which drops the empty model) in
+          # agreement, and the serializer still emits `--- {}` on the way
+          # back from the fallback frontmatter.
+          return nil if data.empty?
+
           Ceradoc::CoreModel::FrontmatterBlock::Codec.from_hash(data)
         end
 
@@ -59,9 +66,28 @@ module Ceradoc
 
         def add_annotations(core, document)
           spans = []
+          descriptors = []
           Array(document.sections).each do |section|
             meta = section.meta
-            Array(section.entries).each do |entry|
+            entries = Array(section.entries)
+            descriptors << Ceradoc::CoreModel::AnnotationSection.new(
+              name: section.name,
+              contributor: meta&.contributor,
+              role: meta&.role,
+              dynasty: meta&.dynasty,
+              era: meta&.era,
+              era_code: meta&.era_code,
+              era_year: meta&.era_year,
+              iso: meta&.iso,
+              nature: meta&.nature,
+              extra_params: Array(meta&.extra).map do |param|
+                Ceradoc::CoreModel::AnnotationParam.new(key: param.key, value: param.value)
+              end,
+              line: section.line,
+              column: section.column,
+              entry_count: entries.length
+            )
+            entries.each do |entry|
               spans << Ceradoc::CoreModel::AnnotationSpan.new(
                 section_name: section.name,
                 target: serialize_target(entry.target),
@@ -89,6 +115,7 @@ module Ceradoc
             end
           end
           core.annotations = spans unless spans.empty?
+          core.annotation_sections = descriptors unless descriptors.empty?
         end
 
         def add_markers(core, document)
@@ -298,7 +325,34 @@ module Ceradoc
         end
 
         def transform_annotations(core)
-          spans = core.is_a?(CoreModel::DocumentElement) ? Array(core.annotations) : []
+          return [] unless core.is_a?(CoreModel::DocumentElement)
+
+          spans = Array(core.annotations)
+          descriptors = Array(core.annotation_sections)
+          return transform_annotations_legacy(spans) if descriptors.empty?
+
+          remaining = spans.dup
+          descriptors.map do |section|
+            group = remaining.shift(section.entry_count.to_i)
+            meta = Model::AnnotationSectionMeta.new(
+              contributor: section.contributor, role: section.role,
+              dynasty: section.dynasty, era: section.era, era_code: section.era_code,
+              era_year: section.era_year, iso: section.iso, nature: section.nature,
+              extra: Array(section.extra_params).map do |param|
+                Model::AnnotationParam.new(key: param.key, value: param.value)
+              end
+            )
+            Model::AnnotationSection.new(
+              name: section.name || '注釋', meta: meta,
+              entries: group.map { |span| build_entry(span) },
+              line: section.line, column: section.column || 1
+            )
+          end
+        end
+
+        # Legacy cores without `annotation_sections` descriptors: group the
+        # spans by section name (entries keep their document order).
+        def transform_annotations_legacy(spans)
           grouped = spans.group_by(&:section_name)
           grouped.map do |name, group|
             first = group.first
@@ -310,23 +364,25 @@ module Ceradoc
                 Model::AnnotationParam.new(key: param.key, value: param.value)
               end
             )
-            entries = group.map do |span|
-              Model::AnnotationEntry.new(
-                target: parse_target(span),
-                kind: span.kind,
-                params: Array(span.params).map do |param|
-                  Model::AnnotationParam.new(key: param.key, value: param.value)
-                end,
-                headword: span.headword,
-                value: span.value,
-                line: span.line,
-                column: span.column
-              )
-            end
             line = group.filter_map(&:line).min
             Model::AnnotationSection.new(name: name || '注釋', meta: meta,
-                                         entries: entries, line: line, column: 1)
+                                         entries: group.map { |span| build_entry(span) },
+                                         line: line, column: 1)
           end
+        end
+
+        def build_entry(span)
+          Model::AnnotationEntry.new(
+            target: parse_target(span),
+            kind: span.kind,
+            params: Array(span.params).map do |param|
+              Model::AnnotationParam.new(key: param.key, value: param.value)
+            end,
+            headword: span.headword,
+            value: span.value,
+            line: span.line,
+            column: span.column
+          )
         end
 
         def parse_target(span)
