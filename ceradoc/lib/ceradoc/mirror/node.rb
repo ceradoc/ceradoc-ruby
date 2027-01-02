@@ -100,6 +100,88 @@ module Ceradoc
         end
       end
 
+      # CHAM annotation parameter (key/value) on annotation nodes.
+      class AnnotationParam < Lutaml::Model::Serializable
+        attribute :key, :string
+        attribute :value, :string
+
+        key_value do
+          map 'key', to: :key
+          map 'value', to: :value
+        end
+      end
+
+      # CHAM annotation entry node. Carries one annotation entry's target,
+      # kind, parameters, headword and value inside an annotation_section.
+      class Annotation < Node
+        PM_TYPE = 'annotation'
+
+        class Attrs < Lutaml::Model::Serializable
+          attribute :target, :string
+          attribute :kind, :string
+          attribute :marker_id, :integer
+          attribute :params, AnnotationParam, collection: true
+          attribute :headword, :string
+          attribute :value, :string
+
+          key_value do
+            map 'target', to: :target
+            map 'kind', to: :kind
+            map 'marker_id', to: :marker_id
+            map 'params', to: :params
+            map 'headword', to: :headword
+            map 'value', to: :value
+          end
+        end
+
+        attribute :attrs, Attrs
+
+        key_value do
+          map 'type', to: :type, render_default: true
+          map 'attrs', to: :attrs
+        end
+      end
+
+      # CHAM annotation section node. Groups annotation entries under the
+      # section name and carries section-level contributor metadata.
+      class AnnotationSection < Node
+        PM_TYPE = 'annotation_section'
+
+        class Attrs < Lutaml::Model::Serializable
+          attribute :name, :string
+          attribute :contributor, :string
+          attribute :role, :string
+          attribute :dynasty, :string
+          attribute :era, :string
+          attribute :era_code, :string
+          attribute :era_year, :integer
+          attribute :iso, :integer
+          attribute :nature, :string
+          attribute :extra_params, AnnotationParam, collection: true
+
+          key_value do
+            map 'name', to: :name
+            map 'contributor', to: :contributor
+            map 'role', to: :role
+            map 'dynasty', to: :dynasty
+            map 'era', to: :era
+            map 'era_code', to: :era_code
+            map 'era_year', to: :era_year
+            map 'iso', to: :iso
+            map 'nature', to: :nature
+            map 'extra_params', to: :extra_params
+          end
+        end
+
+        attribute :attrs, Attrs
+
+        key_value do
+          map 'type', to: :type, render_default: true
+          map 'attrs', to: :attrs
+          map 'content', to: :content, polymorphic: Node::POLYMORPHIC
+        end
+      end
+
       class Document < Node
         PM_TYPE = 'doc'
 

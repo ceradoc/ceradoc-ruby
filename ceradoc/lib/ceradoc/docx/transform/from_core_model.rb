@@ -58,9 +58,82 @@ module Ceradoc
           FrontmatterCoreProperties.apply(doc, FrontmatterCoreProperties.extract(element))
 
           footnotes = transform_children(element.children, doc)
+          append_cham_annotation_appendix(element, doc)
           attach_footnotes(footnotes, doc)
 
           doc.build
+        end
+
+        # CHAM keeps annotations on the root DocumentElement rather than in
+        # the body; append them as an appendix grouped by annotation
+        # section, mirroring the Rust DOCX serializer so conversion does
+        # not silently drop annotations.
+        def append_cham_annotation_appendix(element, builder)
+          return unless element.is_a?(Ceradoc::CoreModel::DocumentElement)
+
+          annotations = Array(element.annotations)
+          return if annotations.empty?
+
+          order = []
+          annotations.each do |annotation|
+            name = cham_annotation_section_name(annotation)
+            order << name unless order.include?(name)
+          end
+          order.each do |name|
+            builder.heading(name, level: 2)
+            annotations.each do |annotation|
+              next unless cham_annotation_section_name(annotation) == name
+
+              append_cham_annotation(builder, annotation)
+            end
+          end
+        end
+
+        def cham_annotation_section_name(annotation)
+          name = annotation.section_name.to_s
+          name.empty? ? '注釋' : name
+        end
+
+        def append_cham_annotation(builder, annotation)
+          kind = annotation.kind.to_s
+          target = annotation.target.to_s
+          params = cham_annotation_params(annotation)
+          headword = annotation.headword.to_s
+          value = annotation.value.to_s.tr("\n", ' ').strip
+          meta = cham_annotation_meta(annotation)
+          builder.paragraph do |p|
+            p << Uniword::Builder.text(kind, bold: true) unless kind.empty?
+            p << Uniword::Builder.text(" (#{target})") unless target.empty?
+            p << Uniword::Builder.text(" [#{params}]") unless params.empty?
+            p << Uniword::Builder.text(" #{headword}", bold: true) unless headword.empty?
+            p << Uniword::Builder.text(": #{value}") unless value.empty?
+            p << Uniword::Builder.text(" — #{meta}") unless meta.empty?
+          end
+        end
+
+        def cham_annotation_params(annotation)
+          (Array(annotation.params) + Array(annotation.extra_params)).filter_map do |param|
+            key = param.key.to_s
+            next if key.empty?
+
+            "#{key}: #{param.value}"
+          end.sort.join(', ')
+        end
+
+        def cham_annotation_meta(annotation)
+          [
+            [:contributor, 'contributor'],
+            [:role, 'role'],
+            [:dynasty, 'dynasty'],
+            [:era, 'era'],
+            [:era_code, 'eraCode'],
+            [:era_year, 'era_year'],
+            [:iso, 'iso'],
+            [:nature, 'nature']
+          ].filter_map do |attr, label|
+            value = annotation.public_send(attr).to_s
+            "#{label}: #{value}" unless value.empty?
+          end.join(', ')
         end
 
         def transform_block(block)

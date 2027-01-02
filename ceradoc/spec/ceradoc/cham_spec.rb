@@ -576,4 +576,47 @@ RSpec.describe Ceradoc::Cham do
       expect(pairs.any? { |code, msg| code == 'CHAM014' && msg.include?('not found') }).to be(true)
     end
   end
+
+  it 'carries annotations into DOCX and OSCAL outputs' do
+    core = Ceradoc.parse(source, format: :cham)
+
+    xml = Ceradoc.serialize(core, to: :docx).to_xml
+    expect(xml).to include('注釋')
+    expect(xml).to include('meaning')
+    expect(xml).to include('泉眼')
+    expect(xml).to include('泉水的出口。')
+    expect(xml).to include('commentary')
+
+    catalog = YAML.safe_load(Ceradoc.serialize(core, to: :oscal)).fetch('catalog')
+    remarks = catalog.fetch('metadata').fetch('remarks')
+    expect(remarks).to include('[注釋] meaning ({1}) 泉眼: 泉水的出口。')
+    expect(remarks).to include('[注釋] pron ({1}) [type: pinyin, lang: cmn]: quán yǎn')
+    expect(remarks).to include('[注釋] commentary (@verse:0:1-2): 註釋內容。')
+  end
+
+  it 'carries annotations into Mirror nodes and round-trips through Mirror' do
+    core = Ceradoc.parse(source, format: :cham)
+    mirror = Ceradoc::Mirror.transform(core).to_hash
+    section = mirror.fetch('content').find { |node| node['type'] == 'annotation_section' }
+    expect(section).not_to be_nil
+    expect(section.dig('attrs', 'name')).to eq('注釋')
+    first = section.fetch('content').first
+    expect(first).to include(
+      'type' => 'annotation',
+      'attrs' => include(
+        'target' => '{1}', 'kind' => 'meaning', 'marker_id' => 1,
+        'headword' => '泉眼', 'value' => '泉水的出口。'
+      )
+    )
+    second = section.fetch('content')[1]
+    expect(second.dig('attrs', 'params')).to include(
+      { 'key' => 'type', 'value' => 'pinyin' },
+      { 'key' => 'lang', 'value' => 'cmn' }
+    )
+
+    rebuilt = Ceradoc::Mirror::MirrorToCoreModel.new.call(Ceradoc::Mirror.from_hash(mirror))
+    expect(rebuilt.annotation_sections.first.name).to eq('注釋')
+    expect(rebuilt.annotations.map(&:target)).to eq(['{1}', '{1}', '@verse:0:1-2'])
+    expect(Ceradoc::Mirror.transform(rebuilt).to_hash).to eq(mirror)
+  end
 end

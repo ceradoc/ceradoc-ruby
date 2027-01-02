@@ -40,6 +40,7 @@ module Ceradoc
         content = extract_content(document)
         fn_block = flush_footnotes
         content << fn_block if fn_block
+        content.concat(annotation_section_nodes(document))
 
         attrs = build_document_attrs(document)
         Node::Document.new(
@@ -107,6 +108,81 @@ module Ceradoc
         Array(element.attributes&.entries).map do |entry|
           Node::MetadataEntry.new(key: entry.key, value: entry.value)
         end
+      end
+
+      # CHAM annotation layer as Mirror nodes: one annotation_section node
+      # per annotation section, each carrying its annotation entry nodes.
+      # When CoreModel carries section descriptors, entries are grouped by
+      # each descriptor's entry_count (the same grouping CHAM
+      # FromCoreModel uses); otherwise entries are grouped by section_name
+      # in first-seen order.
+      def annotation_section_nodes(document)
+        return [] unless document.is_a?(CoreModel::DocumentElement)
+
+        spans = Array(document.annotations)
+        descriptors = Array(document.annotation_sections)
+        return [] if spans.empty? && descriptors.empty?
+
+        if descriptors.empty?
+          spans.group_by { |span| annotation_section_name(span) }.map do |_, group|
+            build_annotation_section_node(group.first, group)
+          end
+        else
+          remaining = spans.dup
+          descriptors.map do |section|
+            group = remaining.shift(section.entry_count.to_i)
+            build_annotation_section_node(section, group)
+          end
+        end
+      end
+
+      def annotation_section_name(annotation)
+        name = annotation.section_name.to_s
+        name.empty? ? '注釋' : name
+      end
+
+      def annotation_section_label(section)
+        name = if section.is_a?(CoreModel::AnnotationSection)
+                 section.name.to_s
+               else
+                 annotation_section_name(section)
+               end
+        name.empty? ? '注釋' : name
+      end
+
+      def annotation_param_nodes(params)
+        Array(params).map do |param|
+          Node::AnnotationParam.new(key: param.key, value: param.value)
+        end
+      end
+
+      def build_annotation_section_node(source, spans)
+        attrs = Node::AnnotationSection::Attrs.new(
+          name: annotation_section_label(source),
+          contributor: source.contributor,
+          role: source.role,
+          dynasty: source.dynasty,
+          era: source.era,
+          era_code: source.era_code,
+          era_year: source.era_year,
+          iso: source.iso,
+          nature: source.nature,
+          extra_params: annotation_param_nodes(source.extra_params)
+        )
+        content = spans.map { |span| build_annotation_node(span) }
+        Node::AnnotationSection.new(attrs: attrs, content: content)
+      end
+
+      def build_annotation_node(span)
+        attrs = Node::Annotation::Attrs.new(
+          target: span.target,
+          kind: span.kind,
+          marker_id: span.marker_id,
+          params: annotation_param_nodes(span.params),
+          headword: span.headword,
+          value: span.value
+        )
+        Node::Annotation.new(attrs: attrs)
       end
 
       def register_footnote(footnote)

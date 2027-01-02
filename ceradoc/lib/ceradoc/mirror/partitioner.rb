@@ -23,7 +23,7 @@ module Ceradoc
       # They pass through the partitioner untouched (in document order)
       # so the renderer can choose to skip them — they never land in the
       # preface bucket where they would render as visible body.
-      METADATA_TYPES = Set.new(%w[frontmatter]).freeze
+      METADATA_TYPES = Set.new(%w[frontmatter annotation_section]).freeze
 
       module_function
 

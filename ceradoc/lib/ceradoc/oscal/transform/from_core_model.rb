@@ -149,14 +149,50 @@ module Ceradoc
 
         def build_metadata(document)
           attrs = document.attributes
+          remarks = metadata_value(attrs, 'remarks')
+          annotation_remarks = cham_annotation_remarks(document)
+          if annotation_remarks
+            remarks = remarks.to_s.empty? ? annotation_remarks : "#{remarks}\n#{annotation_remarks}"
+          end
           Metadata.new(
             title: document_title(document),
             published: metadata_value(attrs, 'published'),
             last_modified: metadata_value(attrs, 'last-modified', 'last_modified'),
             version: metadata_value(attrs, 'version'),
             oscal_version: metadata_value(attrs, 'oscal-version', 'oscal_version') || DEFAULT_OSCAL_VERSION,
-            remarks: metadata_value(attrs, 'remarks')
+            remarks: remarks
           )
+        end
+
+        # CHAM annotation layer rendered into OSCAL metadata remarks,
+        # matching the Rust OSCAL serializer's line format.
+        def cham_annotation_remarks(document)
+          return nil unless document.is_a?(Ceradoc::CoreModel::DocumentElement)
+
+          annotations = Array(document.annotations)
+          return nil if annotations.empty?
+
+          annotations.map { |annotation| cham_annotation_remark(annotation) }.join("\n")
+        end
+
+        def cham_annotation_remark(annotation)
+          section = annotation.section_name.to_s
+          section = '注釋' if section.empty?
+          line = "[#{section}] #{annotation.kind}"
+          target = annotation.target.to_s
+          line += " (#{target})" unless target.empty?
+          params = (Array(annotation.params) + Array(annotation.extra_params)).filter_map do |param|
+            key = param.key.to_s
+            next if key.empty?
+
+            "#{key}: #{param.value}"
+          end
+          line += " [#{params.join(', ')}]" unless params.empty?
+          headword = annotation.headword.to_s
+          line += " #{headword}" unless headword.empty?
+          value = annotation.value.to_s.tr("\n", ' ').strip
+          line += ": #{value}" unless value.empty?
+          line
         end
 
         def document_title(document)
