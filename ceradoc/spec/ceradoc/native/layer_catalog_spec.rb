@@ -214,7 +214,7 @@ RSpec.describe Ceradoc::Native::Materializer do
     expect(cell.content).to eq(['plain run'])
   end
 
-  it 'keeps the CoreModel wire untouched on the main Ractor' do
+  it 'strips the CoreModel rich-wire child fields before lutaml loads' do
     layer = Ceradoc::Native::LayerCatalog.fetch(:core)
     wire = {
       'type' => 'DefinitionItem', 'term' => 'T',
@@ -222,7 +222,9 @@ RSpec.describe Ceradoc::Native::Materializer do
       'definition_children' => [{ 'type' => 'TextContent', 'text' => 'definition node' }]
     }
 
-    expect(layer.normalize(wire)).to equal(wire)
+    normalized = layer.normalize(wire)
+    expect(normalized).not_to have_key('term_children')
+    expect(normalized).not_to have_key('definition_children')
     expect(wire['term_children']).to eq(['term text'])
     expect(wire['definition_children']).to eq([{ 'type' => 'TextContent', 'text' => 'definition node' }])
   end
