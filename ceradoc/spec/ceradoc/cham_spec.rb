@@ -400,4 +400,114 @@ RSpec.describe Ceradoc::Cham do
     expect(secondary.layers.map(&:name)).to eq(['local'])
     expect(secondary.sections.first.entries.first.params.first.resolved_value).to be_nil
   end
+
+  describe 'conformance fixes (ceradoc-ruby #867, #868 and parser parity)' do
+    def wrap(body)
+      "---\nid: 1\ntitle: T\ngenre: prose\n---\n\n#{body}"
+    end
+
+    it 'measures marker offsets and lengths in UTF-16 code units' do
+      doc = described_class.parse(wrap("{1}𡾟abc{/1}\n"))
+      marker = doc.markers.first
+      expect([marker.offset, marker.length, marker.text]).to eq([0, 5, '𡾟abc'])
+
+      doc = described_class.parse(wrap("𡾟{1}abc{/1}\n"))
+      marker = doc.markers.first
+      expect([marker.offset, marker.length, marker.text]).to eq([2, 3, 'abc'])
+    end
+
+    it 'trims Unicode whitespace (U+3000, U+FEFF) from text blocks' do
+      doc = described_class.parse(wrap("\u3000\u3000{1}abc{/1}\n"))
+      expect(doc.text_blocks.first.text).to eq('abc')
+      expect([doc.markers.first.offset, doc.markers.first.length]).to eq([0, 3])
+
+      doc = described_class.parse(wrap("\uFEFF{1}abc{/1}\n"))
+      expect(doc.text_blocks.first.text).to eq('abc')
+      expect(doc.markers.first.offset).to eq(0)
+    end
+
+    it 'does not infer the adoc representation from a `== ` text line' do
+      src = "#{wrap("Some text.\n\n== 這是文字不是標題\n\n")}## 注釋\n\n{1} meaning [x]\n"
+      doc = described_class.parse(src)
+      expect(doc.representation).to eq('markdown')
+      expect(doc.text_blocks.map(&:text)).to eq(['Some text.', '== 這是文字不是標題'])
+      expect(doc.sections.map(&:name)).to eq(['注釋'])
+      expect(doc.sections.first.entries.length).to eq(1)
+    end
+
+    it 'reports 1-based file line numbers for blocks and markers' do
+      doc = described_class.parse("---\nid: 1\ntitle: T\ngenre: prose\n---\n\nabc\n")
+      block = doc.text_blocks.first
+      expect([block.line_start, block.line_end]).to eq([7, 7])
+
+      doc = described_class.parse("---\nid: 1\ntitle: T\ngenre: prose\n---\n\n{1}abc\n")
+      diagnostic = doc.diagnostics.first
+      expect([diagnostic.code, diagnostic.line, diagnostic.column]).to eq(['CHAM007', 7, 1])
+    end
+
+    it 'round-trips an empty annotation section through CoreModel' do
+      src = "#{wrap("text\n\n")}## 注釋\n"
+      out = described_class.serialize(described_class.parse_to_core(src))
+      expect(out).to include('## 注釋')
+      expect(described_class.parse(out).sections.length).to eq(1)
+    end
+
+    it 'preserves frontmatter scalars, empty hierarchy and absent relation defaults' do
+      src = <<~CHAM
+        ---
+        id: 7
+        title: T
+        source:
+          edition: 四庫全書本
+        hierarchy:
+          - level: 篇
+            index: 1
+            parent: 3
+        customField: keep-me
+        genre: prose
+        ---
+
+        text
+      CHAM
+      out = described_class.serialize(described_class.parse_to_core(src))
+      reparsed = described_class.parse(out)
+      expect(reparsed.frontmatter.id).to eq(7)
+      expect(reparsed.frontmatter.hierarchy.first.parent).to eq(3)
+      expect(reparsed.frontmatter.source.relation).to be_nil
+      expect(out).not_to include("id: '7'")
+
+      src = "---\nid: 7\ntitle: T\nhierarchy: []\ngenre: prose\n---\n\ntext\n"
+      out = described_class.serialize(described_class.parse_to_core(src))
+      expect(out).to include('hierarchy: []')
+    end
+
+    it 'accepts properly interleaved markers and warns only on ID gaps' do
+      src = "#{wrap("{1}力拔{2}山兮{/1}氣蓋{/2}世。\n\n")}## 注釋\n\n{1} meaning [a]\n\n{2} meaning [b]\n"
+      diagnostics = Ceradoc::Cham::Validator.validate(described_class.parse(src))
+      expect(diagnostics.map(&:code)).not_to include('CHAM011')
+
+      src = "#{wrap("{1}abc{/1} {3}def{/3}\n\n")}## 注釋\n\n{1} meaning [a]\n\n{3} meaning [b]\n"
+      diagnostics = Ceradoc::Cham::Validator.validate(described_class.parse(src))
+      gap = diagnostics.find { |d| d.code == 'CHAM012' }
+      expect(gap).not_to be_nil
+      expect(gap.severity).to eq('warning')
+      expect(gap.message).to include('1')
+      expect(gap.message).to include('3')
+    end
+
+    it 'validates missing frontmatter and document-type required fields' do
+      diagnostics = Ceradoc::Cham::Validator.validate(described_class.parse("abc\n"))
+      expect(diagnostics.map(&:message)).to include('missing CHAM frontmatter')
+
+      src = "---\nbase: text.cham.md\ntype: secondary\n---\n\n## 注釋\n"
+      diagnostics = Ceradoc::Cham::Validator.validate(described_class.parse(src))
+      codes = diagnostics.map { |d| [d.code, d.message] }
+      expect(codes).to include(['CHAM002', 'secondary CHAM frontmatter missing contributor'])
+      expect(codes).to include(['CHAM002', 'secondary CHAM frontmatter missing role'])
+
+      src = "---\npart: 0\ntitle: T\n---\n\n## 注釋\n"
+      diagnostics = Ceradoc::Cham::Validator.validate(described_class.parse(src))
+      expect(diagnostics.map(&:message)).to include('part CHAM frontmatter missing required field: part (positive integer)')
+    end
+  end
 end

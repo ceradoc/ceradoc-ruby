@@ -107,6 +107,7 @@ module Ceradoc
     autoload :AnnotationParam, "#{__dir__}/core_model/annotation_span"
     autoload :AnnotationMarker, "#{__dir__}/core_model/annotation_span"
     autoload :AnnotationTextSection, "#{__dir__}/core_model/annotation_span"
+    autoload :AnnotationSection, "#{__dir__}/core_model/annotation_span"
     autoload :InformationGraph, "#{__dir__}/core_model/information_graph"
     autoload :InformationNode, "#{__dir__}/core_model/information_graph"
     autoload :IncludeOptions, "#{__dir__}/core_model/include_options"

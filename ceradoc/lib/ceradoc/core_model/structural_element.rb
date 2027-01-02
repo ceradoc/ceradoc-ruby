@@ -115,6 +115,7 @@ module Ceradoc
       # through the CoreModel bridge for round-trip fidelity.
       attribute :annotation_markers, AnnotationMarker, collection: true
       attribute :annotation_text_sections, AnnotationTextSection, collection: true
+      attribute :annotation_sections, AnnotationSection, collection: true
 
       def document?
         true

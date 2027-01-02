@@ -47,6 +47,25 @@ module Ceradoc
       attribute :column, :integer
     end
 
+    # A CHAM annotation section descriptor retained in the CoreModel
+    # parsing bridge so CoreModel -> CHAM preserves sections that carry no
+    # entries (and section metadata independent of entry spans).
+    class AnnotationSection < Base
+      attribute :name, :string
+      attribute :contributor, :string
+      attribute :role, :string
+      attribute :dynasty, :string
+      attribute :era, :string
+      attribute :era_code, :string
+      attribute :era_year, :integer
+      attribute :iso, :integer
+      attribute :nature, :string
+      attribute :extra_params, AnnotationParam, collection: true
+      attribute :line, :integer
+      attribute :column, :integer
+      attribute :entry_count, :integer
+    end
+
     # A CHAM structural text-section boundary retained in the CoreModel
     # parsing bridge for round-trip.
     class AnnotationTextSection < Base
