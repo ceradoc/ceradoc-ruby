@@ -393,7 +393,7 @@ RSpec.describe 'Ceradoc.manifest external-asset manifest' do
   def write(name, content)
     path = File.join(dir, name)
     FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, content)
+    File.binwrite(path, content)
     path
   end
 
