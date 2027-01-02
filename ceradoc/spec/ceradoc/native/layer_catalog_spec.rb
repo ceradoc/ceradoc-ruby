@@ -263,6 +263,19 @@ RSpec.describe Ceradoc::Native::Materializer do
     expect(item.definition_children).to eq([Ceradoc::CoreModel::TextContent.new(text: 'definition node')])
   end
 
+  it 'keeps rich-wire fields out of the CoreModel complement and serialized JSON' do
+    wire = {
+      'type' => 'DefinitionItem', 'term' => 'T',
+      'term_children' => ['term text'],
+      'definition_children' => [{ 'type' => 'TextContent', 'text' => 'definition node' }]
+    }
+    item = Ceradoc::CoreModel::DefinitionItem.from_hash(wire)
+    Ceradoc::Native::LayerCatalog.fetch(:core).restore(item, wire)
+
+    expect(item.complement.unknown_fields).to be_empty
+    expect(JSON.parse(item.to_json)).not_to include('term_children', 'definition_children')
+  end
+
   it 'marks attributes the wire omitted as using their default' do
     block = materialize(:md, 'model' => 'Paragraph', 'children' => [])
 

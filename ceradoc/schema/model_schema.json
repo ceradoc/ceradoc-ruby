@@ -18494,6 +18494,80 @@
             "render_nil": false
           }
         ],
+        "Include": [
+          {
+            "name": "id",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "source_line",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "title",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "anchors",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "block_attributes",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "declarations",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "Attribute",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "fields",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "NamedValue",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "target",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "alias_name",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
         "Insertion": [
           {
             "name": "id",
@@ -21541,6 +21615,9 @@
         },
         "Image": {
           "model": "Image"
+        },
+        "Include": {
+          "model": "Include"
         },
         "Insertion": {
           "model": "Insertion"

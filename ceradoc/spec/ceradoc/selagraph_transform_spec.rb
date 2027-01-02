@@ -70,10 +70,16 @@ RSpec.describe Ceradoc::Selagraph::Transform do
         names = Array(core.element_attributes).map(&:name)
         expect(names).to include('use', 'config.iso-standard.table.caption')
       end
+
+      it 'resolves a document-level meta entry by its flat header key' do
+        expect(core.attributes['language']).to eq('en')
+      end
     end
 
     context 'with a typed section' do
-      let(:model) { Ceradoc::Selagraph.parse("~~ Scope\ntype: iso-standard.section.scope\n\ntext\n") }
+      let(:model) do
+        Ceradoc::Selagraph.parse("~~ Scope\ntype: iso-standard.section.scope\n\ntext\n")
+      end
 
       it 'carries the declared semantic type as a typed element attribute' do
         section = core.children.first

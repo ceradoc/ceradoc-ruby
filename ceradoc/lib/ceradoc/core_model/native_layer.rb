@@ -74,8 +74,23 @@ module Ceradoc
 
           node.term_children = rich_children(wire['term_children'], layer)
           node.definition_children = rich_children(wire['definition_children'], layer)
+          prune_rich_children_from_complement(node)
         end
         model
+      end
+
+      # Keep the rich-wire fields out of the CoreModel's lutaml complement.
+      # On the main Ractor the wire keeps these fields for {#restore}; lutaml
+      # records unknown keys in the complement, and serialization would merge
+      # them back into the JSON that the format transforms send to the engine.
+      def prune_rich_children_from_complement(node)
+        complement = node.complement
+        return unless complement
+
+        fields = complement.unknown_fields
+        RICH_CHILDREN_FIELDS.each do |field|
+          fields.delete(field) if fields.key?(field)
+        end
       end
 
       # ---- wire fixups ----

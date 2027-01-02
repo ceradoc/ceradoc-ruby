@@ -148,7 +148,11 @@ module Ceradoc
 
         def convert_all(nodes)
           Array(nodes).flat_map do |node|
-            convert_node(node).map { |converted| attach_declarations(converted, node) }
+            convert_node(node).map do |converted|
+              converted = attach_declarations(converted, node)
+              converted.source_line ||= node.source_line if converted.is_a?(CoreModel::Base)
+              converted
+            end
           end
         end
 
@@ -228,6 +232,7 @@ module Ceradoc
                Model::ModuleImport, Model::MetadataBlock, Model::ModuleConfig,
                Model::DocumentAttribute, Model::Preamble, Model::Shebang
             [CoreModel::PassBlock.new(content: Serializer.new.serialize(node), id: anchor_of(node))]
+          when Model::Include then [convert_include(node)]
           when Model::ModuleDeclaration then [convert_module_declaration(node)]
           when Model::RuleDeclaration then [convert_rule_declaration(node)]
           when Model::AssertStatement then [convert_assert_statement(node)]
@@ -235,6 +240,16 @@ module Ceradoc
           else
             []
           end
+        end
+
+        def convert_include(node)
+          alias_name = node.alias_name.to_s
+          attributes = if alias_name.empty?
+                         []
+                       else
+                         [CoreModel::ElementAttribute.new(name: 'as', value: alias_name)]
+                       end
+          CoreModel::Include.new(target: node.target, element_attributes: attributes)
         end
 
         # ---- interpretive declarations ----
@@ -269,8 +284,9 @@ module Ceradoc
           # its title and its blocks at the first sectioning level.
           CoreModel::SectionElement.new(
             level: node.level.to_i.zero? ? 1 : node.level,
-            title: node.title,
+            title: node.title || node.declared_title,
             id: anchor_of(node),
+            source_line: node.source_line,
             element_attributes: semantic_attributes(node) + declaration_attributes(node) +
                                 block_attribute_attributes(node),
             children: convert_all(Array(node.blocks))

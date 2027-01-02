@@ -50,6 +50,9 @@ module Ceradoc
           when :typed_block then add_typed_block(body)
           when :typed_brace_block then add_typed_brace_block(body)
           when :fn_statement then add_function_statement(body)
+          when :include
+            @attribute_target = nil
+            add_block(build_include(body))
           else
             @attribute_target = nil
             add_block(build_block(kind, body))
@@ -106,6 +109,11 @@ module Ceradoc
         # from.
         def build_module_import(body)
           Model::ModuleImport.new(name: text_of(body, :module), from: text_of(body, :from))
+        end
+
+        def build_include(body)
+          Model::Include.new(target: text_of(body, :target),
+                             alias_name: text_of(body, :alias_name))
         end
 
         # ---- blocks ----

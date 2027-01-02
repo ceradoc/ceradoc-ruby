@@ -215,6 +215,7 @@ module Ceradoc
           when CoreModel::AnnotationBlock then [convert_annotation(node)]
           when CoreModel::CommentLine then [Model::CommentLine.new(text: node.text)]
           when CoreModel::CommentBlock then [Model::CommentBlock.new(lines: node.content.to_s.split("\n"))]
+          when CoreModel::Include then [convert_include(node)]
           when CoreModel::Image
             [Model::Image.new(target: node.src, attributes: node.alt, title: node.caption,
                               anchors: node.id ? [node.id] : [])]
@@ -268,6 +269,13 @@ module Ceradoc
           end
           section.blocks = convert_all(Array(node.children))
           section
+        end
+
+        def convert_include(node)
+          alias_attr = Array(node.element_attributes).find do |attribute|
+            attribute.name.to_s == 'as'
+          end
+          Model::Include.new(target: node.target, alias_name: alias_attr&.value)
         end
 
         def convert_paragraph(node)
