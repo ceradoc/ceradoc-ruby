@@ -191,6 +191,11 @@
 
 ### Fixed
 
+- `Ceradoc::Native::Materializer` runs the prepared nested-model walk and
+  `Ceradoc::CoreModel::NativeLayer` strips DefinitionItem rich-wire fields
+  on the main Ractor as well as on workers, restoring Markdown
+  definition-list transforms and CoreModel JSON/YAML parity-vector byte
+  equality (#858).
 - AsciiDoc inline image targets keep non-ASCII paths instead of truncating
   at the first non-ASCII character: the inline image target accepts any
   character except whitespace and `[`, matching Asciidoctor's
@@ -357,10 +362,6 @@
   Uniword, HTML, Markdown, Cham, LaTeX, Selagraph and Mirror models and
   serializers); `Ceradoc::RactorSupport.preload_workers!` loads and seals
   them lazily immediately before the first Ractor worker is created.
-- Main-Ractor `Ceradoc::Native::Materializer` loads wire hashes directly
-  through Lutaml's generated mappings without the recursive
-  `prepare_model_hash` copy and pre-materialization walk; non-main Ractors
-  keep explicit nested materialization.
 - The feature matrix documents the Selagraph LML model-schema import as
   implemented (the engine's `lml_import` and the `Ceradoc::Native` LML entry
   points), links the edition 5 Selagraph specification series, and records

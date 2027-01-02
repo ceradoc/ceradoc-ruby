@@ -17,14 +17,10 @@ module Ceradoc
 
       module_function
 
-      # Drop the rich-wire child fields before lutaml loads on worker Ractors:
-      # the generated mappings do not declare them, and {#restore} rebuilds
-      # the children from the original wire afterwards. The main Ractor keeps
-      # the wire untouched because lutaml ignores the unknown keys there and
-      # copying the whole parse tree on every parse would cost time.
+      # Drop the rich-wire child fields before lutaml loads: the generated
+      # mappings do not declare them, and {#restore} rebuilds the children
+      # from the original wire afterwards.
       def normalize(value)
-        return value if Ceradoc::RactorSupport.main_ractor?
-
         strip_rich_children_fields(value)
       end
 

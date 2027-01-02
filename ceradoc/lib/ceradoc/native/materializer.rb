@@ -36,8 +36,7 @@ module Ceradoc
       def from_wire(layer, original)
         entry = LayerCatalog.fetch(layer)
         raw = entry.normalize(original)
-        prepared = RactorSupport.main_ractor? ? raw : prepare_model_hash(raw, entry)
-        model = entry.root_class(raw).from_hash(prepared)
+        model = entry.root_class(raw).from_hash(prepare_model_hash(raw, entry))
         preserve_omitted_defaults(model, raw)
         entry.restore(model, original)
       end
@@ -54,9 +53,10 @@ module Ceradoc
 
       # Instantiate every nested model node from its wire discriminator
       # before the root loads. Lutaml's polymorphic class-map resolution
-      # reads class-level mapping state that a non-main Ractor cannot rely
-      # on; explicit nested materialization keeps worker output identical
-      # to the main Ractor's without publishing mutable class state.
+      # needs the nested class already resolved, and reads class-level
+      # mapping state a non-main Ractor cannot rely on; explicit nested
+      # materialization keeps every Ractor's output identical without
+      # publishing mutable class state.
       def prepare_model_tree(value, layer)
         case value
         when Array
