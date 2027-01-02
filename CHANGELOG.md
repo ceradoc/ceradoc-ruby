@@ -191,6 +191,12 @@
 
 ### Fixed
 
+- AsciiDoc inline image targets keep non-ASCII paths instead of truncating
+  at the first non-ASCII character: the inline image target accepts any
+  character except whitespace and `[`, matching Asciidoctor's
+  `InlineImageMacroRx`, so paths such as
+  `Figure-017/Cubic_Bézier_curves_generated_by_the_v_operator.svg` parse
+  whole in both `image:` and `image::` macros (#857).
 - AsciiDoc table cells parse multiline inline content across soft line breaks,
   so constrained italic emphasis and hard line breaks that cross a newline —
   including after a preceding line — become formatted inline nodes, while a
