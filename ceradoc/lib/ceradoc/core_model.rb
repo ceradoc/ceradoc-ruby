@@ -139,7 +139,8 @@ module Ceradoc
       discriminator: 'type',
       nodes: 'Ceradoc::CoreModel::TYPE_TO_CLASS',
       normalizers: %w[Ceradoc::CoreModel::NativeLayer].freeze,
-      restorers: %w[Ceradoc::CoreModel::NativeLayer].freeze
+      restorers: %w[Ceradoc::CoreModel::NativeLayer].freeze,
+      prepare_on_main: false
     }.freeze
   end
 end

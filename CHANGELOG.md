@@ -191,6 +191,12 @@
 
 ### Fixed
 
+- Main-Ractor CoreModel materialization skips the recursive
+  pre-materialization walk (the core layer opts out through
+  `Layer#prepare_on_main`; other layers and workers keep it) and
+  `Ceradoc::CoreModel::NativeLayer` rich-wire stripping is copy-on-write,
+  recovering the source-stage CPU cost of the #858 restore while keeping
+  the same CoreModel wire and XML output (#864).
 - `Ceradoc::Native::Materializer` runs the prepared nested-model walk and
   `Ceradoc::CoreModel::NativeLayer` strips DefinitionItem rich-wire fields
   on the main Ractor as well as on workers, restoring Markdown
