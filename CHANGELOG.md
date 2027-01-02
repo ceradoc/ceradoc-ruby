@@ -191,6 +191,21 @@
 
 ### Fixed
 
+- AsciiDoc inline image targets keep non-ASCII paths instead of truncating
+  at the first non-ASCII character: the inline image target accepts any
+  character except whitespace and `[`, matching Asciidoctor's
+  `InlineImageMacroRx`, so paths such as
+  `Figure-017/Cubic_Bézier_curves_generated_by_the_v_operator.svg` parse
+  whole in both `image:` and `image::` macros (#857).
+- AsciiDoc table cells parse multiline inline content across soft line breaks,
+  so constrained italic emphasis and hard line breaks that cross a newline —
+  including after a preceding line — become formatted inline nodes, while a
+  blank line still ends the run (#839).
+- AsciiDoc listing and literal blocks close only on a fence run matching the
+  opening delimiter length, per Asciidoctor semantics. A shorter or longer
+  delimiter run inside a fence — for example a ten-dash separator inside a
+  twelve-dash listing fence in a schema remark — remains block content
+  instead of truncating the listing, covered by regression tests (#855).
 - `Ceradoc::AsciiDoc.parse_included_with_core` keeps cell-relative
   `source_line` values for descendants of a `TableCell` unchanged when it
   removes the synthetic document title, so table-cell inline runs, nested
