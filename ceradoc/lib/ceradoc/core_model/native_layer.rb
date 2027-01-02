@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'json'
+
 module Ceradoc
   module CoreModel
     # The CoreModel hub's native materialization layer: the wire fixups the
@@ -90,6 +92,36 @@ module Ceradoc
         fields = complement.unknown_fields
         RICH_CHILDREN_FIELDS.each do |field|
           fields.delete(field) if fields.key?(field)
+        end
+      end
+
+      # Encode a CoreModel for the native format serializer, carrying the
+      # rich DefinitionItem definition children that CoreModel#to_json does
+      # not expose as lutaml attributes. The canonical CoreModel wire is
+      # unchanged; only the serializer input carries this field. Term text
+      # stays on the recorded `terms` strings so the serializer's
+      # delimiter escaping is unchanged (ceradoc-ruby#861).
+      def serializer_wire(model)
+        return model if model.is_a?(String)
+        return model.to_json unless model.is_a?(Lutaml::Model::Serializable)
+
+        raw = JSON.parse(model.to_json)
+        inject_rich_definition_children(model, raw)
+        JSON.generate(raw)
+      end
+
+      def inject_rich_definition_children(model, raw)
+        Ceradoc::Native::Materializer.each_model_node(model, raw) do |node, wire|
+          next unless node.is_a?(DefinitionItem) && wire['type'] == DEFINITION_ITEM_TYPE
+
+          definitions = rich_wire_children(node.definition_children)
+          wire['definition_children'] = definitions unless definitions.empty?
+        end
+      end
+
+      def rich_wire_children(children)
+        Array(children).map do |child|
+          child.is_a?(String) ? child : JSON.parse(child.to_json)
         end
       end
 
